@@ -343,3 +343,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:1100px){.adminSide button .lbl{display:none}}
 @media(max-width:720px){.adminSide button .lbl{display:inline}.adminSide button{white-space:nowrap;flex-shrink:0}.stepper{flex-wrap:wrap}.stepDot{flex-basis:40%}.bookCard{padding:18px}.formGrid>*{min-width:0}.loginCard{max-height:calc(100dvh - 40px);overflow:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}body,button,a,.clickable,input,select{cursor:auto!important}#cursorDot,#cursorRing{display:none}}
+
+/* Connected workspace shares the V5 visual system, without demo overlays. */
+.connectedMode,.connectedMode button,.connectedMode a,.connectedMode input,.connectedMode select,.connectedMode .clickable{cursor:auto}
+.connectedMode button,.connectedMode a,.connectedMode .clickable{cursor:pointer}
+.connectedMode #chatOpen,.connectedMode #chatPanel,.connectedMode #cursorRing,.connectedMode #cursorDot{display:none!important}
+.connectedMode .loginFoot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.connectedMode .catalogLayout .fleetGrid{align-content:start}
+.connectedStatus{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.connectedStatus p{margin:0;font-weight:600;max-width:70%;color:var(--ink2)}
+.connectedForm{display:grid;gap:14px;margin-top:14px}
+.connectedCheck{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.connectedCheck input{accent-color:var(--orange)}
+.connectedAvailability{min-height:20px;font-size:12px;color:var(--muted)}
+.connectedList{display:grid;gap:12px;margin:16px 0}
+.connectedRes{padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.connectedRes p{margin:6px 0}
+.connectedRes small{overflow-wrap:anywhere;display:block}
+.connectedResActions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.connectedMobile{padding:12px 20px;gap:8px;background:var(--paper);flex-wrap:wrap}
+.connectedMobile:not([hidden]){display:flex}
+#connectedMenu{display:none}
+@media(max-width:1100px){#connectedMenu{display:block}.connectedMode .actions{margin-left:auto}}
+@media(max-width:720px){.connectedMode .actions button[data-action="refresh"],.connectedMode .actions button[data-action="logout"]{display:none}.connectedStatus p{max-width:100%}.connectedRes{align-items:flex-start}}

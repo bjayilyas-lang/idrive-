@@ -822,8 +822,9 @@ document.addEventListener('mouseleave',()=>{dot.style.opacity='0';ring.style.opa
 
 /* ---------- INIT / LOADER / LOGIN ---------- */
 window.addEventListener('hashchange',()=>{app()});
-window.addEventListener('DOMContentLoaded',()=>{
+function initDemo(){
 $('#loader').classList.add('hide');
 if(state.user){if(!location.hash)history.replaceState(null,'',state.user==='admin'?'#admin':'#home');app()}
 else{renderLogin();app()}
-});
+}
+if(document.readyState==='complete'||document.readyState==='interactive')initDemo();else window.addEventListener('DOMContentLoaded',initDemo);
