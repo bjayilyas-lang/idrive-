@@ -1,9 +1,27 @@
-# DRIVE/RENT V4
+# iDrive · DRIVE/RENT V5
 
-Refonte interactive inspirée des deux références fournies : interface claire de cockpit automobile + configurateur premium.
+Prototype interactif de location automobile, sans compilation : 46 modèles, catalogue, comparateur, favoris, parcours de réservation, espace client et administration.
 
-Fonctions : accueil animé, assistant IA, flotte de 38 modèles, filtres, fiches véhicules, configurateur, réservation en 3 étapes, comparateur, espace client, dashboard admin, planning interactif, édition des réservations et contact client, carte de France Leaflet/OpenStreetMap, analytics animés, favoris et recherche de commandes.
+## Démarrage local
 
-Identifiants démo : client/client et admin/admin.
+Ouvrir `index.html` ou lancer `python3 -m http.server 8000` à la racine puis ouvrir http://localhost:8000.
 
-Les visuels sont renseignés uniquement lorsqu'un visuel correspond au modèle ; sinon l'interface affiche explicitement qu'aucun visuel exact n'est disponible. Les URLs de visuels externes doivent être remplacées par des assets dont vous détenez les droits avant production.
+Comptes **publics de démonstration** : `client/client`, `admin/admin`. Ne pas saisir de véritable donnée personnelle ; il n'existe ni serveur, ni authentification de production, ni paiement, ni envoi d'email.
+
+## V5 · phase 1
+
+- `styles.css` : styles d'origine et corrections d'accessibilité/navigation.
+- `core.js` : règles pures (dates civiles, prix, périodes, conflits, stockage et rôles démo).
+- `app.js` : vues et interactions ; aucune compilation nécessaire.
+- Réservations et opérations fictives dans le stockage local du navigateur ; session démo par onglet.
+- Recherche ville/dates, contrôles de disponibilité, devis recalculé et conservation des étapes. Une réservation n'est confirmée que dans ce navigateur.
+- Planning relié aux réservations locales, semaines navigables, indicateurs calculés et assistant à réponses prédéfinies.
+
+### Vérifications
+
+```sh
+node --check app.js
+node --test tests/*.test.js
+```
+
+Le contrôle des rôles côté interface ne constitue pas un contrôle d'accès de production. Les données sont propres au navigateur ; aucune synchronisation multi-utilisateur ou garantie de concurrence. Les données historiques, les disponibilités, les notes et les visuels restent des exemples ; les silhouettes ne sont pas des photos vérifiées. La gestion des véhicules physiques, les comptes sécurisés, le serveur, les paiements, le GPS et l'IA sont des phases ultérieures.
