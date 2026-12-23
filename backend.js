@@ -1,0 +1,92 @@
+/* Supabase Data API adapter. The browser never supplies a price or role. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.DriveBackend = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  function validateConfig(config) {
+    if (!config || config.mode !== 'supabase') throw new Error('Mode Supabase non configuré.');
+    let url;
+    try { url = new URL(config.supabaseUrl); } catch { throw new Error('URL Supabase invalide.'); }
+    const local = ['localhost','127.0.0.1'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
+        url.username || url.password || url.search || url.hash || url.pathname !== '/')
+      throw new Error('Utilisez uniquement l’origine HTTPS de votre projet Supabase.');
+    if (typeof config.publishableKey !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey))
+      throw new Error('Une clé publique sb_publishable_ est requise. Ne jamais utiliser une clé secrète.');
+    return {url:url.origin,key:config.publishableKey};
+  }
+  function unwrap(result) {
+    if (result.error) {
+      const error = new Error(result.error.message || 'Erreur Supabase.');
+      error.code=result.error.code; error.status=result.error.status; throw error;
+    }
+    return result.data;
+  }
+  function createAdapter(sdk, config) {
+    const {url,key}=validateConfig(config);
+    if (typeof sdk?.createClient !== 'function') throw new Error('SDK Supabase indisponible.');
+    const client=sdk.createClient(url,key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    async function pages(makeQuery, orderColumn='id') {
+      const rows=[];
+      // Read fixed-size pages. Stable ordering avoids duplicate pages in unchanged data.
+      for(let offset=0;;offset+=500) {
+        const page=unwrap(await makeQuery().order(orderColumn,{ascending:true}).range(offset,offset+499));
+        if(!Array.isArray(page)) throw new Error('Réponse de données invalide.');
+        rows.push(...page);
+        if(page.length<500)return rows;
+      }
+    }
+    async function identity() {
+      const {session}=unwrap(await client.auth.getSession());
+      if(!session)return null;
+      const {user}=unwrap(await client.auth.getUser());
+      if(!user || !user.email_confirmed_at) throw new Error('Veuillez vérifier votre adresse email.');
+      const profile=unwrap(await client.from('profiles').select('id,display_name,role').eq('id',user.id).single());
+      if(!profile || profile.id!==user.id || !['client','admin'].includes(profile.role))throw new Error('Profil non autorisé ou migration incomplète.');
+      return {id:user.id,email:user.email,role:profile.role,name:profile.display_name};
+    }
+    async function data() {
+      const [vehicles,reservations,favorites]=await Promise.all([
+        pages(()=>client.from('vehicles').select('id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents,color,is_active')),
+        pages(()=>client.from('reservations').select('id,vehicle_id,customer_id,start_date,end_date,total_cents,status,created_at,options,vehicle:vehicles(brand,model,city),customer:profiles(display_name)')),
+        pages(()=>client.from('favorites').select('vehicle_id'),'vehicle_id')
+      ]);
+      return {vehicles,reservations,favorites:favorites.map(r=>r.vehicle_id)};
+    }
+    const rpc=async (name,params)=>unwrap(await client.rpc(name,params));
+    return {
+      identity,data,
+      async signIn(email,password){return unwrap(await client.auth.signInWithPassword({email,password}));},
+      async signUp(email,password,name,redirect){return unwrap(await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:redirect}}));},
+      async signOut(){return unwrap(await client.auth.signOut({scope:'local'}));},
+      async resetPassword(email,redirect){return unwrap(await client.auth.resetPasswordForEmail(email,{redirectTo:redirect}));},
+      async updatePassword(password){return unwrap(await client.auth.updateUser({password}));},
+      onAuthChange(callback){return client.auth.onAuthStateChange((event,session)=>callback(event,Boolean(session))).data.subscription;},
+      async availability(start,end,city){return (await rpc('available_vehicle_ids',{p_start:start,p_end:end,p_city:city||null})).map(x=>x.vehicle_id);},
+      async reserve({vehicleId,start,end,options,requestId}){
+        return rpc('create_reservation',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_options:options,p_request_id:requestId});
+      },
+      async review(id,status){return rpc('review_reservation',{p_reservation_id:id,p_status:status});},
+      async setFavorite(vehicleId,isFavorite){
+        if(isFavorite)return unwrap(await client.from('favorites').insert({vehicle_id:vehicleId}));
+        return unwrap(await client.from('favorites').delete().eq('vehicle_id',vehicleId));
+      },
+      async saveVehicle(fields,id){
+        const payload={};for(const key of ['brand','model','city','category','fuel','transmission','seats','daily_rate_cents','color','is_active']){
+          if(Object.hasOwn(fields,key))payload[key]=fields[key];
+        }
+        const query=id?client.from('vehicles').update(payload).eq('id',id):client.from('vehicles').insert(payload);
+        return unwrap(await query.select('id').single());
+      }
+    };
+  }
+  function estimate(vehicle,start,end,options,core) {
+    const days=core.rentalDays(start,end);
+    if(!days || days>365 || !vehicle || !Number.isSafeInteger(vehicle.daily_rate_cents) || vehicle.daily_rate_cents<=0)return null;
+    const extras=[...new Set(options)].reduce((cents,key)=>cents+(core.OPTION_PRICES[key]||0)*100,0);
+    return {days,base:days*vehicle.daily_rate_cents,extras:days*extras,total:days*(vehicle.daily_rate_cents+extras)};
+  }
+  return {validateConfig,createAdapter,estimate};
+});

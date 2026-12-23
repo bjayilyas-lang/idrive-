@@ -25,3 +25,21 @@ node --test tests/*.test.js
 ```
 
 Le contrôle des rôles côté interface ne constitue pas un contrôle d'accès de production. Les données sont propres au navigateur ; aucune synchronisation multi-utilisateur ou garantie de concurrence. Les données historiques, les disponibilités, les notes et les visuels restent des exemples ; les silhouettes ne sont pas des photos vérifiées. La gestion des véhicules physiques, les comptes sécurisés, le serveur, les paiements, le GPS et l'IA sont des phases ultérieures.
+
+## Phase 2 — Supabase
+
+Une intégration facultative de Supabase a été ajoutée, sans modifier la
+configuration de production par défaut (`mode: 'demo'`). Le mode connecté
+ne charge pas l'application démo : Supabase Auth gère les sessions, les
+données sont stockées dans PostgreSQL et les droits sont vérifiés par RLS.
+
+- `config.js`, `boot.js`, `backend.js`, `connected.js` : configuration publique,
+  démarrage exclusif, adaptateur Supabase et vues connectées.
+- `supabase/migrations/` : schéma, rôles, politiques et RPC de réservation.
+- `supabase/seed.sql` : 46 unités **illustratives**, uniquement pour un projet de test.
+- `tests/sql/phase2_assertions.sql` : recette PostgreSQL transactionnelle à lancer
+  sur un projet isolé.
+
+**Guide complet : [docs/SUPABASE.md](docs/SUPABASE.md).** N'activer le mode
+connecté qu'après validation de la migration, des politiques et des tests
+navigateur. Aucun secret ne doit être commité dans ce dépôt public.
