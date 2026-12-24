@@ -47,3 +47,7 @@ données sont stockées dans PostgreSQL et les droits sont vérifiés par RLS.
 **Guide complet : [docs/SUPABASE.md](docs/SUPABASE.md).** N'activer le mode
 connecté qu'après validation de la migration, des politiques et des tests
 navigateur. Aucun secret ne doit être commité dans ce dépôt public.
+
+## Phase 3.1 — réservations professionnelles (recette)
+
+Parcours connecté avec devis serveur vérifié, refus d'un montant périmé, suivi des statuts protégé par RLS et filtres de réservation. La migration additive et la recette sont documentées dans [docs/PHASE3.md](docs/PHASE3.md). Ne pas activer commercialement la flotte de test, ni fusionner avant la validation Supabase et navigateur réelle. Aucun paiement n'est traité.

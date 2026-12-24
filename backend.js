@@ -24,6 +24,18 @@
     }
     return result.data;
   }
+  // PostgREST may serialize bigint values as strings. Validate the server's quote
+  // before displaying or accepting it, including internal arithmetic consistency.
+  function normalizeQuote(data) {
+    const row=Array.isArray(data)?(data.length===1?data[0]:null):data;
+    if(!row)throw new Error('Devis serveur incomplet.');
+    const keys=['days','daily_rate_cents','option_daily_cents','base_cents','options_cents','total_cents'];
+    const vals=keys.map(k=>{const v=row[k];return typeof v==='number'||typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN;});
+    const [days,dailyRate,optionDaily,base,extras,total]=vals;
+    if(vals.some(n=>!Number.isSafeInteger(n))||days<1||days>365||dailyRate<100||dailyRate>1000000||optionDaily<0||optionDaily>2700||
+       base!==days*dailyRate||extras!==days*optionDaily||total!==base+extras)throw new Error('Devis serveur incohérent.');
+    return {days,dailyRate,optionDaily,base,extras,total};
+  }
   function createAdapter(sdk, config) {
     const {url,key}=validateConfig(config);
     if (typeof sdk?.createClient !== 'function') throw new Error('SDK Supabase indisponible.');
@@ -50,7 +62,7 @@
     async function data() {
       const [vehicles,reservations,favorites]=await Promise.all([
         pages(()=>client.from('vehicles').select('id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents,color,is_active,on_request,image_url,source_url')),
-        pages(()=>client.from('reservations').select('id,vehicle_id,customer_id,start_date,end_date,total_cents,status,created_at,options,vehicle:vehicles(brand,model,city),customer:profiles(display_name)')),
+        pages(()=>client.from('reservations').select('id,vehicle_id,customer_id,start_date,end_date,daily_rate_cents,option_daily_cents,total_cents,status,created_at,options,vehicle:vehicles(brand,model,city),customer:profiles(display_name)')),
         pages(()=>client.from('favorites').select('vehicle_id'),'vehicle_id')
       ]);
       return {vehicles,reservations,favorites:favorites.map(r=>r.vehicle_id)};
@@ -67,6 +79,20 @@
       async availability(start,end,city){return (await rpc('available_vehicle_ids',{p_start:start,p_end:end,p_city:city||null})).map(x=>x.vehicle_id);},
       async reserve({vehicleId,start,end,options,requestId}){
         return rpc('create_reservation',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_options:options,p_request_id:requestId});
+      },
+      async quote({vehicleId,start,end,options}) {
+        return normalizeQuote(await rpc('get_reservation_quote',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_options:options}));
+      },
+      async reserveQuoted({vehicleId,start,end,options,requestId,quote}) {
+        if(!quote)throw new Error('Accepter le devis serveur avant la réservation.');
+        // Expected figures only compare against the database's immutable snapshot.
+        const q=normalizeQuote({days:quote.days,daily_rate_cents:quote.dailyRate,option_daily_cents:quote.optionDaily,base_cents:quote.base,options_cents:quote.extras,total_cents:quote.total});
+        return rpc('create_reservation_quoted',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_options:options,p_request_id:requestId,
+          p_expected_daily_rate_cents:q.dailyRate,p_expected_option_daily_cents:q.optionDaily,p_expected_total_cents:q.total});
+      },
+      async reservationEvents(id) {
+        const rows=await pages(()=>client.from('reservation_events').select('id,reservation_id,event_type,previous_status,status,actor_type,occurred_at').eq('reservation_id',id));
+        return rows.sort((a,b)=>String(a.occurred_at).localeCompare(String(b.occurred_at))||String(a.id).localeCompare(String(b.id)));
       },
       async review(id,status){return rpc('review_reservation',{p_reservation_id:id,p_status:status});},
       async setFavorite(vehicleId,isFavorite){
@@ -88,5 +114,5 @@
     const extras=[...new Set(options)].reduce((cents,key)=>cents+(core.OPTION_PRICES[key]||0)*100,0);
     return {days,base:days*vehicle.daily_rate_cents,extras:days*extras,total:days*(vehicle.daily_rate_cents+extras)};
   }
-  return {validateConfig,createAdapter,estimate};
+  return {validateConfig,createAdapter,estimate,normalizeQuote};
 });

@@ -60,3 +60,16 @@ test('quote is a cents-based estimate from phase 1 rules, rendering safely escap
  assert.equal(parisToday(new Date('2026-07-01T22:30:00Z')),'2026-07-02');
  assert.deepEqual(reservationResult([{id:'r'}]),{id:'r'});
 });
+test('server quote accepts only well-formed cents and arithmetic, not untrusted price strings',()=>{
+ const {normalizeQuote}=require('../backend.js');
+ const q={days:3,daily_rate_cents:5500,option_daily_cents:1200,base_cents:'16500',options_cents:'3600',total_cents:'20100'};
+ assert.deepEqual(normalizeQuote([q]),{days:3,dailyRate:5500,optionDaily:1200,base:16500,extras:3600,total:20100});
+ for(const invalid of [{...q,total_cents:1},{...q,days:0},{...q,option_daily_cents:2701},{...q,base_cents:null},{...q,options_cents:'3.6e3'},{...q,daily_rate_cents:'abc'},null,[],[q,q]])assert.throws(()=>normalizeQuote(invalid));
+});
+test('quoted booking sends only authorized inputs and expected figures, no ownership or status override',async()=>{
+ const x=stub(),a=createAdapter(x.sdk,cfg),quote={days:3,dailyRate:5500,optionDaily:1200,base:16500,extras:3600,total:20100};
+ await a.reserveQuoted({vehicleId:'v',start:'2027-01-01',end:'2027-01-04',options:['optInsurance'],requestId:'nonce',quote,customerId:'someone',role:'admin',status:'confirmed'});
+ assert.deepEqual(x.calls.find(c=>c[0]==='create_reservation_quoted'),['create_reservation_quoted',{p_vehicle_id:'v',p_start:'2027-01-01',p_end:'2027-01-04',p_options:['optInsurance'],p_request_id:'nonce',p_expected_daily_rate_cents:5500,p_expected_option_daily_cents:1200,p_expected_total_cents:20100}]);
+ await assert.rejects(a.reserveQuoted({vehicleId:'v',quote:null}));
+ await a.reservationEvents('r');assert.ok(x.calls.some(c=>c[0]==='eq'&&c[1]==='reservation_id'&&c[2]==='r'));
+});
