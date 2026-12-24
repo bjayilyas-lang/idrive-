@@ -121,3 +121,87 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .connectedMode #fleetFilter .connectedCheck{height:42px;white-space:nowrap}
 .connectedMode #fleetFilter button{flex:0 0 auto;min-height:42px;padding:0 28px}
 @media(max-width:720px){.showHero{min-height:600px;align-items:flex-start}.showHero:after{background:linear-gradient(rgba(8,12,24,.95),rgba(8,12,24,.6) 60%,rgba(8,12,24,.2))}.showText{padding:28px 22px}.showTag{left:16px;right:16px;bottom:16px;text-align:left}}
+
+/* Phase 3.2 — le back-office reprend le thème showroom public : gris clair,
+   blanc, bleu nuit et orange. Les cartes et la grille restent spécifiques à l'admin. */
+.adminStudio{
+  --studio-bg:#f3f4f7;--studio-side:#0d1324;--studio-card:#fff;
+  --studio-line:rgba(13,19,36,.10);--studio-text:#0d1324;--studio-sub:#48516a;
+  --studio-accent:#f4521e;--studio-amber:#9b5900;--studio-cancel:#b33a54;
+  --ink:#0d1324;--ink2:#48516a;--muted:#65718a;--paper:#eef0f4;--paper2:#fff;
+  --line:rgba(13,19,36,.10);--glass:#fff;--glassline:rgba(13,19,36,.08);
+  --orange:#f4521e;--green:#147d56;--red:#b8384b;--shadow:0 24px 60px rgba(13,19,36,.14);
+  --shadowsm:0 6px 20px rgba(13,19,36,.08);
+  background:var(--studio-bg);color:var(--studio-text)
+}
+.adminStudio .studio-side{background:#0d1324;border-right:0}
+.adminStudio .studio-brand{color:white}
+.adminStudio .studio-brand small{color:#c3cadd}
+.adminStudio .studio-mark{color:white;background:#f4521e;box-shadow:none;border-radius:13px}
+.adminStudio .studio-mark span{color:white}
+.adminStudio .studio-navitem{color:#c3cadd;border-radius:12px}
+.adminStudio .studio-navitem:hover{background:#25304a;color:white}
+.adminStudio .studio-navitem[aria-current=page]{color:#fff;background:#d44315;border-color:transparent;box-shadow:0 6px 18px #f4521e30}
+.adminStudio .studio-top{border-color:var(--studio-line)}
+.adminStudio .studio-connected{color:var(--studio-sub)}
+.adminStudio .studio-connected i,.adminStudio .studio-occupancylabels i{background:#14805a;box-shadow:none}
+.adminStudio .studio-avatar{background:#0d1324;border:0;color:white;border-radius:12px}
+.adminStudio .studio-notice{color:#a63a0a}
+.adminStudio .studio-notice:not(:empty){border-color:#f5c2ac;background:#fff2eb;color:#91310b}
+.adminStudio .studio-panel{background:white;border:1px solid var(--studio-line);border-radius:18px;box-shadow:var(--shadowsm)}
+.adminStudio .studio-kpi{padding:15px 16px}
+.adminStudio .studio-kpi.accent{background:radial-gradient(circle at 100% 0,rgba(244,82,30,.34),transparent 77%),#0d1324;color:white;border-color:#0d1324}
+.adminStudio .studio-kpi.accent .studio-kpihead,.adminStudio .studio-kpi.accent small{color:#d5dbeb}
+.adminStudio .studio-kpihead{color:#48516a}
+.adminStudio .studio-kpiicon{background:#fff1e9;color:#b84316;border-radius:10px}
+.adminStudio .studio-kpi.accent .studio-kpiicon{background:#ffffff1a;color:#fff}
+.adminStudio .studio-primary{background:#d44315;color:#fff;border:1px solid #d44315;border-radius:12px;box-shadow:0 6px 18px #f4521e25}
+.adminStudio .studio-primary:hover{background:#b9370d;border-color:#b9370d;color:#fff}
+.adminStudio .studio-button{background:#fff;color:#0d1324;border-color:#dbe0ea;border-radius:10px}
+.adminStudio .studio-button:hover{background:#eef0f4;border-color:#b9c0d0}
+.adminStudio .studio-panelhead h2,.adminStudio .studio-showroom h2{color:#0d1324}
+.adminStudio .studio-select select{background:#f7f8fb;color:#26304a;border-color:#dce1ea;border-radius:10px;color-scheme:light}
+.adminStudio .studio-status{background:#eef0f4;color:#48516a;border-color:#dce1ea;border-radius:999px}
+.adminStudio .studio-status.confirmed{background:#e8f6ee;color:#126346;border-color:#c8e8d6}
+.adminStudio .studio-status.pending{background:#fff4df;color:#935500;border-color:#f1ddba}
+.adminStudio .studio-status.cancelled{background:#ffe9ed;color:#ac3045;border-color:#f3cbd3}
+.adminStudio .studio-viewtabs,.adminStudio .studio-period{background:#eef0f4;border:1px solid #dfe3eb;border-radius:10px}
+.adminStudio .studio-viewtabs button,.adminStudio .studio-period button{color:#48516a;border-radius:8px}
+.adminStudio .studio-viewtabs button[aria-pressed=true],.adminStudio .studio-period button[aria-pressed=true]{background:#0d1324;border-color:#0d1324;color:#fff}
+.adminStudio .studio-photo{background:linear-gradient(160deg,#e9ecf3,#d6dbe7);border-radius:13px}
+.adminStudio .studio-photo .vehicle-media{border-radius:13px}
+.adminStudio .studio-photo .vehicle-photo{background:#e9ecf3}
+.adminStudio .studio-specs>div{background:#f5f6f9;border-color:#e0e4eb;border-radius:10px}
+.adminStudio .studio-chart{background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e3e7ed calc(25% - 1px),#e3e7ed 25%)}
+.adminStudio .studio-bar{background:linear-gradient(to top,#d44315,#ff9064);box-shadow:none;border-radius:5px 5px 1px 1px}
+.adminStudio .studio-barcol span{color:#65718a}
+.adminStudio .studio-donut{background:conic-gradient(#21966b 0 var(--confirmed),#dfa03c var(--confirmed) var(--pending),#cf6680 var(--pending) 100%);box-shadow:none}
+.adminStudio .studio-donut.empty{background:#e3e7ee}
+.adminStudio .studio-donut>div{background:#fff}
+.adminStudio .studio-legend i{background:#21966b}
+.adminStudio .studio-legend .pending{background:#dfa03c}
+.adminStudio .studio-legend .cancelled{background:#cf6680}
+.adminStudio .studio-occupancyval{color:#c44312}
+.adminStudio .studio-progress{background:#e8ebf1;border:1px solid #dfe3eb}
+.adminStudio .studio-progress i{background:linear-gradient(90deg,#d44315,#fb8559)}
+.adminStudio .studio-recent th{background:#eef0f4;color:#48516a}
+.adminStudio .studio-recent td{border-color:#e4e6ed}
+.adminStudio .studio-empty{border-color:#dbe0ea;background:#f7f8fa}
+.adminStudio .studio-empty>span{color:#d44315}
+.adminStudio .studio-3dhost{border-color:#dce1ea;border-radius:13px;background:#eef0f4;padding:8px}
+.adminStudio .studio-canvaswrap{background:radial-gradient(ellipse at 70% 40%,#293554,#0d1324 85%);border-radius:10px}
+.adminStudio .studio-canvaslabel{background:#0d1324dc;color:#e3e7f2}
+.adminStudio .studio-3dcontrols button,.adminStudio .studio-doorcontrols button{background:#fff;border-color:#dbe0ea;color:#26304a;border-radius:8px}
+.adminStudio .studio-3dcontrols button[aria-pressed=true],.adminStudio .studio-doorcontrols button[aria-pressed=true]{color:#fff;background:#d44315;border-color:#d44315}
+.adminStudio .studio-modelerror{color:#48516a}
+.adminStudio .glass{background:#fff;border:1px solid var(--studio-line);box-shadow:var(--shadowsm);border-radius:18px}
+.adminStudio .primary,.adminStudio .primary.grad{background:#d44315;border-color:#d44315;color:white;box-shadow:0 6px 16px #f4521e25}
+.adminStudio .ghost{background:#fff;color:#0d1324;border-color:#dce1ea}
+.adminStudio .field input,.adminStudio .field select{background:#f7f8fb;color:#0d1324;border-color:#dce1ea;color-scheme:light}
+.adminStudio .statusPill.ok{color:#126346;background:#e8f6ee}
+.adminStudio .statusPill.pend{color:#935500;background:#fff4df}
+.adminStudio .statusPill.cancel{color:#ac3045;background:#ffe9ed}
+.adminStudio .timeline .head,.adminStudio .timeline .tlCar,.adminStudio .timeline .tlSlot{background:#f7f8fb;border-color:#dce1ea;color:#48516a}
+.adminStudio .timeline .tlBar{color:#0d1324;background:#fac3aa!important}
+.adminStudio .studio-button:focus-visible,.adminStudio .studio-primary:focus-visible{outline:2px solid #f4521e}
+@media(max-width:680px){.adminStudio .studio-side{background:#0d1324;border-color:#25304a}.adminStudio .studio-kpi{padding:11px}}
