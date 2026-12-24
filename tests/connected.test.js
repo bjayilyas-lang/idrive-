@@ -2,6 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const core=require('../core.js'),backend=require('../backend.js'),media=require('../vehicle-media.js');
+const experience=require('../experience.js');
 const admin=require('../admin-dashboard.js'),manual=require('../manual-quotes.js'),payments=require('../payments.js');
 const source=fs.readFileSync(path.join(__dirname,'../connected.js'),'utf8');
 function harness(role='client',fail=false){
@@ -17,7 +18,7 @@ function harness(role='client',fail=false){
   reserveQuoted:async p=>{calls.push(p);const r={id:'r1',vehicle_id:'v1',customer_id:'u1',start_date:p.start,end_date:p.end,daily_rate_cents:p.quote.dailyRate,option_daily_cents:p.quote.optionDaily,total_cents:p.quote.total,status:'pending',options:p.options,created_at:'2026-12-24T08:00:00Z',vehicle:{brand:'Test',model:'Test',city:'Rennes'}};res=[r];return r},
   reservationEvents:async id=>[{id:'e1',reservation_id:id,event_type:'created',status:'pending',actor_type:'client',occurred_at:'2026-12-24T08:00:00Z'}]
  };
- const ctx={DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveManualQuotes:manual,DrivePayments:payments,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
+ const ctx={DriveExperience:experience,DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveManualQuotes:manual,DrivePayments:payments,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
  location,history:{replaceState:(s,t,h)=>location.hash=h},addEventListener:(k,fn)=>winEvents[k]=fn,setTimeout,clearTimeout,Intl,Date,crypto:{randomUUID:()=> 'nonce-1'},confirm:()=>true,
  FormData:class{constructor(form){this.v=form.values||{}}get(k){return this.v[k]??null}has(k){return k in this.v}}};
  ctx.window=ctx;vm.createContext(ctx);new vm.Script(source).runInContext(ctx);
@@ -143,9 +144,9 @@ test('showroom homepage and catalogue category controls from main survive the ad
  const car=(id,model,category)=>({id,brand:'Audi',model,city:'Rennes',category,is_active:true,daily_rate_cents:9000,seats:5,fuel:'Essence',transmission:'Automatique',image_url:'https://example.test/'+id+'.webp'});
  h.api.data=async()=>({vehicles:[car('sport','Sport','Sportive'),car('city','Citadine','Citadine')],reservations:[],favorites:[]});
  await h.ctx.startConnectedIDrive(h.api);
- assert.match(h.el('#app').innerHTML,/showHero/);assert.match(h.el('#app').innerHTML,/Choisissez votre style/);
- await h.click({go:'fleet',cat:'Sportive'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/1 résultat\(s\)/);assert.match(h.el('#app').innerHTML,/data-cat="Sportive"/);
- await h.click({go:'fleet',cat:''});assert.match(h.el('#app').innerHTML,/2 résultat\(s\)/);
+ assert.match(h.el('#app').innerHTML,/x-hero/);assert.match(h.el('#app').innerHTML,/À chacun son style/);
+ await h.click({go:'fleet',cat:'Sportive'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/1 véhicule\(s\)/);assert.match(h.el('#app').innerHTML,/data-cat="Sportive"/);
+ await h.click({go:'fleet',cat:''});assert.match(h.el('#app').innerHTML,/2 véhicule\(s\)/);
 });
 test('client can submit an on-request service, preserves retry UUID, then sees the saved quote',async()=>{
  const h=harness();let saved=[],calls=[];
@@ -209,4 +210,11 @@ test('admin ledger cannot initiate checkout and missing migration is explicit',a
  h.location.hash='#payments';await h.ctx.startConnectedIDrive(h.api);
  assert.match(h.el('#app').innerHTML,/migration des paiements de test/);assert.doesNotMatch(h.el('#app').innerHTML,/Payer l’acompte/);
  await h.click({action:'testCheckout',id:'r1'});assert.equal(h.location.assigned,null);
+});
+
+test('phase 4 compare is capped at three and supports removing a vehicle',async()=>{
+ const h=harness();h.location.hash='#fleet';const cars=['a','b','c','d'].map((id,i)=>({id,brand:'Audi',model:'Modèle '+id,category:'Sportive',fuel:'Essence',city:'Rennes',transmission:'Automatique',seats:5,daily_rate_cents:10000+i,is_active:true}));h.api.data=async()=>({vehicles:cars,reservations:[],favorites:[]});await h.ctx.startConnectedIDrive(h.api);for(const id of ['a','b','c','d'])await h.click({compare:id});await h.click({go:'compare'});h.winEvents.hashchange();const html=h.el('#app').innerHTML;assert.match(html,/x-compare/);assert.match(html,/Modèle a/);assert.match(html,/Modèle c/);assert.doesNotMatch(html,/Modèle d/);await h.click({compare:'b'});assert.doesNotMatch(h.el('#app').innerHTML,/Modèle b/);
+});
+test('phase 4 admin planning filter never modifies reservation data',async()=>{
+ const h=harness('admin');h.location.hash='#planning';h.api.data=async()=>({vehicles:[{id:'a',brand:'Audi',model:'RS3',city:'Rennes',is_active:true},{id:'b',brand:'BMW',model:'M2',city:'Rennes',is_active:true}],reservations:[],favorites:[]});await h.ctx.startConnectedIDrive(h.api);assert.match(h.el('#app').innerHTML,/BMW M2/);await h.submit('planningFilter',{query:'Audi'});assert.match(h.el('#app').innerHTML,/Audi RS3/);assert.doesNotMatch(h.el('#app').innerHTML,/BMW M2/);assert.equal(h.calls.length,0);await h.click({action:'planningReset'});assert.match(h.el('#app').innerHTML,/BMW M2/);
 });

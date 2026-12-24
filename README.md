@@ -65,3 +65,7 @@ Voir [docs/PHASE3-3.md](docs/PHASE3-3.md) pour la migration, les règles de rece
 ## Phase 3.4 — Paiements Stripe en sandbox
 
 Première recette de Checkout hébergé : acompte test de 30 % d'une réservation confirmée (solde de 70 % affiché, non encaissé), montant côté serveur et suivi par webhook. Aucun encaissement réel, aucune collecte de carte sur iDrive. Les fonctions restent désactivées tant que la configuration de recette n'est pas définie. Voir [docs/PHASE3-4.md](docs/PHASE3-4.md).
+
+## Phase 4 — Expérience showroom et interface
+
+Accueil public, catalogue de référence sans connexion, recherche instantanée, filtres et comparaison, visionneuse photo, réservation connectée avec estimation de l’acompte et du solde, suivi client et outils de gestion. Voir [docs/PHASE4.md](docs/PHASE4.md). Stripe reste désactivé ; les règles de réservation et les politiques Supabase ne changent pas.

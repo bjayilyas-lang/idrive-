@@ -90,8 +90,8 @@ ${isAdmin?'<button class="clickable" data-route="admin">Admin</button>':'<button
 /* ---------- HOME ---------- */
 function home(){
 const featured=cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).slice(0,6);
-return `${nav()}<div class="shell">
-<section class="hero">
+return `${nav()}<div class="shell x-view">
+${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.reference(cars),{photo:DriveMedia.photo,action:'<button class="primary grad" data-route="fleet">Explorer la flotte</button>',detail:v=>`<button class="x-icon" data-route="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,secondary:'<button class="ghost" data-route="compare">Comparer les modèles</button>',reference:true,search:`<div class="x-search-form"><div class="field"><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div><div class="field"><label for="hsStart">Départ</label><input id="hsStart" type="date" min="${dateKey()}" value="${state.start||dateKey()}"></div><div class="field"><label for="hsEnd">Retour</label><input id="hsEnd" type="date" min="${addDays(dateKey(),1)}" value="${state.end||addDays(dateKey(),3)}"></div><button class="primary grad" id="hsGo">Rechercher →</button></div>`}):`<section class="hero">
 <div class="glass heroMain"><div class="blob blob1"></div><div class="blob blob2"></div>
 <div class="eyebrow"><span class="dot pulse"></span> ${cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).length} modèles disponibles aujourd'hui</div>
 <h1>La location auto, <em>enfin</em> intelligente</h1>
@@ -115,7 +115,7 @@ return `${nav()}<div class="shell">
 <p style="color:#d8cfc4;font-size:13px;margin:6px 0 0;position:relative;z-index:1">Posez une question sur les modèles et les tarifs de démonstration.</p>
 </div>
 </div>
-</section>
+</section>`}
 
 <div class="sectionHead"><div><span class="chip">Sélection</span><h2>Les véhicules du moment</h2><p>Une sélection du nouveau catalogue de référence.</p></div><button class="ghost clickable" data-route="fleet">Toute la flotte →</button></div>
 <div class="fleetGrid">${featured.map(c=>vcard(c)).join('')}</div>
@@ -139,8 +139,8 @@ function feature(icon,bg,title,txt){return `<div class="glass featureCard"><div 
 function stat(v,l){return `<div class="glass statCard"><div class="heroStat">${v}</div><div class="heroStatLbl">${l}</div></div>`}
 function vcard(c){const fav=state.favorites.has(c.id);const available=availableOn(c,state.start||dateKey(),state.end||addDays(dateKey(),1));
 return `<div class="glass vcard ${available?'':'vcardUnavail'}"><div class="blob blob1" style="width:140px;height:140px;background:${c.color}22;top:-60px;right:-50px"></div>
-<div class="vcardTop"><span class="vcardCat">${c.cat}</span><button class="favBtn clickable ${fav?'on':''}" data-fav="${c.id}">${fav?'♥':'♡'}</button></div>
-<div class="vcardImg clickable" data-route="vehicle" data-id="${c.id}">${carImg(c)}</div>
+<div class="vcardTop"><span class="vcardCat">${c.cat}</span><button class="favBtn clickable ${fav?'on':''}" data-fav="${c.id}" aria-label="${fav?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${fav}">${fav?'♥':'♡'}</button></div>
+<button class="vcardImg clickable" data-route="vehicle" data-id="${c.id}" aria-label="Voir ${esc(c.brand+' '+c.name)}">${carImg(c)}</button>
 <div class="vcardBrand">${c.brand}</div><div class="vcardName">${c.name}</div>
 <div class="vcardMeta"><span>${c.fuel}</span><span>${c.gear}</span><span>${c.seats} places</span><span>${c.power} ch</span></div>
 <div class="vcardFoot"><div class="vcardPrice">${c.onRequest?'Sur devis':c.price+'€ <small>/ jour</small>'}</div><button class="ghost clickable" data-route="vehicle" data-id="${c.id}" style="padding:10px 14px">Détails</button></div>
@@ -200,8 +200,8 @@ return `${nav()}<div class="shell">
 <div class="vehiclePage">
 <div>
 <div class="glass vGallery" id="vGalleryBox" style="--car-color:${col}">
-<div class="vGalleryMain">${DriveMedia.photo(c)}</div>
-<div class="colorRow"><span class="swatch active" style="background:${col}" aria-hidden="true"></span><span>${c.colorName}</span></div>${DriveMedia.credit(c)}
+${typeof DriveExperience!=='undefined'?DriveExperience.gallery(c,DriveMedia.photo,DriveMedia.credit):`<div class="vGalleryMain">${DriveMedia.photo(c)}</div>`}
+<div class="colorRow"><span class="swatch active" style="background:${col}" aria-hidden="true"></span><span>${c.colorName}</span></div>${typeof DriveExperience==='undefined'?DriveMedia.credit(c):''}
 </div>
 <div class="glass vHead" style="margin-top:18px">
 <div class="tabRow">${Object.keys(tabs).map(k=>`<button class="clickable ${state.vTab===k?'active':''}" data-vtab="${k}">${labels[k]}</button>`).join('')}</div>
@@ -306,7 +306,7 @@ function bookingSummary(){
   <div class="sumLine"><span>Options & assurance</span><span>${fmtE(q.options)}</span></div>
   <div class="sumLine"><span>Caution indicative (hors total)</span><span>${c.deposit==null?'À confirmer':fmtE(c.deposit)}</span></div>
   <div class="sumLine total"><span>Total estimé</span><span>${fmtE(q.total)}</span></div>
-  <div class="badge" style="margin-top:14px;width:100%;justify-content:center">Simulation · aucun paiement</div>`;
+  ${typeof DriveExperience!=='undefined'?DriveExperience.deposit(Math.round(q.total*100)):''}<div class="badge" style="margin-top:14px;width:100%;justify-content:center">Simulation · aucun paiement</div>`;
 }
 function updateBookingPrice(){if($('#bookSummary'))$('#bookSummary').innerHTML=bookingSummary()}
 function syncBookingFields(){
@@ -499,7 +499,8 @@ ${cars.map(c=>`<tr style="border-bottom:1px solid var(--line)">
 </main></div>`}
 
 /* ---------- LOGIN GATE ---------- */
-let loginRole='client';
+let loginRole='client',guestIntent=null;
+const demoGuest=typeof DriveExperience!=='undefined'?DriveExperience.guestController({rows:DriveExperience.reference(cars),photo:DriveMedia.photo,credit:DriveMedia.credit,today:dateKey,addDays,onLogin:intent=>{guestIntent=intent;history.replaceState(null,'','#login');renderLogin();$('#loginGate').classList.remove('hide')}}):null;
 function renderLogin(){
 $('#loginGate').innerHTML=`<div class="loginCard">
 <div class="loginTop"><div class="loginBrandmark"><span></span></div><div class="loginBrandTxt">DRIVE<span style="color:var(--orange)">/</span>RENT</div></div>
@@ -508,11 +509,11 @@ $('#loginGate').innerHTML=`<div class="loginCard">
 <div class="loginField"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
 <div class="loginErr" id="loginErr"></div>
 <button class="loginSubmit clickable" id="loginSubmit">Se connecter</button>
-<div class="loginFoot">Identifiants publics de démonstration : client/client ou admin/admin.<br>Mode démo local · aucun compte sécurisé</div>
+<div class="loginFoot">${demoGuest?'<button class="ghost" id="demoGuestBack">Continuer sans compte</button>':''}</div><div class="loginFoot">Identifiants publics de démonstration : client/client ou admin/admin.<br>Mode démo local · aucun compte sécurisé</div>
 </div>`;
 $('#loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginPass').focus()});
 $('#loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-$('#loginSubmit').onclick=doLogin;
+$('#loginSubmit').onclick=doLogin;const back=$('#demoGuestBack');if(back)back.onclick=()=>{guestIntent=null;history.replaceState(null,'','#home');demoGuest.start()};
 $$('.loginTabs button').forEach(b=>b.onclick=()=>{loginRole=b.dataset.role;renderLogin()});
 }
 function doLogin(){
@@ -521,7 +522,7 @@ const ok=(loginRole==='client'&&u==='client'&&p==='client')||(loginRole==='admin
 if(!ok){$('#loginErr').textContent='Identifiants incorrects.';return}
 writeJSON(session,'dr-v5-role',loginRole);state.user=loginRole;state.routeKey='';state.draft=null;state.confirmation=null;
 $('#loginGate').classList.add('hide');
-navigate(loginRole==='admin'?'admin':'home');toast('Bienvenue sur DRIVE/RENT');
+const intent=guestIntent;guestIntent=null;demoGuest?.stop();if(loginRole==='client'&&intent&&validCar(intent.id)){state.start=intent.start;state.end=intent.end;navigate(intent.onRequest?'vehicle':'booking',intent.id)}else navigate(loginRole==='admin'?'admin':'home');toast('Bienvenue sur DRIVE/RENT');
 }
 
 /* ---------- AI CHAT ---------- */
@@ -597,7 +598,7 @@ function navigate(route,id){
 function app(){
   state.maps.forEach(m=>m.remove());state.maps=[];
   let {route,id}=currentRoute();
-  if(!state.user){$('#app').innerHTML='';$('#chatPanel').classList.remove('show');$('#loginGate').classList.remove('hide');if(!$('#loginUser'))renderLogin();return}
+  if(!state.user){$('#chatPanel').classList.remove('show');if(demoGuest&&route!=='login'){demoGuest.start();return}demoGuest?.stop();$('#app').innerHTML='';$('#loginGate').classList.remove('hide');if(!$('#loginUser'))renderLogin();return}
   const fallback=state.user==='admin'?'admin':'home';
   const routes=['home','fleet','vehicle','compare','booking','client','admin','planning','live','analytics','finance','fleetAdmin'];
   if(!routes.includes(route)||!routeAllowed(state.user,route)){route=fallback;id=undefined;history.replaceState(null,'','#'+route)}
