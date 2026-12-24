@@ -205,3 +205,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .adminStudio .timeline .tlBar{color:#0d1324;background:#fac3aa!important}
 .adminStudio .studio-button:focus-visible,.adminStudio .studio-primary:focus-visible{outline:2px solid #f4521e}
 @media(max-width:680px){.adminStudio .studio-side{background:#0d1324;border-color:#25304a}.adminStudio .studio-kpi{padding:11px}}
+
+/* Phase 3.3 — quotes and printable records; same showroom palette. */
+.manual-shortcut,.manual-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;margin-block:14px;flex-wrap:wrap}
+.manual-shortcut h3{margin:0 0 5px}
+.manual-shortcut p{margin:0;color:#5d6879}
+.manual-summary{justify-content:flex-start;gap:clamp(24px,6vw,80px)}
+.manual-summary div{display:grid;gap:5px}
+.manual-summary strong{font-size:30px;font-weight:800;line-height:1.1;color:#0d1324}
+.manual-summary span{font-size:13px;color:#5d6879}
+.manual-card{padding:22px;display:grid;gap:15px;min-width:0}
+.manual-cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.manual-cardhead h3,.manual-cardhead p{margin:0 0 5px}
+.manual-cardhead small,.manual-history small{color:#5d6879}
+.manual-history{display:grid;gap:5px}
+.manual-total{font-size:26px;font-weight:800;color:#0d1324}
+.manual-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.manual-card .connectedResActions{justify-content:flex-start;flex-wrap:wrap}
+.manual-offer{padding:16px;border:1px solid #e4e6ec;border-radius:12px;background:#f3f4f7}
+.manual-request{max-width:760px;margin:20px auto}
+.manual-request textarea,.manual-offer textarea{resize:vertical;min-height:70px;width:100%;padding:12px;border:1px solid #cfd4de;border-radius:8px;color:#0d1324;background:#fff;font:inherit}
+.manual-request .field small{color:#5d6879}
+.printDocument{max-width:800px;margin:20px auto;padding:clamp(20px,4vw,48px);color:#0d1324;background:#fff}
+.printDocument header{border-bottom:2px solid #f4521e;padding-bottom:18px;margin-bottom:20px}
+.printDocument header span{font-weight:800;color:#d44315}
+.printDocument h2{margin:10px 0}
+.printDocument dl{margin:20px 0}
+.printDocument dl div{display:grid;grid-template-columns: minmax(110px,1fr) 2fr;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb}
+.printDocument dt{font-weight:600;color:#5d6879}
+.printDocument dd{margin:0;overflow-wrap:anywhere}
+.printDocument>p{margin-top:20px;font-size:13px}
+@media(max-width:600px){.manual-card{padding:16px}.manual-card .connectedResActions button{width:100%}.printDocument dl div{grid-template-columns:1fr;gap:4px}}
+@media print{
+  body:has(.printDocument){background:#fff!important}
+  body:has(.printDocument) #app>*:not(.shell):not(.adminStudio),body:has(.printDocument) #chatOpen,body:has(.printDocument) #chatPanel,body:has(.printDocument) #loader,body:has(.printDocument) #loginGate,body:has(.printDocument) #toast,body:has(.printDocument) #modalBack,body:has(.printDocument) #command{display:none!important}
+  body:has(.printDocument) .shell,body:has(.printDocument) .adminStudio,body:has(.printDocument) .studio-main{display:block!important;position:static!important;padding:0!important;margin:0!important;min-height:0!important;width:100%!important;background:#fff!important}
+  body:has(.printDocument) .studio-side,body:has(.printDocument) .studio-top,body:has(.printDocument) .studio-notice,body:has(.printDocument) .connectedStatus,.document-toolbar{display:none!important}
+  .printDocument{border:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;margin:0!important;padding:0!important;color:#000!important;background:#fff!important}
+  .printDocument dl div{break-inside:avoid}
+}

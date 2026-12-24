@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const core=require('../core.js'),backend=require('../backend.js'),media=require('../vehicle-media.js');
-const admin=require('../admin-dashboard.js');
+const admin=require('../admin-dashboard.js'),manual=require('../manual-quotes.js');
 const source=fs.readFileSync(path.join(__dirname,'../connected.js'),'utf8');
 function harness(role='client',fail=false){
  const nodes=new Map(),events={},winEvents={};let authEvent;
@@ -12,17 +12,17 @@ function harness(role='client',fail=false){
  const unit={id:'v1',brand:'<script>test</script>',model:'Test',city:'Rennes',category:'Citadine',fuel:'Essence',transmission:'Manuelle',seats:5,daily_rate_cents:5500,color:'#000000',is_active:true};
  let me={id:'u1',name:'<Client>',email:'test@example.invalid',role},res=[];const calls=[];
  const api={identity:async()=>{if(fail)throw Error('offline');return me},data:async()=>({vehicles:[unit],favorites:[],reservations:res}),
-  onAuthChange(fn){authEvent=fn},availability:async()=>['v1'],
+  manualQuotes:async()=>[],onAuthChange(fn){authEvent=fn},availability:async()=>['v1'],
   quote:async p=>{const q=backend.estimate(unit,p.start,p.end,p.options,core);return {...q,dailyRate:unit.daily_rate_cents,optionDaily:q.extras/q.days}},
   reserveQuoted:async p=>{calls.push(p);const r={id:'r1',vehicle_id:'v1',customer_id:'u1',start_date:p.start,end_date:p.end,daily_rate_cents:p.quote.dailyRate,option_daily_cents:p.quote.optionDaily,total_cents:p.quote.total,status:'pending',options:p.options,created_at:'2026-12-24T08:00:00Z',vehicle:{brand:'Test',model:'Test',city:'Rennes'}};res=[r];return r},
   reservationEvents:async id=>[{id:'e1',reservation_id:id,event_type:'created',status:'pending',actor_type:'client',occurred_at:'2026-12-24T08:00:00Z'}]
  };
- const ctx={DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
+ const ctx={DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveManualQuotes:manual,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
  location,history:{replaceState:(s,t,h)=>location.hash=h},addEventListener:(k,fn)=>winEvents[k]=fn,setTimeout,clearTimeout,Intl,Date,crypto:{randomUUID:()=> 'nonce-1'},confirm:()=>true,
  FormData:class{constructor(form){this.v=form.values||{}}get(k){return this.v[k]??null}has(k){return k in this.v}}};
  ctx.window=ctx;vm.createContext(ctx);new vm.Script(source).runInContext(ctx);
  const click=async dataset=>events.click({target:{closest:()=>({dataset})}});
- const submit=async (id,values)=>events.submit({target:{id,values,querySelector:()=>el('submit')},preventDefault(){}});
+ const submit=async (id,values)=>events.submit({target:{id,values,dataset:{quoteId:values.quoteId},querySelector:()=>el('submit')},preventDefault(){}});
  return {ctx,el,location,winEvents,calls,click,submit,today,api,change:async (id,value)=>events.change({target:{id,value}}),signOut:()=>{me=null;authEvent('SIGNED_OUT',false)}};
 }
 test('connected client cannot open admin routes and untrusted fields are escaped',async()=>{
@@ -66,7 +66,7 @@ test('connected catalogue renders the database photo and disables bookings for e
  const html=h.el('#app').innerHTML;
  assert.match(html,/https:\/\/example\.test\/actual-car\.webp/);
  assert.match(html,/Sur devis/);
- assert.match(html,/data-go="booking" data-id="event" disabled/);
+ assert.match(html,/data-go="quoteRequest" data-id="event"/);
  h.location.hash='#booking/event';h.winEvents.hashchange();assert.doesNotMatch(h.el('#app').innerHTML,/<option value="event"/);
  await h.submit('bookingDates',{vehicleId:'event',start:h.today,end:core.addDays(h.today,2)});
  assert.equal(h.calls.length,0);assert.match(h.el('#connectedNotice').textContent,/Choisissez un véhicule/);
@@ -119,7 +119,7 @@ test('admin search uses status, vehicle and visible customer name, and sorts by 
  assert.deepEqual(reservationFilter(rows,{query:'emile'},false),[]);
  assert.deepEqual(reservationFilter(rows,{query:'Audi',status:'confirmed'},true).map(r=>r.id),['z']);
 });
-test('admin studio routes to reservation workflow and vehicle editor, changes real selection and 3D mode',async()=>{
+test('admin studio retains photos, routes to reservations and vehicle editor, and does not expose the generic 3D',async()=>{
  const h=harness('admin');
  let mounted=0,unmounted=0;h.ctx.DriveShowroom={mount(_,v){assert.equal(v.id,'v2');mounted++;return ()=>{unmounted++}}};
  const unit=(id,model)=>({id,brand:'Audi',model,city:'Rennes',category:'Sport',fuel:'Essence',transmission:'Automatique',seats:5,is_active:true,daily_rate_cents:15000,image_url:'https://example.test/'+id+'.webp'});
@@ -128,11 +128,10 @@ test('admin studio routes to reservation workflow and vehicle editor, changes re
  assert.match(h.el('#app').innerHTML,/adminStudio/);assert.match(h.el('#app').innerHTML,/Dernières réservations/);
  await h.click({action:'studioPeriod',id:'14'});assert.match(h.el('#app').innerHTML,/sur 14 jours/);
  await h.change('studioVehicle','v2');assert.match(h.el('#app').innerHTML,/https:\/\/example\.test\/v2\.webp/);
- await h.click({action:'studio3d'});assert.equal(mounted,1);assert.match(h.el('#app').innerHTML,/Maquette interactive générique/);
- await h.click({action:'studioPhoto'});assert.equal(unmounted,1);
+ await h.click({action:'studio3d'});assert.equal(mounted,0);assert.doesNotMatch(h.el('#app').innerHTML,/Maquette interactive générique|Vue 3D prototype/);
  await h.click({action:'dashboardReservation',id:'reservation-x'});assert.equal(h.location.hash,'#reservations');h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/value="reservation-x"/);assert.match(h.el('#app').innerHTML,/Valider/);
  await h.click({go:'admin'});h.winEvents.hashchange();await h.click({action:'dashboardEdit',id:'v2'});assert.equal(h.location.hash,'#fleetAdmin');h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/value="RS6"/);
- await h.click({go:'admin'});h.winEvents.hashchange();await h.click({action:'studio3d'});assert.equal(mounted,2);h.signOut();assert.equal(unmounted,2);assert.equal(h.el('#app').innerHTML,'');
+ await h.click({go:'admin'});h.winEvents.hashchange();await h.click({action:'studio3d'});assert.equal(mounted,0);h.signOut();assert.equal(unmounted,0);assert.equal(h.el('#app').innerHTML,'');
 });
 test('client cannot open admin reservation route or invoke admin studio commands',async()=>{
  const h=harness();h.location.hash='#reservations';await h.ctx.startConnectedIDrive(h.api);assert.equal(h.location.hash,'#home');
@@ -147,4 +146,47 @@ test('showroom homepage and catalogue category controls from main survive the ad
  assert.match(h.el('#app').innerHTML,/showHero/);assert.match(h.el('#app').innerHTML,/Choisissez votre style/);
  await h.click({go:'fleet',cat:'Sportive'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/1 résultat\(s\)/);assert.match(h.el('#app').innerHTML,/data-cat="Sportive"/);
  await h.click({go:'fleet',cat:''});assert.match(h.el('#app').innerHTML,/2 résultat\(s\)/);
+});
+test('client can submit an on-request service, preserves retry UUID, then sees the saved quote',async()=>{
+ const h=harness();let saved=[],calls=[];
+ h.api.data=async()=>({vehicles:[{id:'event',brand:'Mercedes',model:'G',city:'Rennes',on_request:true,is_active:true}],reservations:[],favorites:[]});
+ h.api.manualQuotes=async()=>saved;
+ h.api.requestManualQuote=async body=>{calls.push(body);if(calls.length===1)throw Error('offline');const q={id:'q1',vehicle_id:'event',vehicle_label:'Mercedes G',start_date:body.start,end_date:body.end,status:'requested',created_at:new Date().toISOString(),details:body.details};saved=[q];return q};
+ h.location.hash='#quoteRequest/event';await h.ctx.startConnectedIDrive(h.api);
+ assert.match(h.el('#app').innerHTML,/Demander un devis personnalisé/);
+ await h.submit('manualRequestForm',{start:h.today,end:core.addDays(h.today,2),details:'Événement'});
+ assert.match(h.el('#app').innerHTML,/Réessayer la même demande/);
+ await h.submit('manualRequestForm',{});
+ assert.deepEqual(calls[0],calls[1]);assert.equal(h.location.hash,'#quotes');h.winEvents.hashchange();
+ assert.match(h.el('#app').innerHTML,/Mercedes G/);assert.match(h.el('#app').innerHTML,/À traiter/);
+ assert.equal(h.calls.length,0);
+});
+test('client sees offered amount, sends expected price and cannot submit the admin offer form',async()=>{
+ const h=harness();const q={id:'q1',vehicle_label:'Mercedes G',city:'Rennes',status:'offered',total_cents:45000,expires_at:new Date(Date.now()+86400000).toISOString(),start_date:h.today,end_date:core.addDays(h.today,2)};
+ let responded=[],offered=0;h.api.manualQuotes=async()=>[q];h.api.respondManualQuote=async p=>{responded.push(p);q.status='accepted';return q};h.api.offerManualQuote=async()=>offered++;
+ h.location.hash='#quotes';await h.ctx.startConnectedIDrive(h.api);
+ assert.match(h.el('#app').innerHTML,/Confirmer mon intérêt/);assert.match(h.el('#app').innerHTML,/450,00/);
+ await h.submit('manualOfferForm-q1',{quoteId:'q1',amount:'1'});assert.equal(offered,0);
+ await h.click({action:'manualRespond',id:'other',verb:'accepted'});assert.equal(responded.length,0);
+ await h.click({action:'manualRespond',id:'q1',verb:'accepted'});assert.equal(responded[0].expectedTotal,45000);assert.equal(responded[0].status,'accepted');
+ assert.match(h.el('#app').innerHTML,/Aucun contrat, aucun paiement/);
+ await h.click({go:'quoteDocument',id:'q1'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/ni facture, ni contrat/);
+ h.location.hash='#quoteDocument/other';h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/Document indisponible/);
+});
+test('admin can propose a manual price but cannot accept its own proposal',async()=>{
+ const h=harness('admin'),q={id:'q1',vehicle_label:'Mercedes G',city:'Rennes',status:'requested',total_cents:null,start_date:h.today,end_date:core.addDays(h.today,2)};
+ let offers=[],responses=0;h.api.manualQuotes=async()=>[q];h.api.offerManualQuote=async p=>{offers.push(p);Object.assign(q,{status:'offered',total_cents:p.totalCents,expires_at:new Date(Date.now()+86400000).toISOString()});return q};h.api.respondManualQuote=async()=>responses++;
+ h.location.hash='#quotes';await h.ctx.startConnectedIDrive(h.api);
+ assert.match(h.el('#app').innerHTML,/Envoyer la proposition/);
+ await h.submit('manualOfferForm-q1',{quoteId:'q1',amount:'12.345'});assert.equal(offers.length,0);
+ await h.submit('manualOfferForm-q1',{quoteId:'q1',amount:'530,95',details:'Prestation 2 jours'});assert.equal(offers[0].totalCents,53095);
+ await h.click({action:'manualRespond',id:'q1',verb:'accepted'});assert.equal(responses,0);
+ h.location.hash='#quoteRequest/v1';h.winEvents.hashchange();assert.equal(h.location.hash,'#admin');
+});
+test('missing quote migration leaves existing reservations and dashboard usable',async()=>{
+ const h=harness('admin');h.api.manualQuotes=async()=>{throw Object.assign(Error('no table'),{code:'PGRST205'})};
+ h.location.hash='#admin';await h.ctx.startConnectedIDrive(h.api);
+ assert.match(h.el('#app').innerHTML,/Flotte active/);assert.match(h.el('#app').innerHTML,/migration Supabase phase 3.3/);
+ await h.click({go:'quotes'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/migration Supabase phase 3.3/);
+ assert.doesNotMatch(h.el('#app').innerHTML,/Aucune demande pour ces critères/);
 });

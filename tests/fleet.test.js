@@ -28,7 +28,7 @@ test('photo renderer cannot use unsafe URLs or injected attributes, no inaccurat
  assert.match(ok,/referrerpolicy="no-referrer"/);
  assert.equal(media.credit({sourceUrl:'javascript:alert(1)'}),'');
 });
-test('the event-only Brabus is listed but cannot be quoted or booked in either mode',()=>{
+test('the event-only Brabus cannot use automatic price estimation or ordinary booking',()=>{
  const car=fleet.find(c=>c.id==='bcl-24'),start=core.dateKey(),end=core.addDays(start,1);
  assert.equal(core.quote(car,start,end),null);
  assert.match(core.canBook(car,car.city,start,end,[]),/devis/);
