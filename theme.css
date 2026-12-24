@@ -1,0 +1,91 @@
+/* Thème « showroom » : chargé après styles.css, supprimer ce lien pour revenir à l'ancien visuel */
+:root{
+--cream:#f3f4f7;--paper:#eef0f4;--paper2:#fff;--ink:#0d1324;--ink2:#48516a;--muted:#737d95;
+--line:rgba(13,19,36,.1);--glass:#fff;--glassline:rgba(13,19,36,.08);
+--orange:#f4521e;--pink:#e5317a;
+--shadow:0 24px 60px rgba(13,19,36,.14);--shadowsm:0 6px 20px rgba(13,19,36,.08);
+--r:22px;--r2:18px;--r3:12px;--nav:76px;
+}
+body{background:var(--cream);cursor:auto}
+#cursorDot,#cursorRing{display:none}
+@media(hover:hover){button,a,.clickable,select{cursor:pointer}input{cursor:text}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.blob{display:none}
+.glass{box-shadow:var(--shadowsm);backdrop-filter:none}
+
+/* barre du haut */
+.topbar{background:rgba(255,255,255,.88);border-bottom:1px solid var(--line)}
+.nav{background:var(--paper);border-color:transparent}
+.nav button.active{box-shadow:none}
+
+/* boutons et étiquettes */
+.primary.grad,.heroSearch button{background:var(--orange);box-shadow:0 10px 24px rgba(244,82,30,.3)}
+.ghost{border:1px solid var(--line)}
+.chip{background:rgba(244,82,30,.1);border-color:transparent;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+
+/* accueil */
+.hero{grid-template-columns:1.15fr .85fr;min-height:560px}
+.glass.heroMain{background:radial-gradient(circle at 90% 0,rgba(244,82,30,.42),transparent 48%),radial-gradient(circle at 0 100%,rgba(92,116,255,.3),transparent 50%),#0d1324;border:0;color:#fff;overflow:hidden}
+.hero h1{font-size:clamp(40px,5.2vw,68px)}
+.hero h1 em{color:#ff7a4d}
+.hero .heroMain p.lead{color:#c3cadd}
+.hero .heroMain .eyebrow{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}
+.hero .heroMain .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.heroSearch{color:var(--ink)}
+.heroSide{grid-template-rows:1fr auto}
+.heroCard:first-child{padding:0 0 20px;gap:4px;overflow:hidden;justify-content:flex-start}
+.heroCard:first-child .heroCarWrap{height:auto;flex:1;min-height:240px;margin-bottom:12px}
+.heroCard:first-child .heroCarWrap>div,.heroCard:first-child .vehicle-media{width:100%;height:100%}
+.heroCard:first-child .vehicle-photo{width:100%;height:100%;object-fit:cover}
+.heroCard:first-child>.heroStat,.heroCard:first-child>.heroStatLbl{padding:0 24px}
+.featureCard{border:1px solid var(--line)}
+
+/* catalogue : filtres en barre, grandes photos */
+.catalogLayout{grid-template-columns:minmax(0,1fr)}
+.sideFilters{position:static;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:18px 34px}
+.sideFilters .filterGroup:first-child{flex-basis:100%}
+.fleetGrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.vcard{padding:0 20px 18px;overflow:hidden;border:1px solid var(--line)}
+.vcard:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.vcardImg{order:-1;height:200px;width:calc(100% + 40px);margin:0 -20px 14px;border-radius:0;background:linear-gradient(160deg,#e9ecf3,#d6dbe7)}
+.vcardImg>div,.vcardImg .vehicle-media{width:100%;height:100%}
+.vcardImg .vehicle-photo{width:100%;height:100%;transition:transform .4s}
+.vcard:hover .vehicle-photo{transform:scale(1.05)}
+.vcardTop{position:absolute;top:12px;left:12px;right:12px;align-items:center;z-index:2}
+.vcardCat{background:rgba(13,19,36,.82);color:#fff;padding:6px 11px;border-radius:999px}
+.favBtn{background:#fff;box-shadow:var(--shadowsm)}
+.vcard>div[style*="top:16px"]{top:158px!important;left:12px!important}
+.vcardPrice{font-size:24px}
+.vcardFoot .ghost{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* connexion */
+#loginGate:not(.hide){background:radial-gradient(circle at 85% 10%,rgba(244,82,30,.45),transparent 45%),radial-gradient(circle at 10% 90%,rgba(92,116,255,.35),transparent 45%),#0d1324}
+.loginCard{background:#fff}
+.loginCard:before,.loginCard:after{display:none}
+
+/* administration */
+.adminSide{background:#0d1324;border-right:0}
+.adminSide button,.adminSide h3,.adminSide .grp{color:#c3cadd}
+.adminSide button.active{background:var(--orange);color:#fff}
+.adminSide button:hover{color:#fff}
+.kpiCard{border:1px solid var(--line)}
+
+@media(max-width:1100px){.hero{grid-template-columns:1fr}.vehiclePage{grid-template-columns:1fr}}
+@media(max-width:720px){
+.glass.heroMain{padding:28px 22px}
+.hero h1{font-size:40px}
+.sideFilters{flex-direction:column;gap:14px}
+.filterGroup{max-width:100%}
+.filterChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.filterChips>*{flex-shrink:0}
+.adminSide{position:static;height:auto}
+}
+
+/* filtre ville et dates en ligne */
+.sideFilters .filterGroup:has(input[type=date]){flex-basis:100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.sideFilters .filterGroup:has(input[type=date]) h4{flex-basis:100%;margin:0}
+.sideFilters .filterGroup:has(input[type=date])>*:not(h4){width:auto;min-width:150px;margin:0}
+.adminSide>div{color:#fff}
+@media(max-width:720px){.sideFilters .filterGroup:has(input[type=date])>*:not(h4){flex:1 1 140px}.sideFilters,.sideFilters .filterGroup{min-width:0;width:100%}}
+.sideFilters .filterGroup:has(input[type=date])>button{width:auto!important;margin:0!important;padding:10px 16px}
+@media(max-width:720px){.sideFilters .filterGroup:has(input[type=date])>button{flex:1 1 100px}}
