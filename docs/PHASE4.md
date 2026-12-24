@@ -15,9 +15,9 @@ Branche dérivée de la phase 3.4 (PR #10), sans modification de `config.js`, de
 
 ## Vérification
 
-`node --test tests/*.test.js` (72 tests au moment de la rédaction). `node --check` sur les scripts principaux.
-`node tests/phase4-browser.cjs` : recette navigateur isolée avec adaptateur simulé (Playwright et Chromium requis). L'environnement d'exécution de cette livraison ne disposait pas du binaire Chromium utilisable ; ne pas considérer la recette navigateur automatisée comme réussie.
+`node --test tests/*.test.js` (74 tests au moment de la rédaction). `node --check` sur les scripts principaux.
+`node tests/phase4-browser.cjs` : recette navigateur isolée avec adaptateur simulé (Playwright et Chromium requis). L'environnement d'exécution de cette livraison ne disposait pas du binaire Chromium utilisable ; ne pas considérer la recette navigateur automatisée comme réussie. Recette manuelle sur la preview Vercel à 1 363 px : accueil, photo RS3 chargée, recherche Audi RS3 (4 résultats), sélection de deux modèles, comparaison, fiche détaillée, zoom photo et redirection d'une réservation vers l'authentification validés. La partie mobile et les mutations authentifiées restent à tester sur la preview.
 
 ## Déploiement
 
-Une prévisualisation séparée doit être vérifiée sur ordinateur et téléphone. Le site par défaut reste en mode démo. Le catalogue public utilise volontairement uniquement les références versionnées : ouverture de la flotte Supabase réelle aux visiteurs et ajout de photos sous licence restent des décisions de publication distinctes. Ne fusionner qu'après la recette visuelle et le parcours connecté. Aucun changement de permission Supabase ni activation Stripe.
+Une prévisualisation séparée doit être vérifiée sur ordinateur et téléphone. La configuration versionnée reste en mode Supabase sur cette branche de recette ; le mode démo demeure disponible via configuration locale. Le catalogue public utilise volontairement uniquement les références versionnées : ouverture de la flotte Supabase réelle aux visiteurs et ajout de photos sous licence restent des décisions de publication distinctes. Ne fusionner qu'après la recette visuelle et le parcours connecté. Aucun changement de permission Supabase ni activation Stripe.

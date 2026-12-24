@@ -211,3 +211,10 @@ test('admin ledger cannot initiate checkout and missing migration is explicit',a
  assert.match(h.el('#app').innerHTML,/migration des paiements de test/);assert.doesNotMatch(h.el('#app').innerHTML,/Payer l’acompte/);
  await h.click({action:'testCheckout',id:'r1'});assert.equal(h.location.assigned,null);
 });
+
+test('phase 4 compare is capped at three and supports removing a vehicle',async()=>{
+ const h=harness();h.location.hash='#fleet';const cars=['a','b','c','d'].map((id,i)=>({id,brand:'Audi',model:'Modèle '+id,category:'Sportive',fuel:'Essence',city:'Rennes',transmission:'Automatique',seats:5,daily_rate_cents:10000+i,is_active:true}));h.api.data=async()=>({vehicles:cars,reservations:[],favorites:[]});await h.ctx.startConnectedIDrive(h.api);for(const id of ['a','b','c','d'])await h.click({compare:id});await h.click({go:'compare'});h.winEvents.hashchange();const html=h.el('#app').innerHTML;assert.match(html,/x-compare/);assert.match(html,/Modèle a/);assert.match(html,/Modèle c/);assert.doesNotMatch(html,/Modèle d/);await h.click({compare:'b'});assert.doesNotMatch(h.el('#app').innerHTML,/Modèle b/);
+});
+test('phase 4 admin planning filter never modifies reservation data',async()=>{
+ const h=harness('admin');h.location.hash='#planning';h.api.data=async()=>({vehicles:[{id:'a',brand:'Audi',model:'RS3',city:'Rennes',is_active:true},{id:'b',brand:'BMW',model:'M2',city:'Rennes',is_active:true}],reservations:[],favorites:[]});await h.ctx.startConnectedIDrive(h.api);assert.match(h.el('#app').innerHTML,/BMW M2/);await h.submit('planningFilter',{query:'Audi'});assert.match(h.el('#app').innerHTML,/Audi RS3/);assert.doesNotMatch(h.el('#app').innerHTML,/BMW M2/);assert.equal(h.calls.length,0);await h.click({action:'planningReset'});assert.match(h.el('#app').innerHTML,/BMW M2/);
+});

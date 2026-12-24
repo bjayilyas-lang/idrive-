@@ -37,7 +37,7 @@
       availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map(),testPayments:[],paymentError:'Chargement des paiements…'};
     let guest=null,guestIntent=null,filterSeq=0,lastSync='',planningQuery='',fleetAdminQuery='';
     if(X&&root.DriveFleet)guest=X.guestController({rows:X.reference(root.DriveFleet,true),photo:carArt,credit:root.DriveMedia.credit,today:parisToday,addDays:core.addDays,onLogin:intent=>{guestIntent=intent;s.authMode='login';history.replaceState(null,'','#login');renderAuth()}});
-    function openGuest(){if(!guest||s.recovery)return false;guest.start();return true}
+    function openGuest(){if(!guest||s.recovery)return false;const route=(location.hash||'#home').slice(1).split('/')[0]||'home';if(!['home','fleet','vehicle','compare'].includes(route)){history.replaceState(null,'','#login');return false}guest.start();return true}
     const studioRoutes=['admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
@@ -503,7 +503,7 @@
       if(d.action==='fleetReset'){filterSeq++;s.filter={query:'',cat:'',city:'',brand:'',fuel:'',sort:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.availability=null;render();return}
       if(d.action==='clientStatus'&&s.route==='client'){s.reservationFilter={query:'',status:Object.hasOwn(statuses,d.id)?d.id:''};render();return}
       if(d.action==='adminPending'&&isAdmin()){s.reservationFilter={query:'',status:'pending'};navigate('reservations');return}
-      if(d.favorite){const id=d.favorite;await mutate(()=>api.setFavorite(id,!s.data.favorites.includes(id)),'Favoris synchronisés.');return}
+      if(d.favorite){const id=d.favorite;if(!getCar(id)?.is_active&&!s.data.favorites.includes(id))return;await mutate(()=>api.setFavorite(id,!s.data.favorites.includes(id)),'Favoris synchronisés.');return}
       if(d.compare){const id=d.compare;if(!getCar(id)?.is_active)return;if(s.compare.includes(id))s.compare=s.compare.filter(x=>x!==id);else if(s.compare.length<3)s.compare=[...s.compare,id];else {toast('Retirez un modèle avant d’en ajouter un autre.');return}render();return}
       if(d.option&&s.draft?.step===2&&Object.hasOwn(core.OPTION_PRICES,d.option)){const o=s.draft.options;s.draft.options=o.includes(d.option)?o.filter(x=>x!==d.option):[...o,d.option];s.draft.serverQuote=null;render();return}
       if(d.action==='bookPrev'&&s.draft&&!s.draft.attempted&&s.draft.step>1&&s.draft.step<4){s.draft.step--;s.draft.serverQuote=null;render();return}
@@ -530,7 +530,7 @@
         if(d.edit){s.editVehicle={...getCar(d.edit)};render();return}
       }
     });
-    window.addEventListener('hashchange',()=>{filterSeq++;if(s.me){s.notice='';s.reservationDetail=null;render();window.scrollTo?.(0,0)}else if(guest&&!s.recovery){if(location.hash==='#login'){guest.stop();renderAuth()}else openGuest()}});
+    window.addEventListener('hashchange',()=>{filterSeq++;if(s.me){s.notice='';s.reservationDetail=null;render();window.scrollTo?.(0,0)}else if(guest&&!s.recovery){if(location.hash==='#login'){guest.stop();renderAuth()}else if(!openGuest())renderAuth()}});
     window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!['booking','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(s.route))void refresh({clearOnError:false})});
     api.onAuthChange((event,hasSession)=>{
       if(event==='PASSWORD_RECOVERY'){clearSession();s.recovery=true;s.authNotice='Choisissez un nouveau mot de passe.';renderAuth();return}
