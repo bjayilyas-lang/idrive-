@@ -70,6 +70,14 @@
     const rpc=async (name,params)=>unwrap(await client.rpc(name,params));
     return {
       identity,data,
+      stripeTestEnabled:config.stripeTestEnabled===true,
+      async testPayments(){
+        return pages(()=>client.from('test_payments').select('id,reservation_id,customer_id,reservation_total_cents,percentage,amount_cents,currency,status,created_at,expires_at,paid_at'));
+      },
+      async startTestCheckout(reservationId){
+        if(config.stripeTestEnabled!==true)throw new Error('Stripe sandbox disabled');
+        return unwrap(await client.functions.invoke('idrive-test-checkout',{body:{reservationId}}));
+      },
       async signIn(email,password){return unwrap(await client.auth.signInWithPassword({email,password}));},
       async signUp(email,password,name,redirect){return unwrap(await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:redirect}}));},
       async signOut(){return unwrap(await client.auth.signOut({scope:'local'}));},

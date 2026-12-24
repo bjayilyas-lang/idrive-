@@ -30,12 +30,12 @@
   function carArt(car){return root.DriveMedia.photo(car)}
   function priceText(v){return v.on_request?'Sur devis':money(v.daily_rate_cents)+' / jour'}
   function startConnectedIDrive(api){
-    const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes;
+    const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
     const s={me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
       filter:{query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false},
-      availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map()};
-    const studioRoutes=['admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument'];
+      availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map(),testPayments:[],paymentError:'Chargement des paiements…'};
+    const studioRoutes=['admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
       const ordered=[...s.data.vehicles].sort((a,b)=>Number(b.is_active)-Number(a.is_active)||String(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'fr'));
@@ -44,7 +44,7 @@
     const activeCars=()=>s.data.vehicles.filter(v=>v.is_active);
     const bookableCars=()=>activeCars().filter(v=>!v.on_request);
     const isAdmin=()=>s.me?.role==='admin';
-    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument'].includes(route));
+    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
     const errorText=e=>e?.code==='23P01'?'Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.':
       e?.code==='42501'?'Cette opération n’est pas autorisée pour votre compte.':
       e?.code==='P3301'?'Cette proposition a changé ou n’est plus disponible. Actualisez les devis.':
@@ -53,7 +53,7 @@
       e?.code==='22023'?'Les dates, options ou disponibilités ne sont plus valides. Vérifiez votre demande.':
       'L’opération n’a pas pu être confirmée. Vérifiez la connexion et réessayez.';
     function clearSession(){
-      s.studioVehicle='';s.studioPeriod=7;s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
+      s.studioVehicle='';s.studioPeriod=7;s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
       $('#app').innerHTML='';$('#chatPanel').innerHTML='';
     }
     function toast(message){s.notice=message;const el=$('#connectedNotice');if(el)el.textContent=message}
@@ -80,12 +80,15 @@
         let quotes=[],quoteError='';
         try{quotes=await api.manualQuotes();if(!Array.isArray(quotes))throw Error('invalid quotes')}
         catch(e){quotes=[];quoteError=['42P01','PGRST205','PGRST202'].includes(e?.code)?'La migration Supabase phase 3.3 doit encore être activée.':'Devis temporairement indisponibles. Actualisez pour réessayer.'}
+        let paymentRows=[],paymentError='';
+        try{paymentRows=await api.testPayments();if(!Array.isArray(paymentRows))throw Error('invalid payments')}
+        catch(e){paymentRows=[];paymentError=['42P01','PGRST205','PGRST202'].includes(e?.code)?'La migration des paiements de test doit encore être activée.':'Suivi des paiements temporairement indisponible.'}
         if(token!==s.generation||s.recovery)return;
         const wasFiltered=s.availability!==null||s.filter.onlyAvailable;
         let availability=null;
         if(wasFiltered){try{availability=new Set(await api.availability(s.filter.start,s.filter.end,s.filter.city))}catch{s.notice='Disponibilité à revérifier.'}}
         if(token!==s.generation||s.recovery)return;
-        s.me=me;s.data=values;s.manualQuotes=quotes;s.manualError=quoteError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
+        s.me=me;s.data=values;s.manualQuotes=quotes;s.manualError=quoteError;s.testPayments=paymentRows;s.paymentError=paymentError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
       }catch(e){
         if(token!==s.generation)return;
         if(clearOnError||!verified||!s.me){clearSession();s.authNotice='Connexion ou profil indisponible. Réessayez ; aucun accès démo n’est ouvert.';renderAuth()}
@@ -130,7 +133,7 @@
     }
     function nav(){
       const items=isAdmin()?[['home','Accueil'],['fleet','Flotte'],['compare','Comparer'],['admin','Admin'],['planning','Planning'],['fleetAdmin','Gestion flotte']]:
-        [['home','Accueil'],['fleet','Flotte'],['compare','Comparer'],['client','Mon espace'],['quotes','Mes devis']];
+        [['home','Accueil'],['fleet','Flotte'],['compare','Comparer'],['client','Mon espace'],['quotes','Mes devis'],['payments','Paiements test']];
       return `<header class="topbar"><a href="#${isAdmin()?'admin':'home'}" class="brand clickable"><span class="brandmark"><span></span></span>DRIVE<span style="color:var(--orange)">/</span>RENT</a>
       <nav class="nav">${items.map(([r,label])=>`<button class="clickable ${s.route===r?'active':''}" data-go="${r}">${label}</button>`).join('')}</nav>
       <div class="actions"><button class="ghost clickable" data-action="refresh">Actualiser</button><button class="ghost clickable" data-action="logout">Déconnexion</button>
@@ -250,7 +253,7 @@
     }
     function client(){
       return `<div class="sectionHead"><div><span class="chip">Mon espace</span><h2>Bonjour ${esc(s.me.name)}</h2><p>Vos réservations et favoris sont conservés dans le projet Supabase.</p></div><button class="primary grad clickable" data-go="fleet">Nouvelle réservation</button></div>
-      <div class="glass manual-shortcut"><div><h3>Mes devis</h3><p>${s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,false,parisToday())+' proposition(s) à consulter'}</p></div><button class="ghost clickable" data-go="quotes">Voir mes devis →</button></div><h3>Mes réservations</h3>${reservationList()}
+      <div class="glass manual-shortcut"><div><h3>Mes devis</h3><p>${s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,false,parisToday())+' proposition(s) à consulter'}</p></div><button class="ghost clickable" data-go="quotes">Voir mes devis →</button></div><div class="glass manual-shortcut"><div><h3>Paiements de test</h3><p>Aucun encaissement réel.</p></div><button class="ghost clickable" data-go="payments">Mes paiements →</button></div><h3>Mes réservations</h3>${reservationList()}
       <div class="sectionHead"><h2>Mes favoris</h2></div><div class="fleetGrid">${activeCars().filter(v=>s.data.favorites.includes(v.id)).map(card).join('')||'<p>Aucun favori.</p>'}</div>`;
     }
     function admin(){
@@ -289,6 +292,7 @@
       if(route==='booking'&&(s.route!==route||s.routeId!==id))newDraft(id);
       s.route=route;s.routeId=id;
       const views={home,fleet,vehicle:()=>vehicle(id),booking:()=>booking(id),compare,client,admin,reservations,planning,fleetAdmin,
+        payments:()=>payments.list(s.data.reservations,s.testPayments,{admin:isAdmin(),enabled:api.stripeTestEnabled===true,error:s.paymentError,today:parisToday()}),
         quotes:()=>manual.list(s.manualQuotes,{admin:isAdmin(),today:parisToday(),error:s.manualError,filter:s.manualFilter}),
         quoteRequest:()=>manual.requestForm(getCar(id),{today:parisToday(),start:s.filter.start,end:s.filter.end,error:s.manualError,attempt:s.manualAttempts.get(id)}),
         quoteDocument:()=>manual.documentView('quote',s.manualQuotes.find(q=>q.id===id&&q.total_cents!=null),{today:parisToday(),admin:isAdmin()}),
@@ -392,6 +396,19 @@
       if(status!=='accepted'&&!confirm('Clôturer cette demande de devis ?'))return;
       await mutate(()=>api.respondManualQuote({id,status,expectedTotal}),'État du devis mis à jour.');
     }
+    async function startTestCheckout(id){
+      if(s.route!=='payments'||isAdmin()||api.stripeTestEnabled!==true||s.paymentError)return;
+      const r=s.data.reservations.find(r=>r.id===id&&r.customer_id===s.me.id),p=s.testPayments.find(x=>x.reservation_id===id);
+      if(!payments.eligible(r,p,parisToday()))return;
+      if(!confirm('Ouvrir Stripe en mode TEST ? Utilisez uniquement des cartes de test. Aucun argent réel.'))return;
+      s.busy=true;const uid=s.me.id;
+      try{
+        const result=await api.startTestCheckout(id),url=result?.test===true?payments.safeCheckout(result.url):null;
+        if(!url)throw Error('invalid checkout');
+        if(s.me?.id===uid&&s.route==='payments')location.assign(url);
+      }catch{if(s.me?.id===uid)toast('La session test ne peut pas être ouverte. Actualisez le suivi et réessayez, ou contactez l’administration.')}
+      finally{if(s.me?.id===uid)s.busy=false}
+    }
     async function mutate(action,message){
       if(s.busy||!s.me)return;
       s.busy=true;const uid=s.me.id;
@@ -452,6 +469,7 @@
       }
       if(s.busy)return;
       if(d.go){if(d.go==='quotes')s.manualFilter='';if(d.cat!==undefined){s.filter.cat=d.cat;s.filter.query=''}if(d.go==='reservations'&&isAdmin()){s.reservationFilter={query:'',status:''};s.reservationDetail=null}navigate(d.go,d.id||'');return}
+      if(d.action==='testCheckout'){await startTestCheckout(d.id);return}
       if(d.action==='manualRespond'){await manualRespond(d.id,d.verb);return}
       if(d.action==='printDocument'&&document.querySelector('.printDocument')&&['quoteDocument','reservationDocument'].includes(s.route)){window.print();return}
       if(d.action==='menu'){$('#connectedMobile').hidden=!$('#connectedMobile').hidden;return}
@@ -481,7 +499,7 @@
       }
     });
     window.addEventListener('hashchange',()=>{if(s.me){s.notice='';s.reservationDetail=null;render()}});
-    window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!['booking','quoteRequest','quotes','quoteDocument','reservationDocument'].includes(s.route))void refresh({clearOnError:false})});
+    window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!['booking','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(s.route))void refresh({clearOnError:false})});
     api.onAuthChange((event,hasSession)=>{
       if(event==='PASSWORD_RECOVERY'){clearSession();s.recovery=true;s.authNotice='Choisissez un nouveau mot de passe.';renderAuth();return}
       if(event==='SIGNED_OUT'){clearSession();s.recovery=false;s.authMode='login';renderAuth();return}

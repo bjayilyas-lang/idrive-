@@ -1,0 +1,10 @@
+# Existing staging project must be linked explicitly; never push to production.
+project_id = "idrive-v5-test"
+[functions.idrive-test-checkout]
+verify_jwt = true
+entrypoint = "./functions/idrive-test-checkout/index.mjs"
+
+[functions.idrive-test-stripe-webhook]
+# Stripe sends no Supabase JWT; signature is verified by the handler.
+verify_jwt = false
+entrypoint = "./functions/idrive-test-stripe-webhook/index.mjs"
