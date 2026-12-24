@@ -588,7 +588,7 @@ function startAnalytics(){
 function animateCounter(){const el=$('#homeCounter');if(el)el.textContent=reservations.filter(r=>r.status!=='Annulée').length.toLocaleString('fr-FR')}
 
 /* ---------- ROUTER ---------- */
-function currentRoute(){const h=(location.hash||'#home').slice(1).split('/');return{route:h[0]==='overview'?'admin':h[0]||'home',id:h[1]}}
+function currentRoute(){const h=(location.hash||'#home').slice(1).split('/');return{route:h[0]==='overview'?'admin':h[0]==='reservations'?'planning':h[0]||'home',id:h[1]}}
 function navigate(route,id){
   closeModal();closeCommand();
   const hash='#'+route+(id?'/'+id:'');
