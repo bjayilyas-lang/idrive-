@@ -11,6 +11,9 @@ Les 38 fiches représentent un catalogue de référence externe et ne constituen
 - Auth email actif, confirmation email obligatoire, login anonyme désactivé. Configuration enregistrée pour une longueur minimale de 12 caractères et le renouvellement sécurisé du mot de passe. Site URL : `http://localhost:8000/` ; redirections exactes : cette URL et `http://localhost:8000/index.html`.
 - Security Advisor : 0 erreur, 5 avertissements au moment de la vérification. Trois concernent les RPC authentifiées SECURITY DEFINER prévues par le schéma (contrôles explicites d'identité/autorisation, testés par le script SQL). Les deux autres concernent `public.rls_auto_enable()`, fonction de la protection RLS automatique du projet ; examiner ces avertissements avant mise en production, sans désactiver la protection automatique.
 
+- Vercel a automatiquement créé une prévisualisation de la branche et le statut GitHub est `success`. La [prévisualisation de test](https://idrive-git-idrive-v5-supabase-test-activation-ilyas-392a.vercel.app/) est protégée par une connexion Vercel. Son URL racine HTTPS exacte a été ajoutée aux redirections Supabase ; aucune redirection générique. Le Site URL reste local pour la recette locale. L'écran iDrive n'a pas encore pu être vérifié derrière cette protection.
+- 31 tests Node locaux réussis sur les sources de la PR #3 (les modifications de cette branche ne changent que la configuration et la documentation).
+
 ## Recette fonctionnelle à faire
 1. Récupérer cette branche et lancer `python3 -m http.server 8000` à la racine ; ouvrir `http://localhost:8000/`. Ne pas ouvrir directement un fichier local.
 2. Effectuer l'inscription avec un compte de test contrôlé, confirmer le lien email et se reconnecter. Le fournisseur d'email par défaut de Supabase peut être limité : valider la livraison ; prévoir un SMTP adapté avant ouverture commerciale.
