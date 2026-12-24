@@ -10,7 +10,7 @@ function run(config,failSdk=false){
 }
 test('demo mode loads phase 1 app, not SDK',async()=>{
  const x=run({mode:'demo'});await new Promise(r=>setImmediate(r));
- assert.ok(x.scripts.includes('app.js'));assert.ok(!x.scripts.some(s=>s.includes('supabase-js')));
+ assert.ok(x.scripts.includes('app.js'));assert.ok(x.scripts.indexOf('fleet-data.js')<x.scripts.indexOf('app.js')&&x.scripts.includes('fleet-data.js'));assert.ok(!x.scripts.some(s=>s.includes('supabase-js')));
 });
 test('invalid configured remote mode stops without loading demo',async()=>{
  const x=run({mode:'supabase',supabaseUrl:'https://demo-ref.supabase.co',publishableKey:'sb_secret_fake'});await new Promise(r=>setImmediate(r));

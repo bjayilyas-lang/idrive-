@@ -38,8 +38,12 @@ vérifiée par `getUser()` et un profil protégé par RLS.
 
 ## 2. Installer le schéma
 
-Dans SQL Editor du **projet de développement**, exécuter une seule fois
-[`supabase/migrations/20261223000100_idrive_phase2.sql`](../supabase/migrations/20261223000100_idrive_phase2.sql).
+Dans SQL Editor du **projet de développement**, exécuter une seule fois, dans cet ordre :
+
+1. [`supabase/migrations/20261223000100_idrive_phase2.sql`](../supabase/migrations/20261223000100_idrive_phase2.sql).
+2. [`supabase/migrations/20261224000100_fleet_photos.sql`](../supabase/migrations/20261224000100_fleet_photos.sql).
+
+Si la première migration est déjà installée, appliquer uniquement la seconde. Celle-ci ajoute les URLs des photos et sources ainsi que le mode sur devis, sans modifier l’historique des réservations.
 
 La migration est transactionnelle et suppose un projet neuf (ou un schéma
 vierge sans tables iDrive homonymes). Pour un projet existant, inspecter et
@@ -78,8 +82,7 @@ mais **PostgreSQL est l'autorité**.
 
 Le schéma ne contient initialement **aucun véhicule**. Sur un projet de test
 uniquement, exécuter [`supabase/seed.sql`](../supabase/seed.sql) pour retrouver
-46 fiches illustratives issues de la phase 1. Cette graine est réexécutable
-sans dupliquer ses unités. Elle ne contient ni clients ni réservations fictifs.
+38 fiches de référence du catalogue Breizh Car Location, avec photos externes individuelles. Cette graine est réexécutable, archive seulement les ID connus de l’ancienne graine et ne contient ni clients ni réservations fictifs. Voir [FLOTTE.md](FLOTTE.md).
 
 **Ne pas appliquer cette graine à un parc commercial sans validation.** Pour
 la production, ajouter les unités réelles via l'administration ; une ligne
@@ -148,7 +151,7 @@ Les tests Node comprennent les 14 tests de la phase 1 et des tests de
 l'adaptateur/du mode connecté avec un service simulé. Ils ne constituent pas
 une preuve que la migration fonctionne sur une vraie instance PostgreSQL.
 
-Dans un projet **jetable/de test** contenant la migration, exécuter
+Dans un projet **jetable/de test** contenant les deux migrations, exécuter
 [`tests/sql/phase2_assertions.sql`](../tests/sql/phase2_assertions.sql) en tant
 que postgres. Le script crée des identités et véhicules de test dans une
 transaction puis effectue un rollback. Il doit passer sans erreur ; en cas

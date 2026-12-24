@@ -1,76 +1,30 @@
 /* ---------- DATA ---------- */
 const {OPTION_PRICES, ADMIN_ROUTES, dateKey, parseDay, addDays, rentalDays, quote, hasConflict, canBook, readJSON, writeJSON, routeAllowed, balance}=DriveCore;
-const COLORS=[['Blanc Nacré','#f4f1ea'],['Noir Onyx','#1c1c1f'],['Gris Météorite','#7c8189'],['Bleu Abysse','#2c4a8f'],['Rouge Carmin','#c62a3a'],['Orange Drive','#ff5a2c'],['Vert Forêt','#2f6b4f'],['Beige Sable','#c9b28c']];
-const cars=[
-['clio','Renault','Clio','Citadine','Essence','Manuelle',59,90,10.8,15.2,5,260],
-['208','Peugeot','208','Citadine','Essence','Manuelle',55,100,10.2,16.1,5,265],
-['e208','Peugeot','e-208','Citadine','Électrique','Automatique',69,136,8.1,349,5,311],
-['sandero','Dacia','Sandero','Citadine','Essence','Manuelle',49,90,11.7,15.5,5,328],
-['c3','Citroën','C3','Citadine','Essence','Manuelle',52,83,11.7,15.8,5,300],
-['corsa','Opel','Corsa','Citadine','Essence','Manuelle',54,100,10.5,16,5,309],
-['yaris','Toyota','Yaris Hybrid','Citadine','Hybride','Automatique',67,116,9.7,14.6,5,270],
-['polo','Volkswagen','Polo','Citadine','Essence','Automatique',69,95,10.8,16.4,5,351],
-['captur','Renault','Captur','SUV compact','Hybride','Automatique',79,145,10.1,14.3,5,422],
-['duster','Dacia','Duster','SUV compact','Hybride','Manuelle',72,130,10.4,15.6,5,472],
-['p2008','Peugeot','2008','SUV compact','Essence','Automatique',82,130,9.9,16.5,5,405],
-['c4','Citroën','C4','Compacte','Essence','Automatique',74,131,10.6,16.3,5,380],
-['megane','Renault','Mégane E-Tech','Compacte','Électrique','Automatique',89,220,7.4,428,5,440],
-['golf','Volkswagen','Golf 8','Compacte','Essence','Automatique',86,131,9.2,16.8,5,381],
-['308','Peugeot','308','Compacte','Hybride','Automatique',84,180,7.6,15,5,412],
-['focus','Ford','Focus','Compacte','Essence','Manuelle',76,125,9.8,16.7,5,375],
-['corolla','Toyota','Corolla Touring','Break','Hybride','Automatique',89,140,9.1,14.1,5,596],
-['octavia','Skoda','Octavia','Break','Essence','Automatique',92,150,8.4,16.2,5,640],
-['3008','Peugeot','3008','SUV familial','Hybride','Automatique',109,195,8.7,14.9,5,520],
-['austral','Renault','Austral','SUV familial','Hybride','Automatique',105,200,7.9,15.1,5,537],
-['c5air','Citroën','C5 Aircross','SUV familial','Hybride','Automatique',99,180,9.2,15.4,5,580],
-['tiguan','Volkswagen','Tiguan','SUV familial','Essence','Automatique',112,150,9.6,17.1,5,652],
-['qashqai','Nissan','Qashqai','SUV familial','Mild Hybrid','Automatique',96,158,9.5,15.9,5,504],
-['sportage','Kia','Sportage','SUV familial','Hybride','Automatique',98,230,8.2,15.3,5,543],
-['tucson','Hyundai','Tucson','SUV familial','Hybride','Automatique',101,230,8,15.6,5,546],
-['model3','Tesla','Model 3','Électrique','Électrique','Automatique',119,283,6.1,513,5,594],
-['modely','Tesla','Model Y','SUV électrique','Électrique','Automatique',129,299,6.9,455,5,854],
-['serie1','BMW','Série 1','Premium compacte','Essence','Automatique',139,204,7.1,17.4,5,380],
-['a3','Audi','A3 Sportback','Premium compacte','Essence','Automatique',145,150,8.4,17,5,380],
-['classeA','Mercedes-Benz','Classe A','Premium compacte','Essence','Automatique',149,163,8,17.3,5,370],
-['serie3','BMW','Série 3','Premium berline','Diesel','Automatique',179,197,7.7,20.2,5,480],
-['classeC','Mercedes-Benz','Classe C','Premium berline','Diesel','Automatique',189,197,7.5,19.8,5,455],
-['a4','Audi','A4 Avant','Premium break','Diesel','Automatique',179,204,7.3,19.5,5,495],
-['x1','BMW','X1','Premium SUV','Hybride','Automatique',189,245,6.9,18.1,5,540],
-['q3','Audi','Q3','Premium SUV','Essence','Automatique',199,150,9,18.5,5,530],
-['glc','Mercedes-Benz','GLC','Premium SUV','Hybride','Automatique',219,320,5.7,19.2,5,620],
-['tourneo','Ford','Tourneo Custom','9 places','Diesel','Automatique',149,170,10.9,21.5,9,4000],
-['trafic','Renault','Trafic Passenger','9 places','Diesel','Manuelle',129,150,12.2,20.8,9,3700],
-['id3','Volkswagen','ID.3','Compacte','Électrique','Automatique',94,204,7.3,425,5,385],
-['mustang','Ford','Mustang Mach-E','SUV électrique','Électrique','Automatique',139,269,6.1,490,5,402],
-['a1','Audi','A1 Sportback','Citadine','Essence','Automatique',63,116,9.5,16.9,5,335],
-['xc40','Volvo','XC40','Premium SUV','Hybride','Automatique',179,262,7.3,18.4,5,460],
-['ipace','Jaguar','I-Pace','SUV électrique','Électrique','Automatique',249,400,4.8,470,5,656],
-['500e','Fiat','500e','Citadine','Électrique','Automatique',65,118,9,320,4,185],
-['leon','Seat','Leon','Compacte','Essence','Automatique',78,150,8.7,16.9,5,380],
-['kadjar','Renault','Kadjar','SUV compact','Essence','Automatique',75,140,10.2,16.7,5,472]
-].map((x,i)=>({id:x[0],brand:x[1],name:x[2],cat:x[3],fuel:x[4],gear:x[5],price:x[6],power:x[7],accel:x[8],cons:x[9],seats:x[10],trunk:x[11],
-color:COLORS[i%COLORS.length][1],available:i%7!==0,city:['Paris','Rennes','Nantes','Lyon','Bordeaux','Lille','Marseille'][i%7],
-rating:(4.2+((i*37)%8)/10).toFixed(1),silhouette: /SUV/.test(x[3])?'suv': /9 places/.test(x[3])?'van': /Premium|Break|Électrique/.test(x[3])?'sedan':'city'}));
-const cities=[['Paris',48.8566,2.3522,128],['Rennes',48.1173,-1.6778,34],['Nantes',47.2184,-1.5536,41],['Bordeaux',44.8378,-.5792,29],['Lyon',45.764,4.8357,46],['Lille',50.6292,3.0573,31],['Marseille',43.2965,5.3698,55],['Strasbourg',48.5734,7.7521,22],['Toulouse',43.6047,1.4442,27]];
-let reservations=[
-{id:'DR-1048',client:'Camille Martin',car:'Renault Clio',city:'Rennes',start:'2026-09-21',end:'2026-09-24',status:'Confirmée',total:236},
-{id:'DR-1049',client:'Thomas Bernard',car:'Peugeot 3008',city:'Paris',start:'2026-09-22',end:'2026-09-28',status:'Confirmée',total:654},
-{id:'DR-1050',client:'Sarah Leroy',car:'BMW Série 1',city:'Lyon',start:'2026-09-23',end:'2026-09-26',status:'En attente',total:417},
-{id:'DR-1051',client:'Lucas Moreau',car:'Tesla Model 3',city:'Nantes',start:'2026-09-24',end:'2026-09-27',status:'Confirmée',total:357},
-{id:'DR-1052',client:'Emma Petit',car:'Renault Captur',city:'Bordeaux',start:'2026-09-25',end:'2026-09-30',status:'Confirmée',total:474},
-{id:'DR-1053',client:'Hugo Durand',car:'Audi A3 Sportback',city:'Paris',start:'2026-09-26',end:'2026-09-29',status:'Confirmée',total:435}
+const cars=DriveFleet.map(c=>({...c}));
+const cities=[['Rennes',48.1173,-1.6778,cars.length]];
+const sampleRows=[
+ ['DR-1048','Camille Martin','bcl-25','2026-09-21','2026-09-24','Confirmée'],
+ ['DR-1049','Thomas Bernard','bcl-26','2026-09-22','2026-09-28','Confirmée'],
+ ['DR-1050','Sarah Leroy','bcl-27','2026-09-23','2026-09-26','En attente'],
+ ['DR-1051','Lucas Moreau','bcl-07','2026-09-24','2026-09-27','Confirmée'],
+ ['DR-1052','Emma Petit','bcl-28','2026-09-25','2026-09-30','Confirmée'],
+ ['DR-1053','Hugo Durand','bcl-38','2026-09-26','2026-09-29','Confirmée']
 ];
+let reservations=sampleRows.map(([id,client,carId,start,end,status])=>{
+ const c=cars.find(c=>c.id===carId);
+ return {id,client,carId,car:c.brand+' '+c.name,city:c.city,start,end,status,total:c.price*rentalDays(start,end)};
+});
+const txRental=(id,index)=>{const r=reservations[index];return {id,type:'in',cat:'Location',label:'Réservation '+r.id+' · '+r.car,date:r.start,amount:r.total}};
 let transactions=[
-{id:'T-901',type:'in',cat:'Location',label:'Réservation DR-1049 · Peugeot 3008',date:'2026-09-22',amount:654},
-{id:'T-902',type:'in',cat:'Location',label:'Réservation DR-1051 · Tesla Model 3',date:'2026-09-24',amount:357},
-{id:'T-903',type:'out',cat:'Maintenance',label:'Révision — Audi A3 Sportback',date:'2026-09-20',amount:214},
-{id:'T-904',type:'out',cat:'Carburant',label:'Plein flotte agence Lyon',date:'2026-09-19',amount:340},
-{id:'T-905',type:'in',cat:'Location',label:'Réservation DR-1052 · Renault Captur',date:'2026-09-25',amount:474},
-{id:'T-906',type:'out',cat:'Assurance',label:'Prime mensuelle flotte',date:'2026-09-15',amount:1180},
-{id:'T-907',type:'out',cat:'Salaires',label:'Équipe agence Rennes',date:'2026-09-05',amount:3200},
-{id:'T-908',type:'in',cat:'Location',label:'Réservation DR-1050 · BMW Série 1',date:'2026-09-23',amount:417},
-{id:'T-909',type:'out',cat:'Marketing',label:'Campagne réseaux sociaux',date:'2026-09-10',amount:480},
-{id:'T-910',type:'out',cat:'Nettoyage',label:'Prestataire détailing flotte',date:'2026-09-18',amount:260}
+ txRental('T-901',1),txRental('T-902',3),
+ {id:'T-903',type:'out',cat:'Maintenance',label:'Révision — Audi A3 Sportback',date:'2026-09-20',amount:214},
+ {id:'T-904',type:'out',cat:'Carburant',label:'Plein flotte agence Rennes',date:'2026-09-19',amount:340},
+ txRental('T-905',4),
+ {id:'T-906',type:'out',cat:'Assurance',label:'Prime mensuelle flotte',date:'2026-09-15',amount:1180},
+ {id:'T-907',type:'out',cat:'Salaires',label:'Équipe agence Rennes',date:'2026-09-05',amount:3200},
+ txRental('T-908',2),
+ {id:'T-909',type:'out',cat:'Marketing',label:'Campagne réseaux sociaux',date:'2026-09-10',amount:480},
+ {id:'T-910',type:'out',cat:'Nettoyage',label:'Prestataire détailing flotte',date:'2026-09-18',amount:260}
 ];
 const budgets=[
 {cat:'Maintenance',alloc:2500,spent:1840,color:'#ff5a2c'},
@@ -90,18 +44,18 @@ const write=(key,value)=>writeJSON(store,key,value);
 const validReservation=r=>r&&['id','client','car','carId','city','start','end','status'].every(k=>textValue(r[k]))&&validCar(r.carId)&&cities.some(c=>c[0]===r.city)&&['Confirmée','En attente','Annulée'].includes(r.status)&&rentalDays(r.start,r.end)>0&&Number.isFinite(r.total)&&r.total>=0;
 const validTransaction=t=>t&&['id','cat','label','date'].every(k=>textValue(t[k]))&&['in','out'].includes(t.type)&&Number.isFinite(parseDay(t.date))&&Number.isFinite(t.amount)&&t.amount>0;
 reservations=reservations.map(r=>({...r,carId:cars.find(c=>c.brand+' '+c.name===r.car)?.id,owner:r.id==='DR-1048'?'demo-client':null}));
-reservations=read('dr-v5-reservations',reservations,x=>Array.isArray(x)&&x.every(validReservation));
-transactions=read('dr-v5-transactions',transactions,x=>Array.isArray(x)&&x.every(validTransaction));
+reservations=read('dr-v5-fleet-v2-reservations',reservations,x=>Array.isArray(x)&&x.every(validReservation));
+transactions=read('dr-v5-fleet-v2-transactions',transactions,x=>Array.isArray(x)&&x.every(validTransaction));
 const firstAvailable=()=>cars.find(c=>c.available);
 const state={route:'home',routeKey:'',fleetFilter:'',cat:'Tous',fuel:'Tous',sort:'popular',city:'',start:'',end:'',favoritesOnly:false,
 selectedCar:firstAvailable().id,selectedColor:null,vTab:'perf',bookingStep:1,draft:null,confirmation:null,planningDate:dateKey(),
-favorites:new Set(read('dr-fav',[],knownIds).filter(validCar)),user:readJSON(session,'dr-v5-role','',v=>['client','admin'].includes(v)),
-compareIds:[...new Set(read('dr-cmp',['clio','golf','3008'],knownIds).filter(validCar))].slice(0,3),maps:[]};
-if(!state.compareIds.length)state.compareIds=['clio','golf','3008'];
+favorites:new Set(read('dr-v5-fleet-v2-favorites',[],knownIds).filter(validCar)),user:readJSON(session,'dr-v5-role','',v=>['client','admin'].includes(v)),
+compareIds:[...new Set(read('dr-v5-fleet-v2-compare',['bcl-25','bcl-07','bcl-10'],knownIds).filter(validCar))].slice(0,3),maps:[]};
+if(!state.compareIds.length)state.compareIds=['bcl-25','bcl-07','bcl-10'];
 function uniqueId(prefix,records){let id;do{id=prefix+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)).slice(0,13).toUpperCase()}while(records.some(r=>r.id===id));return id}
 function findCar(id){return cars.find(c=>c.id===id)}
 function availableOn(c,start,end,city=c.city){return !canBook(c,city,start,end,reservations)}
-function saveReservations(next){if(!write('dr-v5-reservations',next)){toast('Stockage local indisponible : réservation non enregistrée.');return false}reservations=next;return true}
+function saveReservations(next){if(!write('dr-v5-fleet-v2-reservations',next)){toast('Stockage local indisponible : réservation non enregistrée.');return false}reservations=next;return true}
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
@@ -109,43 +63,10 @@ function carBy(id){return findCar(id)||firstAvailable()}
 function fmtE(n){return n.toLocaleString('fr-FR')+' €'}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2600)}
 
-/* ---------- CAR SVG ---------- */
-function carSvg(sil){
-if(sil==='suv')return `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="150" cy="104" rx="128" ry="7" fill="#000" opacity=".12"/>
-<path d="M18 88 Q14 60 40 55 L62 40 Q80 26 112 25 L188 25 Q216 26 234 40 L258 55 Q286 60 282 88 Z" fill="var(--car-color)"/>
-<path d="M70 55 Q84 34 112 33 L186 33 Q212 34 226 53 L214 55 Q190 42 150 42 Q110 42 82 55 Z" fill="#dce8f5" opacity=".9"/>
-<path d="M18 88 Q14 60 40 55 L62 40 Q80 26 112 25 L120 25 L120 88 Z" fill="#000" opacity=".08"/>
-<rect x="16" y="80" width="270" height="10" rx="5" fill="#000" opacity=".18"/>
-<circle cx="86" cy="92" r="21" fill="#1b1b1f"/><circle cx="86" cy="92" r="10" fill="#cfd3da"/>
-<circle cx="222" cy="92" r="21" fill="#1b1b1f"/><circle cx="222" cy="92" r="10" fill="#cfd3da"/>
-<rect x="256" y="58" width="20" height="8" rx="3" fill="#ffdf8f"/><rect x="20" y="60" width="14" height="7" rx="3" fill="#ff5a5a"/></svg>`;
-if(sil==='van')return `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="104" rx="140" ry="7" fill="#000" opacity=".12"/>
-<path d="M14 90 L14 46 Q14 28 34 28 L262 28 Q292 28 300 52 L306 90 Z" fill="var(--car-color)"/>
-<path d="M28 36 L96 36 L96 60 L24 60 Z" fill="#dce8f5" opacity=".9"/>
-<path d="M108 36 L188 36 L188 60 L108 60 Z" fill="#dce8f5" opacity=".85"/>
-<path d="M200 36 L252 36 Q276 36 284 55 L284 60 L200 60 Z" fill="#dce8f5" opacity=".85"/>
-<rect x="12" y="82" width="298" height="10" rx="5" fill="#000" opacity=".18"/>
-<circle cx="76" cy="94" r="22" fill="#1b1b1f"/><circle cx="76" cy="94" r="10" fill="#cfd3da"/>
-<circle cx="244" cy="94" r="22" fill="#1b1b1f"/><circle cx="244" cy="94" r="10" fill="#cfd3da"/>
-<rect x="292" y="60" width="18" height="8" rx="3" fill="#ffdf8f"/></svg>`;
-if(sil==='sedan')return `<svg viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="150" cy="94" rx="132" ry="6" fill="#000" opacity=".12"/>
-<path d="M14 82 Q10 62 34 58 L54 40 Q72 24 108 23 L182 23 Q212 24 228 40 L250 58 Q288 60 286 82 Z" fill="var(--car-color)"/>
-<path d="M66 40 Q80 30 108 29 L180 29 Q204 30 216 39 L206 41 Q184 33 150 33 Q116 33 76 41 Z" fill="#dce8f5" opacity=".92"/>
-<rect x="12" y="76" width="276" height="9" rx="4.5" fill="#000" opacity=".16"/>
-<circle cx="80" cy="86" r="19" fill="#1b1b1f"/><circle cx="80" cy="86" r="9" fill="#cfd3da"/>
-<circle cx="216" cy="86" r="19" fill="#1b1b1f"/><circle cx="216" cy="86" r="9" fill="#cfd3da"/>
-<rect x="262" y="52" width="18" height="7" rx="3" fill="#ffdf8f"/><rect x="16" y="54" width="12" height="6" rx="3" fill="#ff5a5a"/>
-<path d="M14 82 Q10 62 34 58 L54 40 Q60 34 68 30 L68 82Z" fill="#000" opacity=".07"/></svg>`;
-return `<svg viewBox="0 0 280 105" xmlns="http://www.w3.org/2000/svg"><ellipse cx="140" cy="90" rx="120" ry="6" fill="#000" opacity=".12"/>
-<path d="M16 78 Q13 60 34 56 L50 38 Q66 24 96 23 L168 24 Q192 26 206 42 L228 56 Q266 58 264 78 Z" fill="var(--car-color)"/>
-<path d="M62 39 Q74 30 97 29 L166 30 Q184 32 194 41 L184 43 Q166 35 132 35 Q100 35 72 43Z" fill="#dce8f5" opacity=".92"/>
-<rect x="14" y="72" width="254" height="9" rx="4.5" fill="#000" opacity=".16"/>
-<circle cx="74" cy="82" r="18" fill="#1b1b1f"/><circle cx="74" cy="82" r="8.5" fill="#cfd3da"/>
-<circle cx="200" cy="82" r="18" fill="#1b1b1f"/><circle cx="200" cy="82" r="8.5" fill="#cfd3da"/>
-<rect x="240" y="50" width="16" height="7" rx="3" fill="#ffdf8f"/><rect x="18" y="52" width="12" height="6" rx="3" fill="#ff5a5a"/></svg>`;
-}
-function carImg(c,cls=''){return `<div class="${cls}" style="--car-color:${c.color}">${carSvg(c.silhouette)}</div>`}
-
+/* ---------- VEHICLE PHOTOS ---------- */
+function carImg(c,cls=''){return `<div class="${cls} vehicle-photo-wrap">${DriveMedia.photo(c)}</div>`}
+const priceLabel=c=>c.onRequest?'Sur devis':c.price+'€ / jour';
+const known=(value,unit='')=>value==null?'À confirmer':value+unit;
 /* ---------- NAV / LAYOUT ---------- */
 function nav(){
 const isAdmin=state.user==='admin';
@@ -168,13 +89,13 @@ ${isAdmin?'<button class="clickable" data-route="admin">Admin</button>':'<button
 
 /* ---------- HOME ---------- */
 function home(){
-const featured=cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).sort((a,b)=>b.rating-a.rating).slice(0,6);
+const featured=cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).slice(0,6);
 return `${nav()}<div class="shell">
 <section class="hero">
 <div class="glass heroMain"><div class="blob blob1"></div><div class="blob blob2"></div>
 <div class="eyebrow"><span class="dot pulse"></span> ${cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).length} modèles disponibles aujourd'hui</div>
 <h1>La location auto, <em>enfin</em> intelligente</h1>
-<p class="lead">Explorez la flotte et simulez une réservation depuis un cockpit unique. Version de démonstration locale.</p>
+<p class="lead">Explorez la flotte et simulez une réservation depuis un cockpit unique. Catalogue de référence · simulation locale, sans disponibilité commerciale confirmée.</p>
 <div class="heroBtns"><button class="primary grad clickable" data-route="fleet">Explorer la flotte</button><button class="ghost clickable" id="heroAi">Assistant démo ✦</button></div>
 <div class="heroSearch">
 <div><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes les villes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div>
@@ -185,7 +106,7 @@ return `${nav()}<div class="shell">
 </div>
 <div class="heroSide">
 <div class="glass heroCard"><div class="blob blob1"></div>
-<div class="heroCarWrap">${carImg(carBy('modely'),'')}</div>
+<div class="heroCarWrap">${carImg(carBy('bcl-07'),'')}</div>
 <div class="heroStat" id="homeCounter">0</div><div class="heroStatLbl">réservations de démonstration</div>
 </div>
 <div class="glass heroCard" style="background:linear-gradient(135deg,var(--ink),#2b2018);color:#fff">
@@ -196,18 +117,18 @@ return `${nav()}<div class="shell">
 </div>
 </section>
 
-<div class="sectionHead"><div><span class="chip">Populaires</span><h2>Les véhicules du moment</h2><p>Une sélection des modèles de démonstration les mieux notés.</p></div><button class="ghost clickable" data-route="fleet">Toute la flotte →</button></div>
+<div class="sectionHead"><div><span class="chip">Sélection</span><h2>Les véhicules du moment</h2><p>Une sélection du nouveau catalogue de référence.</p></div><button class="ghost clickable" data-route="fleet">Toute la flotte →</button></div>
 <div class="fleetGrid">${featured.map(c=>vcard(c)).join('')}</div>
 
 <div class="sectionHead"><div><span class="chip">Pourquoi DRIVE/RENT</span><h2>Un cockpit, pas juste une réservation</h2></div></div>
 <div class="featureGrid">
-${feature('🛰️','#ffe4d1','Carte de la flotte','Carte illustrative des agences et de la flotte de démonstration.')}
-${feature('⚙️','#e0eaff','Configurateur complet','Teintes, options, assurance et extras — le prix se met à jour à chaque choix.')}
+${feature('🛰️','#ffe4d1','Carte de la flotte','Carte illustrative de la flotte de référence à Rennes.')}
+${feature('⚙️','#e0eaff','Configurateur complet','Options, assurance et extras — le prix se met à jour à chaque choix.')}
 ${feature('📊','#ffe0ee','Budget & finances',"Encaissements, dépenses et objectifs suivis avec des courbes animées, en un coup d'œil.")}
 ${feature('✦','#eee0ff','Assistant démo','Assistant de démonstration à réponses prédéfinies.')}
 </div>
 
-<div class="sectionHead"><div><span class="chip">Couverture nationale</span><h2>Carte des 9 villes de démonstration</h2></div>${state.user==='admin'?'<button class="ghost clickable" data-route="live">Carte de la flotte →</button>':''}</div>
+<div class="sectionHead"><div><span class="chip">Rennes</span><h2>Carte du catalogue de référence à Rennes</h2></div>${state.user==='admin'?'<button class="ghost clickable" data-route="live">Carte de la flotte →</button>':''}</div>
 <div class="glass" style="padding:26px"><div id="franceMapHome" class="map" style="height:380px"></div></div>
 
 <div class="stats" style="margin-top:60px">
@@ -221,9 +142,9 @@ return `<div class="glass vcard ${available?'':'vcardUnavail'}"><div class="blob
 <div class="vcardTop"><span class="vcardCat">${c.cat}</span><button class="favBtn clickable ${fav?'on':''}" data-fav="${c.id}">${fav?'♥':'♡'}</button></div>
 <div class="vcardImg clickable" data-route="vehicle" data-id="${c.id}">${carImg(c)}</div>
 <div class="vcardBrand">${c.brand}</div><div class="vcardName">${c.name}</div>
-<div class="vcardMeta"><span>${c.fuel}</span><span>${c.gear}</span><span>${c.seats} places</span><span>★ ${c.rating}</span></div>
-<div class="vcardFoot"><div class="vcardPrice">${c.price}€ <small>/ jour</small></div><button class="ghost clickable" data-route="vehicle" data-id="${c.id}" style="padding:10px 14px">Détails</button></div>
-${available?'':'<div style="position:absolute;top:16px;left:16px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:8px">Indisponible</div>'}
+<div class="vcardMeta"><span>${c.fuel}</span><span>${c.gear}</span><span>${c.seats} places</span><span>${c.power} ch</span></div>
+<div class="vcardFoot"><div class="vcardPrice">${c.onRequest?'Sur devis':c.price+'€ <small>/ jour</small>'}</div><button class="ghost clickable" data-route="vehicle" data-id="${c.id}" style="padding:10px 14px">Détails</button></div>
+${available?'':`<div style="position:absolute;top:16px;left:16px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:8px">${c.onRequest?'Sur devis':'Indisponible'}</div>`}
 </div>`}
 
 /* ---------- FLEET ---------- */
@@ -231,13 +152,13 @@ function fleet(){
 const cats=['Tous',...new Set(cars.map(c=>c.cat))];
 const fuels=['Tous',...new Set(cars.map(c=>c.fuel))];
 return `${nav()}<div class="shell">
-<div class="sectionHead" style="margin-top:10px"><div><span class="chip">${cars.length} modèles</span><h2>Toute la flotte</h2><p>Filtrez par catégorie, énergie, ville et dates pour trouver le véhicule idéal.</p></div></div>
+<div class="sectionHead" style="margin-top:10px"><div><span class="chip">${cars.length} modèles</span><h2>Toute la flotte</h2><p>Catalogue de référence Breizh Car Location. Tarifs de départ utilisés pour la simulation, sous réserve de vérification.</p></div></div>
 <div class="catalogLayout">
 <aside class="glass sideFilters">
 <div class="filterGroup"><h4>Catégorie</h4><div class="filterChips">${cats.map(c=>`<button class="clickable ${state.cat===c?'active':''}" data-setcat="${c}">${c}</button>`).join('')}</div></div>
 <div class="filterGroup"><h4>Énergie</h4><div class="filterChips">${fuels.map(f=>`<button class="clickable ${state.fuel===f?'active':''}" data-setfuel="${f}">${f}</button>`).join('')}</div></div>
 <div class="filterGroup"><h4>Trier par</h4><div class="filterChips">
-<button class="clickable ${state.sort==='popular'?'active':''}" data-setsort="popular">Popularité</button>
+<button class="clickable ${state.sort==='popular'?'active':''}" data-setsort="popular">Sélection</button>
 <button class="clickable ${state.sort==='priceAsc'?'active':''}" data-setsort="priceAsc">Prix croissant</button>
 <button class="clickable ${state.sort==='priceDesc'?'active':''}" data-setsort="priceDesc">Prix décroissant</button>
 </div></div>
@@ -258,18 +179,18 @@ return `${nav()}<div class="shell">
 </div>`}
 function filteredCars(){
 let list=cars.filter(c=>(!state.favoritesOnly||state.favorites.has(c.id))&&(!state.city||c.city===state.city)&&(!state.start||!state.end||availableOn(c,state.start,state.end))&&(state.cat==='Tous'||c.cat===state.cat)&&(state.fuel==='Tous'||c.fuel===state.fuel)&&((c.brand+' '+c.name).toLowerCase().includes(state.fleetFilter.toLowerCase())));
-if(state.sort==='priceAsc')list=list.slice().sort((a,b)=>a.price-b.price);
-else if(state.sort==='priceDesc')list=list.slice().sort((a,b)=>b.price-a.price);
-else list=list.slice().sort((a,b)=>b.rating-a.rating);
+if(state.sort==='priceAsc')list=list.slice().sort((a,b)=>Number(a.onRequest)-Number(b.onRequest)||a.price-b.price);
+else if(state.sort==='priceDesc')list=list.slice().sort((a,b)=>Number(a.onRequest)-Number(b.onRequest)||b.price-a.price);
+else list=list.slice().sort((a,b)=>Number(a.onRequest)-Number(b.onRequest));
 return list}
 function renderFleet(){if(!$('#fleetGrid'))return;const list=filteredCars();$('#fleetGrid').innerHTML=list.length?list.map(c=>vcard(c)).join(''):'<p style="padding:30px">Aucun véhicule ne correspond à ces filtres.</p>';if($('#fleetCount'))$('#fleetCount').textContent=list.length+' résultat'+(list.length>1?'s':'')}
 
 /* ---------- VEHICLE DETAIL ---------- */
 function vehicle(id){
 const c=carBy(id||state.selectedCar);state.selectedCar=c.id;
-const col=state.selectedColor||c.color;
-const specsPerf=[['Puissance',c.power+' ch'],['0-100 km/h',c.accel+' s'],['Boîte',c.gear],['Énergie',c.fuel]];
-const specsDesign=[['Silhouette',c.cat],['Couleur','Personnalisable'],['Places',c.seats],['Coffre',c.trunk+' L']];
+const col=c.color;
+const specsPerf=[['Puissance',c.power+' ch'],['0-100 km/h',known(c.accel,' s')],['Boîte',c.gear],['Énergie',c.fuel]];
+const specsDesign=[['Silhouette',c.cat],['Couleur',c.colorName],['Places',c.seats],['Coffre','À confirmer']];
 const specsSafety=[['Aide au freinage','Non vérifiée'],['Régulateur adaptatif','Non vérifié'],['Caméra 360°','Non vérifiée'],['Note sécurité','Non vérifiée']];
 const specsComfort=[['Climatisation','Non vérifiée'],['Sièges chauffants','Non vérifiés'],['Toit ouvrant','Non vérifié'],['Multimédia','Non vérifié']];
 const tabs={perf:specsPerf,design:specsDesign,safety:specsSafety,comfort:specsComfort};
@@ -279,9 +200,8 @@ return `${nav()}<div class="shell">
 <div class="vehiclePage">
 <div>
 <div class="glass vGallery" id="vGalleryBox" style="--car-color:${col}">
-<div class="vGalleryMain">${carSvg(c.silhouette)}</div>
-<div class="vThumbs">${[0,1,2].map(i=>`<button class="clickable ${i===0?'active':''}" data-thumb="${i}">${carSvg(c.silhouette)}</button>`).join('')}</div>
-<div class="colorRow" id="colorRow">${COLORS.map(([n,hex])=>`<button class="swatch clickable ${hex===col?'active':''}" data-color="${hex}" title="${n}" style="background:${hex}"></button>`).join('')}</div>
+<div class="vGalleryMain">${DriveMedia.photo(c)}</div>
+<div class="colorRow"><span class="swatch active" style="background:${col}" aria-hidden="true"></span><span>${c.colorName}</span></div>${DriveMedia.credit(c)}
 </div>
 <div class="glass vHead" style="margin-top:18px">
 <div class="tabRow">${Object.keys(tabs).map(k=>`<button class="clickable ${state.vTab===k?'active':''}" data-vtab="${k}">${labels[k]}</button>`).join('')}</div>
@@ -290,20 +210,20 @@ return `${nav()}<div class="shell">
 <div class="glass" style="padding:26px;margin-top:18px">
 <h3 style="font-size:17px;margin-bottom:12px">Fiche technique complète</h3>
 <div class="specGrid">
-<div class="specItem"><div class="l">Consommation</div><div class="v">${c.fuel==='Électrique'?c.cons+' km autonomie':c.cons+' L/100km'}</div></div>
+<div class="specItem"><div class="l">Vitesse max. (source)</div><div class="v">${known(c.speed,' km/h')}</div></div>
 <div class="specItem"><div class="l">Ville de disponibilité</div><div class="v">${c.city}</div></div>
-<div class="specItem"><div class="l">Note clients</div><div class="v">★ ${c.rating} / 5</div></div>
-<div class="specItem"><div class="l">Statut</div><div class="v">${availableOn(c,dateKey(),addDays(dateKey(),1))?'Disponible aujourd’hui':'Indisponible aujourd’hui'}</div></div>
+<div class="specItem"><div class="l">Origine de la fiche</div><div class="v">Catalogue de référence</div></div>
+<div class="specItem"><div class="l">Statut</div><div class="v">${c.onRequest?'Prestation sur devis':availableOn(c,dateKey(),addDays(dateKey(),1))?'Disponible en démo':'Indisponible en démo'}</div></div>
 </div></div>
 </div>
 <div class="glass vSummary">
-<span class="vcardCat">${c.cat}</span><h1 style="margin:6px 0 2px">${c.name}</h1><div class="vcardBrand">${c.brand} · ★ ${c.rating}</div>
-<div class="priceRow" style="margin-top:18px"><b>${c.price}€</b><span style="color:var(--muted);font-weight:700">/ jour</span></div>
-<div class="sumLine"><span>Caution</span><span>800 €</span></div>
-<div class="sumLine"><span>Kilométrage</span><span>Illimité</span></div>
-<div class="sumLine"><span>Annulation</span><span>Gratuite -48h</span></div>
-<div class="sumLine total"><span>Dès</span><span>${c.price}€/jour</span></div>
-${state.user==='client'?`<button class="primary grad clickable" data-route="booking" data-id="${c.id}" style="width:100%;margin-top:16px" ${!c.available?'disabled':''}>${c.available?'Réserver ce véhicule':'Véhicule indisponible'}</button>`:''}
+<span class="vcardCat">${c.cat}</span><h1 style="margin:6px 0 2px">${c.name}</h1><div class="vcardBrand">${c.brand}</div>
+<div class="priceRow" style="margin-top:18px"><b>${c.onRequest?'Sur devis':c.price+'€'}</b><span style="color:var(--muted);font-weight:700">${c.onRequest?'Événement / mariage':'base démo / jour'}</span></div>
+<div class="sumLine"><span>Caution</span><span>${c.deposit==null?'À confirmer':fmtE(c.deposit)}</span></div>
+<div class="sumLine"><span>Kilométrage</span><span>À confirmer</span></div>
+<div class="sumLine"><span>Annulation</span><span>À confirmer</span></div>
+<div class="sumLine total"><span>Dès</span><span>${priceLabel(c)}</span></div>
+${state.user==='client'?`<button class="primary grad clickable" data-route="booking" data-id="${c.id}" style="width:100%;margin-top:16px" ${!c.available?'disabled':''}>${c.onRequest?'Prestation sur devis':c.available?'Réserver ce véhicule':'Véhicule indisponible'}</button>`:''}
 <button class="ghost clickable" id="addCompare" data-id="${c.id}" style="width:100%;margin-top:10px">+ Ajouter au comparateur</button>
 <button class="ghost clickable ${state.favorites.has(c.id)?'on':''}" data-fav="${c.id}" style="width:100%;margin-top:10px">${state.favorites.has(c.id)?'♥ Dans mes favoris':'♡ Ajouter aux favoris'}</button>
 </div>
@@ -313,12 +233,12 @@ ${state.user==='client'?`<button class="primary grad clickable" data-route="book
 /* ---------- COMPARE ---------- */
 function compare(){
 const list=state.compareIds.map(id=>carBy(id));
-const rows=[['Prix / jour',c=>c.price+'€'],['Catégorie',c=>c.cat],['Énergie',c=>c.fuel],['Boîte',c=>c.gear],['Puissance',c=>c.power+' ch'],['0-100km/h',c=>c.accel+' s'],['Places',c=>c.seats],['Coffre',c=>c.trunk+' L'],['Note',c=>'★ '+c.rating]];
+const rows=[['Tarif de référence',c=>priceLabel(c)],['Catégorie',c=>c.cat],['Énergie',c=>c.fuel],['Boîte',c=>c.gear],['Puissance',c=>c.power+' ch'],['0-100km/h',c=>known(c.accel,' s')],['Places',c=>c.seats],['Couleur',c=>c.colorName],['Caution indicative',c=>c.deposit==null?'À confirmer':fmtE(c.deposit)]];
 return `${nav()}<div class="shell">
 <div class="sectionHead" style="margin-top:10px"><div><span class="chip">Comparateur</span><h2>Comparez jusqu'à 3 véhicules</h2><p>Choisissez vos modèles depuis la flotte, tout se met à jour instantanément.</p></div></div>
 <div class="glass" style="padding:10px;overflow:auto">
 <table style="width:100%;border-collapse:collapse;min-width:640px">
-<tr>${list.map(c=>`<td style="padding:20px;text-align:center;border-bottom:1px solid var(--line)"><div style="--car-color:${c.color};height:90px;display:flex;align-items:center;justify-content:center"><div style="width:60%">${carSvg(c.silhouette)}</div></div><div style="font-family:var(--disp);font-weight:800;margin-top:8px">${c.name}</div><div style="font-size:12.5px;color:var(--muted)">${c.brand}</div><button class="ghost clickable" data-swap="${c.id}" style="margin-top:10px;font-size:12px;padding:8px 12px">Changer</button></td>`).join('')}</tr>
+<tr>${list.map(c=>`<td style="padding:20px;text-align:center;border-bottom:1px solid var(--line)"><div style="--car-color:${c.color};height:90px;display:flex;align-items:center;justify-content:center"><div style="width:80%;height:90px">${DriveMedia.photo(c)}</div></div><div style="font-family:var(--disp);font-weight:800;margin-top:8px">${c.name}</div><div style="font-size:12.5px;color:var(--muted)">${c.brand}</div><button class="ghost clickable" data-swap="${c.id}" style="margin-top:10px;font-size:12px;padding:8px 12px">Changer</button></td>`).join('')}</tr>
 ${rows.map(([l,f])=>`<tr>${list.map((c,i)=>`<td style="padding:14px 20px;border-bottom:1px solid var(--line);text-align:center"><div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${l}</div><div style="font-family:var(--disp);font-weight:800;font-size:15px;margin-top:4px">${f(c)}</div></td>`).join('')}</tr>`).join('')}
 <tr>${list.map(c=>`<td style="padding:20px;text-align:center"><button class="primary grad clickable" data-route="booking" data-id="${c.id}" ${state.user!=='client'||!c.available?'disabled':''}>Réserver</button></td>`).join('')}</tr>
 </table>
@@ -329,7 +249,7 @@ ${rows.map(([l,f])=>`<tr>${list.map((c,i)=>`<td style="padding:14px 20px;border-
 function newDraft(id){
   const chosen=findCar(id),city=chosen?.city||state.city||firstAvailable().city;
   const start=state.start||dateKey(),end=state.end||addDays(start,3);
-  const c=chosen||cars.find(x=>availableOn(x,start,end,city))||null;
+  const c=chosen?(chosen.onRequest?null:chosen):cars.find(x=>availableOn(x,start,end,city))||null;
   state.draft={carId:c?.id||'',city,start,end,options:{optInsurance:true},first:'',last:'',email:'',phone:'',
     color:chosen&&state.selectedCar===chosen.id?state.selectedColor:null};
   state.bookingStep=1;state.confirmation=null;
@@ -343,7 +263,7 @@ function booking(){
   </div><div class="glass vSummary" id="bookSummary">${bookingSummary()}</div></div></div>`;
 }
 function carOptions(d){
-  return '<option value="">Choisir un véhicule</option>'+cars.filter(c=>c.city===d.city).map(c=>{
+  return '<option value="">Choisir un véhicule</option>'+cars.filter(c=>c.city===d.city&&!c.onRequest).map(c=>{
     const error=canBook(c,d.city,d.start,d.end,reservations);
     return `<option value="${c.id}" ${c.id===d.carId?'selected':''} ${error&&c.id!==d.carId?'disabled':''}>${c.brand} ${c.name} — ${c.price}€/j${error?' · indisponible':''}</option>`;
   }).join('');
@@ -380,11 +300,11 @@ function option(id,title,desc,price,on){return `<button type="button" class="opt
 function bookingSummary(){
   const d=state.draft,c=findCar(d.carId),q=quote(c,d.start,d.end,d.options);
   if(!c||!q)return '<h3>Votre réservation</h3><p>Choisissez un véhicule et une période valides.</p>';
-  return `<div style="--car-color:${d.color||c.color};height:90px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><div style="width:65%">${carSvg(c.silhouette)}</div></div>
+  return `<div style="--car-color:${d.color||c.color};height:90px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><div style="width:75%;height:90px">${DriveMedia.photo(c)}</div></div>
   <h3 style="font-size:19px;text-align:center;margin-bottom:14px">${c.brand} ${c.name}</h3>
   <div class="sumLine"><span>${c.price}€ × ${q.days} jour(s)</span><span>${fmtE(q.rental)}</span></div>
   <div class="sumLine"><span>Options & assurance</span><span>${fmtE(q.options)}</span></div>
-  <div class="sumLine"><span>Caution indicative (hors total)</span><span>800€</span></div>
+  <div class="sumLine"><span>Caution indicative (hors total)</span><span>${c.deposit==null?'À confirmer':fmtE(c.deposit)}</span></div>
   <div class="sumLine total"><span>Total estimé</span><span>${fmtE(q.total)}</span></div>
   <div class="badge" style="margin-top:14px;width:100%;justify-content:center">Simulation · aucun paiement</div>`;
 }
@@ -492,7 +412,7 @@ return `${nav()}<div class="adminShell">${adminNav('live')}<main class="adminMai
 <div class="liveGrid">
 <div class="glass" style="padding:16px"><div id="franceMap" class="map"></div></div>
 <div>
-${cars.filter(c=>!c.available).slice(0,5).map(c=>`<div class="glass liveCard" style="--car-color:${c.color}"><div class="live-svg">${carSvg(c.silhouette)}</div><div style="flex:1"><b style="display:block;font-size:13.5px">${c.brand} ${c.name}</b><span style="font-size:11.5px;color:var(--muted)">${c.city} · Indisponible (démo)</span></div><span class="dot pulse"></span></div>`).join('')}
+${cars.filter(c=>!c.available).slice(0,5).map(c=>`<div class="glass liveCard" style="--car-color:${c.color}"><div class="live-svg">${DriveMedia.photo(c)}</div><div style="flex:1"><b style="display:block;font-size:13.5px">${c.brand} ${c.name}</b><span style="font-size:11.5px;color:var(--muted)">${c.city} · Indisponible (démo)</span></div><span class="dot pulse"></span></div>`).join('')}
 </div>
 </div>
 </main></div>`}
@@ -565,14 +485,14 @@ ${actualBudgets.map(b=>{const pct=Math.min(100,Math.round(b.spent/b.alloc*100));
 function fleetAdmin(){return `${nav()}<div class="adminShell">${adminNav('fleetAdmin')}<main class="adminMain">
 <div class="sectionHead" style="margin:0 0 20px"><div><h2 style="font-size:26px">Gestion de la flotte</h2><p>${cars.length} modèles de démonstration.</p></div><button class="ghost clickable" disabled title="Gestion complète prévue en phase 4">Ajout véhicule — à venir</button></div>
 <div class="glass" style="padding:10px;overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:720px">
-<tr>${['Véhicule','Catégorie','Prix/j','Ville','Statut','Note',''].map(h=>`<th style="text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)">${h}</th>`).join('')}</tr>
+<tr>${['Véhicule','Catégorie','Tarif réf.','Ville','Statut','Couleur',''].map(h=>`<th style="text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)">${h}</th>`).join('')}</tr>
 ${cars.map(c=>`<tr style="border-bottom:1px solid var(--line)">
-<td style="padding:10px 16px;display:flex;align-items:center;gap:10px"><div style="width:46px;flex-shrink:0;--car-color:${c.color}">${carSvg(c.silhouette)}</div><div><b style="display:block;font-size:13px">${c.brand} ${c.name}</b><span style="font-size:11px;color:var(--muted)">${c.fuel}</span></div></td>
+<td style="padding:10px 16px;display:flex;align-items:center;gap:10px"><div style="width:46px;flex-shrink:0;--car-color:${c.color}">${DriveMedia.photo(c)}</div><div><b style="display:block;font-size:13px">${c.brand} ${c.name}</b><span style="font-size:11px;color:var(--muted)">${c.fuel}</span></div></td>
 <td style="padding:10px 16px;font-size:12.5px">${c.cat}</td>
-<td style="padding:10px 16px;font-weight:800;font-family:var(--disp)">${c.price}€</td>
+<td style="padding:10px 16px;font-weight:800;font-family:var(--disp)">${priceLabel(c)}</td>
 <td style="padding:10px 16px;font-size:12.5px">${c.city}</td>
-<td style="padding:10px 16px"><span class="statusPill ${availableOn(c,dateKey(),addDays(dateKey(),1))?'ok':'pend'}">${availableOn(c,dateKey(),addDays(dateKey(),1))?'Disponible':'Indisponible'}</span></td>
-<td style="padding:10px 16px;font-size:12.5px">★ ${c.rating}</td>
+<td style="padding:10px 16px"><span class="statusPill ${availableOn(c,dateKey(),addDays(dateKey(),1))?'ok':'pend'}">${c.onRequest?'Sur devis':availableOn(c,dateKey(),addDays(dateKey(),1))?'Disponible':'Indisponible'}</span></td>
+<td style="padding:10px 16px;font-size:12.5px">${c.colorName}</td>
 <td style="padding:10px 16px"><button class="ghost clickable" data-route="vehicle" data-id="${c.id}" style="padding:7px 11px;font-size:12px">Voir</button></td>
 </tr>`).join('')}
 </table></div>
@@ -615,9 +535,9 @@ $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
 setTimeout(()=>{if(!state.user||!$('#chatBody'))return;$('#chatBody').insertAdjacentHTML('beforeend',`<div class="chatMsg bot">${aiAnswer(q)}</div>`);$('#chatBody').scrollTop=$('#chatBody').scrollHeight},450)}
 function aiAnswer(q){const s=q.toLowerCase();
 if(/budget|dépense|finance|argent|trésorerie/.test(s)){if(state.user!=='admin')return 'Pour votre budget de location, consultez le catalogue et le total estimé de votre réservation.';const {net}=balance(transactions);return 'Solde des opérations de démonstration : '+fmtE(net)+'. Consultez Budget & finances pour le détail.'}
-if(/électrique|tesla|ev\b/.test(s))return "Nous avons plusieurs modèles 100% électriques : Tesla Model 3/Model Y, Peugeot e-208, Renault Mégane E-Tech, ID.3, Mustang Mach-E et Jaguar I-Pace.";
-if(/suv/.test(s))return "Côté SUV, je recommande le Peugeot 3008 ou le Tucson pour un bon rapport confort/prix, ou le Model Y si vous voulez de l'électrique.";
-if(/prix|tarif|combien/.test(s))return "Les tarifs vont de 49€/jour pour une citadine à 249€/jour pour un SUV électrique premium. Filtrez par budget dans la Flotte.";
+if(/électrique|tesla|ev\b/.test(s))return 'Le catalogue propose des modèles hybrides, notamment les BMW X1 xDrive30e et Mercedes Classe C 300 e. Aucun modèle 100 % électrique n’est confirmé.';
+if(/suv/.test(s))return "Découvrez les Cupra Formentor, BMW X1, Audi RS Q3 et RS Q8, Porsche Macan et Range Rover Sport SVR.";
+if(/prix|tarif|combien/.test(s))return "Les tarifs de départ du catalogue vont de 79€ (Clio) à 1 399€ (Huracán). Les montants servent de base aux simulations, et le Classe G Brabus est sur devis.";
 if(/réserv|book/.test(s))return "Choisissez le véhicule dans la flotte puis utilisez le formulaire de réservation démo.";
 return "Bonne question ! Explorez la Flotte pour comparer les modèles, ou dites-moi votre budget et votre trajet, je vous proposerai un véhicule adapté.";}
 
@@ -627,7 +547,7 @@ renderCmdList('');$('#cmdInput').oninput=e=>renderCmdList(e.target.value);$('#cm
 function renderCmdList(q){const routes=[['home','Accueil'],['fleet','Flotte'],['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin'],['finance','Budget & finances'],['analytics','Analytics'],['planning','Planning'],['live','Carte de la flotte']];
 const rMatch=routes.filter(r=>routeAllowed(state.user,r[0])&&r[1].toLowerCase().includes(q.toLowerCase()));
 const cMatch=q.length>1?cars.filter(c=>(c.brand+c.name).toLowerCase().includes(q.toLowerCase())).slice(0,6):[];
-$('#cmdList').innerHTML=rMatch.map(r=>`<button class="clickable" data-cmdroute="${r[0]}">↳ ${r[1]}</button>`).join('')+cMatch.map(c=>`<button class="clickable" data-cmdcar="${c.id}">🚗 ${c.brand} ${c.name} — ${c.price}€/j</button>`).join('')}
+$('#cmdList').innerHTML=rMatch.map(r=>`<button class="clickable" data-cmdroute="${r[0]}">↳ ${r[1]}</button>`).join('')+cMatch.map(c=>`<button class="clickable" data-cmdcar="${c.id}">🚗 ${c.brand} ${c.name} — ${priceLabel(c)}</button>`).join('')}
 function closeCommand(){$('#command').classList.remove('show')}
 
 /* ---------- MODAL ---------- */
@@ -639,7 +559,7 @@ function closeModal(){$('#modalBack').classList.remove('show')}
 function initMap(target){
   if(!$('#'+target))return;
   if(!window.L){$('#'+target).textContent='Carte indisponible : connexion requise.';return}
-  const map=L.map(target,{scrollWheelZoom:false}).setView([46.7,2.3],5.4);state.maps.push(map);
+  const map=L.map(target,{scrollWheelZoom:false}).setView([48.1173,-1.6778],11);state.maps.push(map);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   cities.forEach((c,i)=>{const color=i%5===0?'#e51c74':i%3===0?'#ff5a2c':'#1c9d6b';
   const icon=L.divIcon({className:'x',html:`<div style="width:18px;height:18px;border-radius:50%;background:${color};border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)"></div>`,iconSize:[18,18]});
@@ -703,7 +623,7 @@ function app(){
 function logout(){writeJSON(session,'dr-v5-role','');state.user='';state.routeKey='';state.draft=null;state.confirmation=null;state.selectedColor=null;closeModal();closeCommand();$('#chatPanel').classList.remove('show');$('#chatPanel').innerHTML='';$('#loginGate').classList.remove('hide');history.replaceState(null,'','#login');renderLogin();app()}
 
 /* ---------- GLOBAL EVENT WIRING ---------- */
-function toggleFav(id){if(!validCar(id))return;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);const persisted=write('dr-fav',[...state.favorites]);toast(persisted?(state.favorites.has(id)?'Ajouté aux favoris':'Retiré des favoris'):'Favoris modifiés pour cette session seulement')}
+function toggleFav(id){if(!validCar(id))return;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);const persisted=write('dr-v5-fleet-v2-favorites',[...state.favorites]);toast(persisted?(state.favorites.has(id)?'Ajouté aux favoris':'Retiré des favoris'):'Favoris modifiés pour cette session seulement')}
 document.addEventListener('click',e=>{
 if(!state.user)return;
 const t=e.target.closest('[data-route]');
@@ -724,22 +644,17 @@ if(e.target.id==='filterFavorites'){state.favoritesOnly=!state.favoritesOnly;app
 if(e.target.id==='applyAvailability'){const start=$('#fStart').value,end=$('#fEnd').value;if((start||end)&&(!rentalDays(start,end)||start<dateKey())){toast('Choisissez une période valide, à partir d’aujourd’hui.');return}Object.assign(state,{city:$('#fCity').value,start,end});app();return}
 
 const vtab=e.target.closest('[data-vtab]');if(vtab){state.vTab=vtab.dataset.vtab;const c=carBy(state.selectedCar);
-$('#specGrid').innerHTML=({perf:[['Puissance',c.power+' ch'],['0-100 km/h',c.accel+' s'],['Boîte',c.gear],['Énergie',c.fuel]],
-design:[['Silhouette',c.cat],['Couleur','Personnalisable'],['Places',c.seats],['Coffre',c.trunk+' L']],
+$('#specGrid').innerHTML=({perf:[['Puissance',c.power+' ch'],['0-100 km/h',known(c.accel,' s')],['Boîte',c.gear],['Énergie',c.fuel]],
+design:[['Silhouette',c.cat],['Couleur',c.colorName],['Places',c.seats],['Coffre','À confirmer']],
 safety:[['Aide au freinage','Non vérifiée'],['Régulateur adaptatif','Non vérifié'],['Caméra 360°','Non vérifiée'],['Note sécurité','Non vérifiée']],
 comfort:[['Climatisation','Non vérifiée'],['Sièges chauffants','Non vérifiés'],['Toit ouvrant','Non vérifié'],['Multimédia','Non vérifié']]})[state.vTab].map(([l,v])=>`<div class="specItem"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
 $$('.tabRow button').forEach(b=>b.classList.toggle('active',b.dataset.vtab===state.vTab));return}
 
-const swatch=e.target.closest('[data-color]');
-if(swatch){const hex=swatch.dataset.color;state.selectedColor=hex;$('#vGalleryBox').style.setProperty('--car-color',hex);$$('.swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===hex));toast('Teinte appliquée');return}
-
-const thumb=e.target.closest('[data-thumb]');if(thumb){$$('.vThumbs button').forEach(b=>b.classList.remove('active'));thumb.classList.add('active');return}
-
 const optc=e.target.closest('.optionCard');if(optc&&state.route==='booking'&&state.bookingStep===2){const id=optc.dataset.opt;if(Object.hasOwn(OPTION_PRICES,id)){state.draft.options[id]=!state.draft.options[id];optc.classList.toggle('active',state.draft.options[id]);optc.setAttribute('aria-checked',String(state.draft.options[id]));optc.querySelector('.switch').classList.toggle('on',state.draft.options[id]);updateBookingPrice()}return}
 
-const cmp=e.target.closest('#addCompare');if(cmp){let arr=state.compareIds.slice();const id=cmp.dataset.id;if(!arr.includes(id)){arr.push(id);if(arr.length>3)arr.shift()}state.compareIds=arr;write('dr-cmp',arr);toast('Ajouté au comparateur');return}
-const swap=e.target.closest('[data-swap]');if(swap){openModal(`<h3 style="font-size:18px;margin-bottom:14px">Choisir un véhicule</h3><div style="max-height:50vh;overflow:auto">${cars.map(c=>`<button class="clickable ghost" data-swapto="${swap.dataset.swap}|${c.id}" style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 14px">${c.brand} ${c.name} — ${c.price}€/j</button>`).join('')}</div>`);return}
-const swapto=e.target.closest('[data-swapto]');if(swapto){const[from,to]=swapto.dataset.swapto.split('|');if(!validCar(to)||state.compareIds.includes(to)&&from!==to){toast('Ce modèle est déjà comparé.');return}state.compareIds=state.compareIds.map(x=>x===from?to:x);write('dr-cmp',state.compareIds);closeModal();app();return}
+const cmp=e.target.closest('#addCompare');if(cmp){let arr=state.compareIds.slice();const id=cmp.dataset.id;if(!arr.includes(id)){arr.push(id);if(arr.length>3)arr.shift()}state.compareIds=arr;write('dr-v5-fleet-v2-compare',arr);toast('Ajouté au comparateur');return}
+const swap=e.target.closest('[data-swap]');if(swap){openModal(`<h3 style="font-size:18px;margin-bottom:14px">Choisir un véhicule</h3><div style="max-height:50vh;overflow:auto">${cars.map(c=>`<button class="clickable ghost" data-swapto="${swap.dataset.swap}|${c.id}" style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 14px">${c.brand} ${c.name} — ${priceLabel(c)}</button>`).join('')}</div>`);return}
+const swapto=e.target.closest('[data-swapto]');if(swapto){const[from,to]=swapto.dataset.swapto.split('|');if(!validCar(to)||state.compareIds.includes(to)&&from!==to){toast('Ce modèle est déjà comparé.');return}state.compareIds=state.compareIds.map(x=>x===from?to:x);write('dr-v5-fleet-v2-compare',state.compareIds);closeModal();app();return}
 
 if(e.target.id==='bNext'){bookingNext();return}
 if(e.target.id==='bPrev'){bookingPrevious();return}
@@ -766,7 +681,7 @@ if(e.target.id==='txSave'){
 const raw=$('#txAmt').value,amt=Number(raw),cat=$('#txCat').value.trim(),label=$('#txLabel').value.trim(),type=$('#txType').value;
 if(!['in','out'].includes(type)||!raw||!Number.isFinite(amt)||amt<=0||amt>10000000||Math.abs(amt*100-Math.round(amt*100))>1e-6||!cat||!label){toast('Renseignez une catégorie, un libellé et un montant positif à deux décimales maximum.');return}
 const next=[{id:uniqueId('T',transactions),type,cat:cat.slice(0,80),label:label.slice(0,150),date:dateKey(),amount:amt},...transactions];
-if(!write('dr-v5-transactions',next)){toast('Stockage indisponible : opération non enregistrée.');return}transactions=next;closeModal();app();toast('Opération enregistrée localement');return}
+if(!write('dr-v5-fleet-v2-transactions',next)){toast('Stockage indisponible : opération non enregistrée.');return}transactions=next;closeModal();app();toast('Opération enregistrée localement');return}
 
 if(e.target.id==='newRes'||e.target.closest('[data-editres]')||e.target.closest('[data-editid]')){
 const editId=e.target.closest('[data-editid]')?.dataset.editid,existing=editId?reservations.find(r=>r.id===editId):null;
@@ -776,7 +691,7 @@ openModal(`<h3 style="font-size:18px;margin-bottom:16px">${existing?'Éditer la 
 <p>Réservation locale de démonstration. Utilisez un nom fictif.</p>
 <div class="formGrid">
 <div class="field"><label for="rClient">Client démo</label><input id="rClient" maxlength="120" value="${esc(existing?.client||'')}"></div>
-<div class="field"><label for="rCar">Véhicule</label><select id="rCar">${cars.map(c=>`<option value="${c.id}" ${c.id===selected?'selected':''}>${c.brand} ${c.name} · ${c.city}</option>`).join('')}</select></div>
+<div class="field"><label for="rCar">Véhicule</label><select id="rCar">${cars.filter(c=>!c.onRequest).map(c=>`<option value="${c.id}" ${c.id===selected?'selected':''}>${c.brand} ${c.name} · ${c.city}</option>`).join('')}</select></div>
 <div class="field"><label for="rStart">Début</label><input type="date" id="rStart" value="${start}"></div>
 <div class="field"><label for="rEnd">Fin</label><input type="date" id="rEnd" value="${existing?.end||addDays(start,3)}"></div>
 <div class="field"><label for="rStatus">Statut</label><select id="rStatus">${['Confirmée','En attente','Annulée'].map(x=>`<option ${existing?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
@@ -785,7 +700,7 @@ openModal(`<h3 style="font-size:18px;margin-bottom:16px">${existing?'Éditer la 
 state.editId=editId;return}
 if(e.target.id==='rSave'){
 const existing=reservations.find(r=>r.id===state.editId),c=findCar($('#rCar').value),start=$('#rStart').value,end=$('#rEnd').value,clientName=$('#rClient').value.trim(),status=$('#rStatus').value;
-if(!c||!clientName||!rentalDays(start,end)||!['Confirmée','En attente','Annulée'].includes(status)){toast('Renseignez le client, le véhicule et des dates valides.');return}
+if(!c||c.onRequest||!clientName||!rentalDays(start,end)||!['Confirmée','En attente','Annulée'].includes(status)){toast('Renseignez le client, le véhicule et des dates valides.');return}
 const unchangedDates=existing&&existing.carId===c.id&&existing.start===start&&existing.end===end;
 if(status!=='Annulée'&&(!unchangedDates||existing?.status==='Annulée')){const error=canBook(c,c.city,start,end,reservations,existing?.id);if(error){toast(error);return}}
 if(status!=='Annulée'&&hasConflict(reservations,c.id,start,end,existing?.id)){toast('Ce véhicule est déjà réservé sur cette période.');return}

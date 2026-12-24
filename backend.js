@@ -49,7 +49,7 @@
     }
     async function data() {
       const [vehicles,reservations,favorites]=await Promise.all([
-        pages(()=>client.from('vehicles').select('id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents,color,is_active')),
+        pages(()=>client.from('vehicles').select('id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents,color,is_active,on_request,image_url,source_url')),
         pages(()=>client.from('reservations').select('id,vehicle_id,customer_id,start_date,end_date,total_cents,status,created_at,options,vehicle:vehicles(brand,model,city),customer:profiles(display_name)')),
         pages(()=>client.from('favorites').select('vehicle_id'),'vehicle_id')
       ]);
@@ -74,7 +74,7 @@
         return unwrap(await client.from('favorites').delete().eq('vehicle_id',vehicleId));
       },
       async saveVehicle(fields,id){
-        const payload={};for(const key of ['brand','model','city','category','fuel','transmission','seats','daily_rate_cents','color','is_active']){
+        const payload={};for(const key of ['brand','model','city','category','fuel','transmission','seats','daily_rate_cents','color','is_active','on_request','image_url','source_url']){
           if(Object.hasOwn(fields,key))payload[key]=fields[key];
         }
         const query=id?client.from('vehicles').update(payload).eq('id',id):client.from('vehicles').insert(payload);
@@ -84,7 +84,7 @@
   }
   function estimate(vehicle,start,end,options,core) {
     const days=core.rentalDays(start,end);
-    if(!days || days>365 || !vehicle || !Number.isSafeInteger(vehicle.daily_rate_cents) || vehicle.daily_rate_cents<=0)return null;
+    if(!days || days>365 || !vehicle || vehicle.on_request || !Number.isSafeInteger(vehicle.daily_rate_cents) || vehicle.daily_rate_cents<=0)return null;
     const extras=[...new Set(options)].reduce((cents,key)=>cents+(core.OPTION_PRICES[key]||0)*100,0);
     return {days,base:days*vehicle.daily_rate_cents,extras:days*extras,total:days*(vehicle.daily_rate_cents+extras)};
   }

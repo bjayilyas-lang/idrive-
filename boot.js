@@ -5,7 +5,7 @@
   function showError(){
     document.getElementById('loader').classList.add('hide');
     document.getElementById('loginGate').classList.remove('hide');
-    document.getElementById('loginGate').innerHTML='<div class="loginCard"><h2>iDrive indisponible</h2><p>Vérifiez la configuration Supabase et la connexion, puis réessayez.</p><button class="loginSubmit clickable" id="bootRetry">Réessayer</button></div>';
+    document.getElementById('loginGate').innerHTML='<div class="loginCard"><h2>iDrive indisponible</h2><p>Vérifiez la configuration et la connexion, puis réessayez.</p><button class="loginSubmit clickable" id="bootRetry">Réessayer</button></div>';
     document.getElementById('bootRetry').onclick=()=>location.reload();
   }
   function script(src){return new Promise((resolve,reject)=>{
@@ -15,6 +15,7 @@
     if(cfg?.mode==='demo'){
       const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
       try{await script('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')}catch{/* Map fallback in the demo */}
+      await script('fleet-data.js');
       await script('app.js');return;
     }
     if(cfg?.mode!=='supabase') throw Error('Mode invalide');

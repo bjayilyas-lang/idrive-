@@ -9,6 +9,8 @@ values
 update public.profiles set role='admin' where id='10000000-0000-4000-8000-000000000003';
 insert into public.vehicles(id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents)
 values ('20000000-0000-4000-8000-000000000001','Test','Unit','Testville','Citadine','Essence','Manuelle',5,5500);
+insert into public.vehicles(id,brand,model,city,category,fuel,transmission,seats,daily_rate_cents,on_request,image_url,source_url)
+values ('20000000-0000-4000-8000-000000000002','Test','Event','Testville','Événement','Essence','À confirmer',5,24900,true,'https://example.invalid/car.webp','https://example.invalid/listing');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
@@ -36,6 +38,20 @@ begin
     raise exception 'direct reservation write allowed';
   exception when insufficient_privilege then null; end;
 
+  if not exists(select 1 from public.vehicles where id='20000000-0000-4000-8000-000000000002' and on_request and image_url is not null) then
+    raise exception 'event listing or photo unavailable';
+  end if;
+  if exists(select 1 from public.available_vehicle_ids(d,d+3,'Testville') where vehicle_id='20000000-0000-4000-8000-000000000002') then
+    raise exception 'event listing advertised as bookable';
+  end if;
+  begin
+    perform public.create_reservation('20000000-0000-4000-8000-000000000002',d,d+3,array[]::text[],'30000000-0000-4000-8000-000000000099');
+    raise exception 'event listing directly booked';
+  exception when invalid_parameter_value then null; end;
+  begin
+    update public.vehicles set image_url='https://example.invalid/replaced.webp', on_request=false where id='20000000-0000-4000-8000-000000000002';
+    if found then raise exception 'client could change vehicle media or mode'; end if;
+  exception when insufficient_privilege then null; end;
   select * into a from public.create_reservation(v,d,d+3,array['optInsurance','optDriver'],'30000000-0000-4000-8000-000000000001');
   if a.customer_id<>auth.uid() or a.total_cents<>21900 or a.status<>'pending' then
     raise exception 'identity, server price, or pending state incorrect';
@@ -84,6 +100,8 @@ begin
   if r.id is null then raise exception 'admin reservation scope failed'; end if;
   perform public.review_reservation(r.id,'confirmed');
   if (select status from public.reservations where id=r.id)<>'confirmed' then raise exception 'approval failed'; end if;
+  update public.vehicles set image_url='https://example.invalid/admin.webp' where id=r.vehicle_id;
+  if not found then raise exception 'admin photo update failed'; end if;
   update public.vehicles set daily_rate_cents=6500 where id=r.vehicle_id;
   if not found or (select total_cents from public.reservations where id=r.id)<>21900 then raise exception 'historical price changed'; end if;
 end $$;

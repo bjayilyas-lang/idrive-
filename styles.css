@@ -366,3 +366,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #connectedMenu{display:none}
 @media(max-width:1100px){#connectedMenu{display:block}.connectedMode .actions{margin-left:auto}}
 @media(max-width:720px){.connectedMode .actions button[data-action="refresh"],.connectedMode .actions button[data-action="logout"]{display:none}.connectedStatus p{max-width:100%}.connectedRes{align-items:flex-start}}
+
+/* Real vehicle photographs — the same card and glass layout in both modes. */
+.vehicle-media{width:100%;height:100%;min-height:44px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--line)}
+.vehicle-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.vehicle-photo[hidden],.vehicle-photo-fallback[hidden]{display:none}
+.vehicle-photo-fallback{padding:10px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+.vehicle-photo-wrap{width:100%;height:100%;min-width:0}
+.vcardImg{height:172px;width:100%;padding:0;overflow:hidden;border-radius:12px}
+.vcardImg .vehicle-photo{object-fit:cover}
+.vGalleryMain{height:clamp(200px,38vw,460px)}
+.vGalleryMain .vehicle-media{border-radius:16px}
+.heroCarWrap .vehicle-photo{object-fit:contain}
+.heroCarWrap{height:130px}
+.vehicle-photo-credit{display:block;font-size:12px;margin:12px 0 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.colorRow{align-items:center;gap:10px}
+.colorRow .swatch{flex-shrink:0;cursor:default}
+.connected-fleet-thumb{width:94px;height:66px;flex-shrink:0}
+.connected-fleet-thumb .vehicle-photo{object-fit:cover}
+#connectedVehicleArt{height:160px;margin-bottom:12px}
+.connectedRes .connected-fleet-thumb+div{flex:1}
+@media(max-width:600px){.vcardImg{height:170px}.vGallery{padding:16px}.connected-fleet-thumb{width:72px;height:54px}}
