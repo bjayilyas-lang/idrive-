@@ -93,9 +93,9 @@
     }
     // Sculpted light strips and grille.
     for(const side of [-1,1]){
-      const z=side*.55;
-      quad([2.15,.88,z-.22],[2.15,.88,z+.22],[2.20,.79,z+.20],[2.20,.79,z-.20],light,state.lights?1:.45);
-      quad([-2.20,.93,z-.19],[-2.20,.93,z+.19],[-2.24,.81,z+.18],[-2.24,.81,z-.18],red,state.lights?.95:.2);
+      const z=side*.43;
+      quad([2.257,.87,z-.18],[2.257,.87,z+.18],[2.275,.80,z+.17],[2.275,.80,z-.17],light,state.lights?1:.45);
+      quad([-2.259,.91,z-.18],[-2.259,.91,z+.18],[-2.268,.81,z+.17],[-2.268,.81,z-.17],state.lights?[1,.13,.16]:red,state.lights?.95:.2);
     }
     box(2.19,2.27,.63,.79,-.42,.42,trim,.1);
     for(let i=0;i<5;i++)box(2.265,2.275,.645+i*.024,.655+i*.024,-.40,.40,steel,.15);
@@ -135,6 +135,70 @@
       const c=camera(state,width/height),vertices=mesh(state,paint);gl.uniformMatrix4fv(matrix,false,c.viewProjection);gl.uniform3fv(eye,c.eye);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,vertices.length/10);
     },destroy(){gl.deleteBuffer(buf);gl.deleteProgram(program)}};
   }
+  // Software rasterizer for browsers with no usable WebGL context. It shares the
+  // same model and perspective camera; a per-pixel depth buffer keeps doors,
+  // glass and seats correctly occluded, including when the view is rotated.
+  function clipVertex(p,m){
+    const [x,y,z]=p;
+    return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14],m[3]*x+m[7]*y+m[11]*z+m[15]];
+  }
+  function clipPoly(points,plane){
+    const result=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length],da=plane(a),db=plane(b);
+      if(da>=0)result.push(a);
+      if((da>=0)!==(db>=0)){const t=da/(da-db);result.push(a.map((x,k)=>x+(b[k]-x)*t))}
+    }
+    return result;
+  }
+  function rasterTriangle(a,b,c,rgb,width,height,pixels,depth){
+    const edge=(u,v,x,y)=>(v[0]-u[0])*(y-u[1])-(v[1]-u[1])*(x-u[0]);
+    const area=edge(a,b,c[0],c[1]);
+    if(Math.abs(area)<1e-8||!Number.isFinite(area))return;
+    const minX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),maxX=Math.min(width-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+    const minY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),maxY=Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+    const inv=1/area;
+    for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+      const w0=edge(b,c,x+.5,y+.5)*inv,w1=edge(c,a,x+.5,y+.5)*inv,w2=1-w0-w1;
+      if(w0<-.00001||w1<-.00001||w2<-.00001)continue;
+      const d=w0*a[2]+w1*b[2]+w2*c[2],i=y*width+x;
+      if(d>depth[i]||!Number.isFinite(d))continue;
+      depth[i]=d;const k=i*4;pixels[k]=rgb[0];pixels[k+1]=rgb[1];pixels[k+2]=rgb[2];pixels[k+3]=255;
+    }
+  }
+  function softwareFrame(vertices,cam,width,height,pixels=new Uint8ClampedArray(width*height*4),depth=new Float32Array(width*height)){
+    pixels.fill(0);depth.fill(Infinity);
+    const m=cam.viewProjection,eye=cam.eye,L=norm([.35,1,.6]),L2=norm([-.7,.35,-.5]),specColor=[.77,.94,1];
+    // Clip against near/far and viewport planes before perspective division.
+    const planes=[p=>p[3]+p[2],p=>p[3]-p[2],p=>p[3]+p[0],p=>p[3]-p[0],p=>p[3]+p[1],p=>p[3]-p[1]];
+    const screen=p=>[(p[0]/p[3]+1)*.5*width,(1-p[1]/p[3])*.5*height,p[2]/p[3]];
+    for(let i=0;i<vertices.length;i+=30){
+      const a=Array.from(vertices.subarray(i,i+3)),b=Array.from(vertices.subarray(i+10,i+13)),c=Array.from(vertices.subarray(i+20,i+23));
+      let n=Array.from(vertices.subarray(i+3,i+6));
+      const center=a.map((x,k)=>(x+b[k]+c[k])/3),V=norm(vec(eye,center));
+      if(dot(n,V)<0)n=n.map(x=>-x);
+      const diffuse=Math.max(dot(n,L),0),rimLight=Math.max(dot(n,L2),0),half=norm(L.map((x,k)=>x+V[k]));
+      const spec=Math.pow(Math.max(dot(n,half),0),24)*vertices[i+9]*.52;
+      const rgb=Array.from(vertices.subarray(i+6,i+9),(x,k)=>Math.round(255*clamp(x*(.40+.60*diffuse+.28*rimLight)+specColor[k]*spec,0,1)));
+      let points=[clipVertex(a,m),clipVertex(b,m),clipVertex(c,m)];
+      for(const plane of planes){points=clipPoly(points,plane);if(points.length<3)break}
+      if(points.length<3||points.some(p=>p[3]<=0))continue;
+      const out=points.map(screen);
+      for(let j=1;j<out.length-1;j++)rasterTriangle(out[0],out[j],out[j+1],rgb,width,height,pixels,depth);
+    }
+    return pixels;
+  }
+  function softwareRenderer(canvas){
+    const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw Error('Canvas 2D unavailable');
+    let image,depth;
+    return {draw(state,paint){
+      // Cap the software buffer for responsiveness on mobile/older devices.
+      const cssWidth=Math.max(1,canvas.clientWidth),cssHeight=Math.max(1,canvas.clientHeight),scale=Math.min(root.devicePixelRatio||1,1.35,900/cssWidth,540/cssHeight);
+      const width=Math.max(1,Math.round(cssWidth*scale)),height=Math.max(1,Math.round(cssHeight*scale));
+      if(!image||canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;image=ctx.createImageData(width,height);depth=new Float32Array(width*height)}
+      softwareFrame(mesh(state,paint),camera(state,width/height),width,height,image.data,depth);ctx.putImageData(image,0,0);
+    },destroy(){image=null;depth=null}};
+  }
   function applyAction(value,name){
     if(name==='reset')return defaultState();
     const s={...value,doors:[...value.doors]};
@@ -149,10 +213,13 @@
   function mount(host,vehicle){
     if(!host)return ()=>{};
     host.innerHTML='<div class="studio-canvaswrap"><canvas tabindex="0" aria-label="Maquette 3D générique. Glissez pour tourner, flèches du clavier pour tourner, plus ou moins pour zoomer."></canvas><div class="studio-canvaslabel">Maquette 3D interactive</div></div><div class="studio-3dcontrols" role="group" aria-label="Commandes de la maquette"><button data-model="left" aria-label="Pivoter à gauche">←</button><button data-model="right" aria-label="Pivoter à droite">→</button><button data-model="minus" aria-label="Dézoomer">−</button><button data-model="plus" aria-label="Zoomer">+</button><button data-model="reset">Réinitialiser</button><button data-model="interior" aria-pressed="false">Habitacle</button><button data-model="lights" aria-pressed="false">Phares</button><button data-model="all" aria-pressed="false">Toutes les portes</button></div><div class="studio-doorcontrols" role="group" aria-label="Ouvrir ou fermer les portes">'+doorLabels.map((label,i)=>'<button data-door="'+i+'" aria-pressed="false">'+label+'</button>').join('')+'</div><p class="studio-caption" aria-live="polite" data-model-status>Glissez pour tourner la voiture.</p>';
-    const canvas=host.querySelector('canvas'),status=host.querySelector('[data-model-status]');
+    let canvas=host.querySelector('canvas');const status=host.querySelector('[data-model-status]');
     let engine;
     try{engine=renderer(canvas)}catch{
-      host.innerHTML='<div class="studio-modelerror"><strong>La 3D n’est pas disponible sur cet appareil.</strong><p>Votre navigateur ne prend pas en charge WebGL. La photo réelle reste accessible.</p></div>';return ()=>{};
+      // A canvas that already tried WebGL can refuse a second context type.
+      const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;
+      try{engine=softwareRenderer(canvas);host.querySelector('.studio-canvaslabel').textContent='Maquette 3D · rendu logiciel';status.textContent='Rendu 3D compatible sans WebGL. Glissez pour tourner la voiture.'}
+      catch{host.innerHTML='<div class="studio-modelerror"><strong>La 3D n’est pas disponible sur cet appareil.</strong><p>Le navigateur ne permet pas de dessiner la maquette. La photo réelle reste accessible.</p></div>';return ()=>{}}
     }
     let s=defaultState(),drag=null,stopped=false,frame=0;
     const schedule=()=>{if(stopped||frame)return;frame=root.requestAnimationFrame(()=>{frame=0;if(!stopped){try{engine.draw(s,vehicle?.color)}catch{stopped=true;status.textContent='Impossible de dessiner la maquette. La photo réelle reste disponible.'}}})};
@@ -165,7 +232,7 @@
       s=applyAction(s,name);
       update(name==='reset'?'Vue réinitialisée.':name==='interior'?(s.interior?'Toit et vitrages retirés pour voir l’habitacle.':'Vue extérieure.'):null);
     }
-    const onClick=e=>{const b=e.target.closest('button[data-model],button[data-door]');if(!b)return;if(b.dataset.door!=null){const i=Number(b.dataset.door);if(i>=0&&i<4){s.doors[i]=!s.doors[i];update(doorLabels[i]+(s.doors[i]?' ouverte.':' fermée.'))}}else action(b.dataset.model)};
+    const onClick=e=>{const b=e.target.closest('button[data-model],button[data-door]');if(!b)return;if(b.dataset.door!=null){const i=Number(b.dataset.door);if(i>=0&&i<4){s.doors[i]=!s.doors[i];update('Porte '+doorLabels[i].toLowerCase()+(s.doors[i]?' ouverte.':' fermée.'))}}else action(b.dataset.model)};
     const down=e=>{if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId)};
     const move=e=>{if(!drag||e.pointerId!==drag.id)return;s.yaw-=(e.clientX-drag.x)*.012;s.pitch=clamp(s.pitch+(e.clientY-drag.y)*.009,.12,1.28);drag={id:e.pointerId,x:e.clientX,y:e.clientY};schedule()};
     const up=e=>{if(drag?.id===e.pointerId)drag=null};
@@ -176,5 +243,5 @@
     const resize=root.ResizeObserver?new root.ResizeObserver(schedule):null;resize?.observe(canvas);root.addEventListener?.('resize',schedule);schedule();
     return ()=>{stopped=true;if(frame)root.cancelAnimationFrame(frame);resize?.disconnect();root.removeEventListener?.('resize',schedule);host.removeEventListener('click',onClick);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up);canvas.removeEventListener('lostpointercapture',up);canvas.removeEventListener('keydown',keys);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('webglcontextlost',lost);engine.destroy()};
   }
-  return {mount,mesh,camera,turn,defaultState,color,applyAction};
+  return {mount,mesh,camera,turn,defaultState,color,applyAction,softwareFrame,softwareRenderer};
 });

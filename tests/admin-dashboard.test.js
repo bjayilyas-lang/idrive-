@@ -60,3 +60,35 @@ test('3D actions rotate, zoom within bounds, open four doors, toggle lights/cuta
  assert.equal(s.distance,12);
  assert.deepEqual(showroom.applyAction(s,'reset'),initial);
 });
+test('software 3D renderer draws actual perspective geometry with visible colour and depth, including articulations',()=>{
+ const width=240,height=144,state=showroom.defaultState();
+ const frame=s=>showroom.softwareFrame(showroom.mesh(s,'#155ab5'),showroom.camera(s,width/height),width,height);
+ const closed=frame(state);
+ assert.equal(closed.length,width*height*4);
+ let nonTransparent=0,painted=0;
+ for(let i=0;i<closed.length;i+=4){if(closed[i+3])nonTransparent++;if(closed[i+2]>closed[i]+35&&closed[i+2]>closed[i+1]+25)painted++}
+ assert.ok(nonTransparent>width*height*.2);
+ assert.ok(painted>100,'blue painted body must be visible');
+ assert.notDeepEqual(frame({...state,doors:[true,true,true,true]}),closed);
+ assert.notDeepEqual(frame({...state,interior:true,pitch:.8}),closed);
+ assert.notDeepEqual(frame({...state,lights:true}),closed);
+ assert.notDeepEqual(frame({...state,yaw:state.yaw+Math.PI}),closed);
+ const close=frame({...state,distance:4.2,pitch:.12});
+ assert.ok(close.some((x,i)=>i%4===3&&x===255),'near plane clipping works at maximum zoom');
+});
+test('2D fallback paints into its own canvas, reuses buffer, and can resize',()=>{
+ let images=0,puts=0,painted=0;
+ const canvas={clientWidth:190,clientHeight:120,width:0,height:0,getContext(mode){assert.equal(mode,'2d');return {createImageData(w,h){images++;return {data:new Uint8ClampedArray(w*h*4)}},putImageData(frame,x,y){puts++;assert.equal(x,0);assert.equal(y,0);painted=frame.data.reduce((n,x,i)=>n+(i%4===3&&x===255?1:0),0)}}}};
+ const engine=showroom.softwareRenderer(canvas);const s=showroom.defaultState();
+ engine.draw(s,'#5b87ae');engine.draw({...s,lights:true},'#5b87ae');
+ assert.equal(puts,2);assert.equal(images,1);assert.ok(painted>100);
+ canvas.clientWidth=230;engine.draw(s,'#5b87ae');assert.equal(images,2);engine.destroy();
+});
+test('admin uses the public showroom theme loaded after base styles',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),theme=fs.readFileSync(path.join(__dirname,'../theme.css'),'utf8');
+ assert.ok(html.indexOf('href="styles.css"')<html.indexOf('href="theme.css"'));
+ assert.match(theme,/\.adminStudio\{\s*--studio-bg:#f3f4f7;--studio-side:#0d1324;--studio-card:#fff/);
+ assert.match(theme,/\.adminStudio \.studio-primary\{background:#d44315/);
+ assert.match(theme,/\.showHero\{/);
+});

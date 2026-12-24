@@ -139,3 +139,12 @@ test('client cannot open admin reservation route or invoke admin studio commands
  await h.click({action:'studio3d'});await h.click({action:'dashboardAdd'});await h.click({go:'fleetAdmin'});
  assert.doesNotMatch(h.el('#app').innerHTML,/adminStudio|studio3dHost/);assert.equal(h.location.hash,'#home');
 });
+test('showroom homepage and catalogue category controls from main survive the admin integration',async()=>{
+ const h=harness('client');h.location.hash='#home';
+ const car=(id,model,category)=>({id,brand:'Audi',model,city:'Rennes',category,is_active:true,daily_rate_cents:9000,seats:5,fuel:'Essence',transmission:'Automatique',image_url:'https://example.test/'+id+'.webp'});
+ h.api.data=async()=>({vehicles:[car('sport','Sport','Sportive'),car('city','Citadine','Citadine')],reservations:[],favorites:[]});
+ await h.ctx.startConnectedIDrive(h.api);
+ assert.match(h.el('#app').innerHTML,/showHero/);assert.match(h.el('#app').innerHTML,/Choisissez votre style/);
+ await h.click({go:'fleet',cat:'Sportive'});h.winEvents.hashchange();assert.match(h.el('#app').innerHTML,/1 résultat\(s\)/);assert.match(h.el('#app').innerHTML,/data-cat="Sportive"/);
+ await h.click({go:'fleet',cat:''});assert.match(h.el('#app').innerHTML,/2 résultat\(s\)/);
+});
