@@ -73,3 +73,11 @@ test('quoted booking sends only authorized inputs and expected figures, no owner
  await assert.rejects(a.reserveQuoted({vehicleId:'v',quote:null}));
  await a.reservationEvents('r');assert.ok(x.calls.some(c=>c[0]==='eq'&&c[1]==='reservation_id'&&c[2]==='r'));
 });
+test('manual quote RPC adapter only sends authorized whitelisted fields',async()=>{
+ const x=stub(),a=createAdapter(x.sdk,cfg);
+ await a.requestManualQuote({vehicleId:'v',start:'2027-01-01',end:'2027-01-02',details:'Event',requestId:'n',customerId:'spoof',totalCents:1});
+ assert.deepEqual(x.calls.find(c=>c[0]==='request_manual_quote'),['request_manual_quote',{p_vehicle_id:'v',p_start:'2027-01-01',p_end:'2027-01-02',p_details:'Event',p_request_id:'n'}]);
+ await a.offerManualQuote({id:'q',totalCents:45000,details:'Service',status:'accepted'});assert.deepEqual(x.calls.find(c=>c[0]==='offer_manual_quote'),['offer_manual_quote',{p_quote_id:'q',p_total_cents:45000,p_details:'Service'}]);
+ await a.respondManualQuote({id:'q',status:'accepted',expectedTotal:45000,role:'admin'});assert.deepEqual(x.calls.find(c=>c[0]==='respond_manual_quote'),['respond_manual_quote',{p_quote_id:'q',p_status:'accepted',p_expected_total_cents:45000}]);
+ await a.manualQuotes();assert.ok(x.calls.some(c=>c[0]==='select'&&c[1]==='manual_quotes'));
+});

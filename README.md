@@ -55,3 +55,9 @@ Parcours connecté avec devis serveur vérifié, refus d'un montant périmé, su
 ## Phase 3.2 — Admin Studio
 
 Tableau de bord connecté et maquette 3D interactive : voir [docs/PHASE3-2.md](docs/PHASE3-2.md).
+
+## Phase 3.3 — devis personnalisés et documents de suivi
+
+Les prestations sur devis ont un parcours distinct des réservations classiques. Les clients demandent une proposition, l'administration fixe un montant indicatif et le client peut confirmer son intérêt, sans paiement ni blocage de créneau. Des récapitulatifs imprimables et des indicateurs de suivi sont disponibles. La maquette 3D générique est masquée : seules les photos des véhicules sont affichées.
+
+Voir [docs/PHASE3-3.md](docs/PHASE3-3.md) pour la migration, les règles de recette et les fonctionnalités volontairement reportées.

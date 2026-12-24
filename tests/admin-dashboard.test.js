@@ -25,13 +25,13 @@ test('activity uses Paris civil date, not UTC; empty results are genuinely zero'
  const x=dashboard.metrics({vehicles:[],reservations:[r('old','a','pending',{created_at:'2026-12-17T22:59:00Z'}),r('new','a','pending',{created_at:'2026-12-17T23:59:00Z'})]},today,7);
  assert.equal(x.activity.reduce((n,[,c])=>n+c,0),1);
 });
-test('overview has escaped connected data and distinguishes actual photos from 3D mockup',()=>{
+test('overview has escaped connected data and shows actual photos and hides unfaithful 3D mockup',()=>{
  const vehicles=[v('x','<svg onload=alert(1)>',{brand:'<script>bad</script>',image_url:'javascript:alert(1)'})],data={vehicles,reservations:[r('r1','x','confirmed',{customer:{display_name:'<img onerror=alert(1)>'}})]};
  const opts={today,period:7,vehicleId:'x',photo:media.photo,credit:media.credit};
  const photo=dashboard.overview(data,opts),model=dashboard.overview(data,{...opts,mode:'3d'});
  assert.match(photo,/Photo réelle/);assert.match(photo,/Photo indisponible/);assert.match(photo,/Montant confirmé/);assert.match(photo,/hors paiements/);assert.match(photo,/&lt;script&gt;bad/);
  assert.doesNotMatch(photo,/<script>|<svg onload|<img onerror|javascript:alert/);
- assert.match(model,/Maquette interactive générique, pas un modèle fidèle/);assert.match(model,/id="studio3dHost"/);
+ assert.match(model,/Photo réelle/);assert.doesNotMatch(model,/Maquette interactive générique|studio3dHost|Vue 3D prototype/);
  const empty=dashboard.overview({vehicles:[],reservations:[]},opts);assert.match(empty,/Aucune réservation pour le moment/);assert.match(empty,/Aucun véhicule enregistré/);
  const shell=dashboard.shell('ok',{route:'admin',name:'<script>',notice:'<img>'});assert.match(shell,/aria-current="page"/);assert.match(shell,/&lt;script&gt;/);assert.match(shell,/&lt;img&gt;/);
 });

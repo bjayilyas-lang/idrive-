@@ -90,6 +90,18 @@
         return rpc('create_reservation_quoted',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_options:options,p_request_id:requestId,
           p_expected_daily_rate_cents:q.dailyRate,p_expected_option_daily_cents:q.optionDaily,p_expected_total_cents:q.total});
       },
+      async manualQuotes() {
+        return pages(()=>client.from('manual_quotes').select('id,customer_id,vehicle_id,vehicle_label,city,start_date,end_date,details,status,total_cents,offer_details,created_at,offered_at,expires_at,resolved_at,customer:profiles(display_name)'));
+      },
+      async requestManualQuote({vehicleId,start,end,details,requestId}){
+        return rpc('request_manual_quote',{p_vehicle_id:vehicleId,p_start:start,p_end:end,p_details:details,p_request_id:requestId});
+      },
+      async offerManualQuote({id,totalCents,details}){
+        return rpc('offer_manual_quote',{p_quote_id:id,p_total_cents:totalCents,p_details:details});
+      },
+      async respondManualQuote({id,status,expectedTotal=null}){
+        return rpc('respond_manual_quote',{p_quote_id:id,p_status:status,p_expected_total_cents:expectedTotal});
+      },
       async reservationEvents(id) {
         const rows=await pages(()=>client.from('reservation_events').select('id,reservation_id,event_type,previous_status,status,actor_type,occurred_at').eq('reservation_id',id));
         return rows.sort((a,b)=>String(a.occurred_at).localeCompare(String(b.occurred_at))||String(a.id).localeCompare(String(b.id)));
