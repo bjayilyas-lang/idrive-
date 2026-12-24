@@ -387,3 +387,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #connectedVehicleArt{height:160px;margin-bottom:12px}
 .connectedRes .connected-fleet-thumb+div{flex:1}
 @media(max-width:600px){.vcardImg{height:170px}.vGallery{padding:16px}.connected-fleet-thumb{width:72px;height:54px}}
+
+/* Phase 3.1 — reservation workflow, existing V5 design tokens and components. */
+.reservationFilters{display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) auto auto;gap:12px;align-items:end;padding:16px;margin:12px 0}
+.reservationFilters .field{margin:0;min-width:0}
+.reservationMeta{font-size:13px;color:var(--muted);margin:8px 0}
+.reservationIdentity{flex:1;min-width:min(240px,100%);overflow-wrap:anywhere}
+.reservationActions{min-width:0}
+.reservationDetails{flex-basis:100%;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+.reservationDetails h4{margin:12px 0 8px}
+.reservationTimeline{list-style:none;padding:0 0 0 12px;border-left:2px solid var(--line);margin:12px 0 4px;display:grid;gap:16px}
+.reservationTimeline li{position:relative;display:grid;gap:4px;padding-left:9px;font-size:13px}
+.reservationTimeline li:before{content:'';position:absolute;left:-18px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--orange)}
+.reservationTimeline span,.reservationTimeline small{color:var(--muted)}
+.statusPill.cancel{background:var(--paper);color:var(--muted)}
+.reservationQuoteLabel{font-weight:800;color:var(--green)}
+@media(max-width:900px){.reservationFilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.reservationFilters{grid-template-columns:1fr}.reservationActions{width:100%}.reservationDetails{width:100%}}
