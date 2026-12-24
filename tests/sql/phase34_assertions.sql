@@ -26,7 +26,11 @@ begin
   exception when sqlstate 'P3401' then null; end;
   select * into p from public.prepare_test_payment(uid,rid,30,'https://sandbox.example');
   if p.amount_cents<>3300 or p.reservation_total_cents<>11000 or p.status<>'creating' then raise exception 'server amount invalid'; end if;
-  select * into retry from public.prepare_test_payment(uid,rid,100,'https://different.example');
+  begin
+    perform public.prepare_test_payment(uid,rid,100,'https://different.example');
+    raise exception 'full amount policy accepted';
+  exception when invalid_parameter_value then null; end;
+  select * into retry from public.prepare_test_payment(uid,rid,30,'https://different.example');
   if retry.id<>p.id or retry.amount_cents<>3300 or retry.return_origin<>'https://sandbox.example' then raise exception 'retry changed original payment'; end if;
   begin
     perform public.bind_test_checkout(p.id,'cs_live_fixture',3300,'eur');
@@ -56,13 +60,13 @@ begin
     perform public.prepare_test_payment(uid,rid,30,'https://sandbox.example');
     raise exception 'duplicate checkout after paid';
   exception when sqlstate 'P3401' then null; end;
-  select * into p from public.prepare_test_payment(uid,'33400000-0000-4000-8000-000000000003',100,'https://sandbox.example');
-  if p.amount_cents<>11000 then raise exception 'full amount incorrect'; end if;
-  perform public.bind_test_checkout(p.id,'cs_test_expired',11000,'eur');
-  select * into p from public.record_test_payment_event('evt_expired','checkout.session.expired',p.id,'cs_test_expired',null,11000,'eur');
+  select * into p from public.prepare_test_payment(uid,'33400000-0000-4000-8000-000000000003',30,'https://sandbox.example');
+  if p.amount_cents<>3300 then raise exception 'deposit amount incorrect'; end if;
+  perform public.bind_test_checkout(p.id,'cs_test_expired',3300,'eur');
+  select * into p from public.record_test_payment_event('evt_expired','checkout.session.expired',p.id,'cs_test_expired',null,3300,'eur');
   if p.status<>'expired' then raise exception 'expiry not applied'; end if;
   begin
-    perform public.prepare_test_payment(uid,p.reservation_id,100,'https://sandbox.example');
+    perform public.prepare_test_payment(uid,p.reservation_id,30,'https://sandbox.example');
     raise exception 'duplicate checkout after expiry';
   exception when sqlstate 'P3401' then null; end;
 end $$;

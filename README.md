@@ -64,4 +64,4 @@ Voir [docs/PHASE3-3.md](docs/PHASE3-3.md) pour la migration, les règles de rece
 
 ## Phase 3.4 — Paiements Stripe en sandbox
 
-Première recette de Checkout hébergé : paiement test d'une réservation confirmée, montant côté serveur et suivi par webhook. Aucun encaissement réel, aucune collecte de carte sur iDrive. Les fonctions restent désactivées tant que la configuration de recette n'est pas définie. Voir [docs/PHASE3-4.md](docs/PHASE3-4.md).
+Première recette de Checkout hébergé : acompte test de 30 % d'une réservation confirmée (solde de 70 % affiché, non encaissé), montant côté serveur et suivi par webhook. Aucun encaissement réel, aucune collecte de carte sur iDrive. Les fonctions restent désactivées tant que la configuration de recette n'est pas définie. Voir [docs/PHASE3-4.md](docs/PHASE3-4.md).

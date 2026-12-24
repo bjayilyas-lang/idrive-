@@ -5,7 +5,7 @@ create table public.test_payments (
   reservation_id uuid not null unique references public.reservations(id) on delete restrict,
   customer_id uuid not null references public.profiles(id) on delete restrict,
   reservation_total_cents bigint not null check (reservation_total_cents>0),
-  percentage smallint not null check (percentage in (30,100)),
+  percentage smallint not null check (percentage=30),
   amount_cents integer not null check (amount_cents between 50 and 99999999),
   currency text not null default 'eur' check (currency='eur'),
   status text not null default 'creating' check (status in ('creating','open','paid','expired')),
@@ -48,7 +48,7 @@ begin
   if p_customer_id is null or not exists(select 1 from public.profiles where id=p_customer_id and role='client') then
     raise exception 'not permitted' using errcode='42501';
   end if;
-  if p_percentage is null or p_percentage not in (30,100) or p_origin is null or p_origin !~ '^https://[a-zA-Z0-9.-]+$' then
+  if p_percentage is null or p_percentage<>30 or p_origin is null or p_origin !~ '^https://[a-zA-Z0-9.-]+$' then
     raise exception 'invalid sandbox policy' using errcode='22023';
   end if;
   select * into r from public.reservations where id=p_reservation_id and customer_id=p_customer_id for update;

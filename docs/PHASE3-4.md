@@ -1,7 +1,7 @@
 # Phase 3.4 — Stripe sandbox (première recette)
 
 ## Portée et décisions provisoires
-- Paiement de test d'une réservation **confirmée**, appartenant au client connecté, dont le départ n'est pas passé. Le montant est calculé dans PostgreSQL à partir du total historique ; aucun prix transmis par le navigateur. Les deux politiques prises en charge pour cette recette sont 30 % ou 100 %, à choisir explicitement avant activation. Arrondi au centime le plus proche, aucun montant réel.
+- Paiement de test d'une réservation **confirmée**, appartenant au client connecté, dont le départ n'est pas passé. Le montant est calculé dans PostgreSQL à partir du total historique ; aucun prix transmis par le navigateur. **Politique validée : acompte de 30 % exclusivement**, contrôlée dans PostgreSQL et les Edge Functions. Arrondi au centime le plus proche ; le solde est calculé par différence avec le total et affiché à titre indicatif, aucun montant réel.
 - Stripe Checkout hébergé : le site ne recueille aucune carte, ne transmet aucun nom/email à Stripe via l'API et n'accède à aucun numéro de carte. L'utilisateur entre uniquement une carte de test dans Stripe. Les références du paiement et le prix sont envoyés à Stripe sandbox.
 - Le serveur interdit les clés live et les objets non cs_test_, utilise une origine de retour HTTPS explicitement autorisée, et exige les secrets de test et l'activation explicite. L'interface est désactivée par défaut.
 - Un seul objet de paiement par réservation pour cette première recette. La session expire après environ 45 minutes. Le même identifiant et la même clé d'idempotence servent aux réessais courts ; une session ouverte peut être rouverte. Une session expirée ou une création incertaine ancienne nécessitent une intervention de recette ; aucune nouvelle tentative automatique n'est créée. Pas de paiement fractionné supplémentaire, de solde, de renouvellement ou de caution à ce stade.
@@ -16,13 +16,13 @@
    - STRIPE_TEST_SECRET_KEY : clé Stripe de test restreinte si disponible, autorisant création et récupération des Checkout Sessions.
    - STRIPE_TEST_WEBHOOK_SECRET : secret de signature du point d'écoute de test.
    - IDRIVE_TEST_ALLOWED_ORIGINS : liste d'origines HTTPS exactes séparées par virgules (prévisualisation Vercel seule ; pas de wildcard).
-   - IDRIVE_TEST_PAYMENT_PERCENT : 30 ou 100, décision de recette.
+   - IDRIVE_TEST_PAYMENT_PERCENT : 30 (choix utilisateur ; toute autre valeur bloque le module).
    - IDRIVE_STRIPE_TEST_ENABLED : true uniquement après les vérifications précédentes. Variables Supabase URL, anon et service role fournies au runtime hébergé.
 5. Pour la branche de prévisualisation uniquement, ajouter stripeTestEnabled: true dans le fichier de configuration publique. Cette propriété n'est pas un contrôle de sécurité : le serveur vérifie toutes ses propres conditions même si le client l'altère.
-6. Tester une réservation de recette sans modification des réservations réelles : montant 30/100 %, refus d'un montant frauduleux, isolation d'un autre client, retour avant webhook, paiement test réussi/échoué, retry, expiration, webhook falsifié/dupliqué, annulation pendant la session. Vérifier les logs sans données sensibles et confirmer l'affichage mobile. Les clés et événements live sont rejetés par le code.
+6. Tester une réservation de recette sans modification des réservations réelles : acompte de 30 %, solde affiché de 70 % et arrondi au centime, refus d'un montant frauduleux, isolation d'un autre client, retour avant webhook, paiement test réussi/échoué, retry, expiration, webhook falsifié/dupliqué, annulation pendant la session. Vérifier les logs sans données sensibles et confirmer l'affichage mobile. Les clés et événements live sont rejetés par le code.
 7. Avant tout encaissement réel, prévoir revue sécurité, dispositif d'expiration/reprise et remboursement, gestion du solde et des cautions, règles de facturation/location validées, tests d'intégration et activation distincte. Cette PR ne contient **aucun** chemin de paiement live.
 
 ## Validation
-65 tests JavaScript, dont 8 nouveaux. Le code de la recette reste désactivé tant que la configuration et les migrations ne sont pas prêtes. Tests SQL à exécuter sur un vrai PostgreSQL et tests Edge/Stripe sur le sandbox ; aucune transaction réelle.
+66 tests JavaScript, dont 9 nouveaux. Le code de la recette reste désactivé tant que la configuration et les migrations ne sont pas prêtes. Tests SQL à exécuter sur un vrai PostgreSQL et tests Edge/Stripe sur le sandbox ; aucune transaction réelle.
 
 Documentation officielle consultée : [Checkout Sessions](https://docs.stripe.com/api/checkout/sessions/create), [idempotence](https://docs.stripe.com/api/idempotent_requests), [vérification de webhook](https://docs.stripe.com/webhooks/signature), [authentification Edge Functions](https://supabase.com/docs/guides/functions/auth), [CORS](https://supabase.com/docs/guides/functions/cors).

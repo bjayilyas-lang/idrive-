@@ -400,7 +400,8 @@
       if(s.route!=='payments'||isAdmin()||api.stripeTestEnabled!==true||s.paymentError)return;
       const r=s.data.reservations.find(r=>r.id===id&&r.customer_id===s.me.id),p=s.testPayments.find(x=>x.reservation_id===id);
       if(!payments.eligible(r,p,parisToday()))return;
-      if(!confirm('Ouvrir Stripe en mode TEST ? Utilisez uniquement des cartes de test. Aucun argent réel.'))return;
+      const deposit=payments.depositBreakdown(r.total_cents);
+      if(!confirm('Simuler l’acompte de 30 % ('+money(deposit.deposit)+') sur Stripe ? Aucun argent réel. Utilisez uniquement une carte de test.'))return;
       s.busy=true;const uid=s.me.id;
       try{
         const result=await api.startTestCheckout(id),url=result?.test===true?payments.safeCheckout(result.url):null;

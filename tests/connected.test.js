@@ -197,16 +197,16 @@ test('Stripe test checkout redirects only for the signed-in customer with explic
  h.location.hash='#payments';await h.ctx.startConnectedIDrive(h.api);
  assert.match(h.el('#app').innerHTML,/Paiement test non activé/);await h.click({action:'testCheckout',id:'r1'});assert.equal(calls,0);
  h.api.stripeTestEnabled=true;await h.click({action:'refresh'});
- assert.match(h.el('#app').innerHTML,/Ouvrir Stripe Checkout \(test\)/);await h.click({action:'testCheckout',id:'other'});assert.equal(calls,0);
+ assert.match(h.el('#app').innerHTML,/Payer l’acompte de 30 % \(test\)/);await h.click({action:'testCheckout',id:'other'});assert.equal(calls,0);
  await h.click({action:'testCheckout',id:'r1'});assert.equal(calls,1);assert.equal(h.location.assigned,'https://checkout.stripe.com/c/pay/cs_test_fixture');
  h.location.assigned=null;h.api.startTestCheckout=async()=>({test:true,url:'https://evil.example/c/pay/cs_test_fixture'});
  await h.click({action:'testCheckout',id:'r1'});assert.equal(h.location.assigned,null);
- h.api.testPayments=async()=>[{id:'p',reservation_id:'r1',status:'paid',amount_cents:15000,percentage:30,paid_at:new Date().toISOString()}];await h.click({action:'refresh'});
- assert.match(h.el('#app').innerHTML,/Paiement test confirmé/);assert.doesNotMatch(h.el('#app').innerHTML,/Ouvrir Stripe Checkout/);
+ h.api.testPayments=async()=>[{id:'p',reservation_id:'r1',status:'paid',amount_cents:15000,percentage:30,reservation_total_cents:50000,paid_at:new Date().toISOString()}];await h.click({action:'refresh'});
+ assert.match(h.el('#app').innerHTML,/Paiement test confirmé/);assert.doesNotMatch(h.el('#app').innerHTML,/Payer l’acompte/);
 });
 test('admin ledger cannot initiate checkout and missing migration is explicit',async()=>{
  const h=harness('admin');h.api.stripeTestEnabled=true;h.api.startTestCheckout=async()=>{throw Error('must not call')};h.api.testPayments=async()=>{throw Object.assign(Error('no table'),{code:'PGRST205'})};
  h.location.hash='#payments';await h.ctx.startConnectedIDrive(h.api);
- assert.match(h.el('#app').innerHTML,/migration des paiements de test/);assert.doesNotMatch(h.el('#app').innerHTML,/Ouvrir Stripe Checkout/);
+ assert.match(h.el('#app').innerHTML,/migration des paiements de test/);assert.doesNotMatch(h.el('#app').innerHTML,/Payer l’acompte/);
  await h.click({action:'testCheckout',id:'r1'});assert.equal(h.location.assigned,null);
 });
