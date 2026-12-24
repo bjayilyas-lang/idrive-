@@ -30,11 +30,14 @@
   function carArt(car){return root.DriveMedia.photo(car)}
   function priceText(v){return v.on_request?'Sur devis':money(v.daily_rate_cents)+' / jour'}
   function startConnectedIDrive(api){
-    const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments;
+    const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments,X=root.DriveExperience;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
     const s={me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
       filter:{query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false},
       availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map(),testPayments:[],paymentError:'Chargement des paiements…'};
+    let guest=null,guestIntent=null,filterSeq=0,lastSync='',planningQuery='',fleetAdminQuery='';
+    if(X&&root.DriveFleet)guest=X.guestController({rows:X.reference(root.DriveFleet,true),photo:carArt,credit:root.DriveMedia.credit,today:parisToday,addDays:core.addDays,onLogin:intent=>{guestIntent=intent;s.authMode='login';history.replaceState(null,'','#login');renderAuth()}});
+    function openGuest(){if(!guest||s.recovery)return false;guest.start();return true}
     const studioRoutes=['admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
@@ -53,7 +56,7 @@
       e?.code==='22023'?'Les dates, options ou disponibilités ne sont plus valides. Vérifiez votre demande.':
       'L’opération n’a pas pu être confirmée. Vérifiez la connexion et réessayez.';
     function clearSession(){
-      s.studioVehicle='';s.studioPeriod=7;s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
+      guestIntent=null;guest?.stop();lastSync='';planningQuery='';fleetAdminQuery='';s.filter={query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.studioVehicle='';s.studioPeriod=7;s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
       $('#app').innerHTML='';$('#chatPanel').innerHTML='';
     }
     function toast(message){s.notice=message;const el=$('#connectedNotice');if(el)el.textContent=message}
@@ -73,7 +76,7 @@
       try{
         const me=await api.identity();
         if(token!==s.generation||s.recovery)return;
-        if(!me){clearSession();renderAuth();return}
+        if(!me){const intent=guestIntent;clearSession();guestIntent=intent;if(location.hash!=='#login'&&openGuest())return;renderAuth();return}
         if(s.me&&(s.me.id!==me.id||s.me.role!==me.role)){clearSession();return refresh()}
         verified=true;
         const values=await api.data();
@@ -88,7 +91,7 @@
         let availability=null;
         if(wasFiltered){try{availability=new Set(await api.availability(s.filter.start,s.filter.end,s.filter.city))}catch{s.notice='Disponibilité à revérifier.'}}
         if(token!==s.generation||s.recovery)return;
-        s.me=me;s.data=values;s.manualQuotes=quotes;s.manualError=quoteError;s.testPayments=paymentRows;s.paymentError=paymentError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
+        guest?.stop();s.me=me;s.data=values;lastSync=new Date().toISOString();if(guestIntent){const intent=guestIntent;guestIntent=null;const car=values.vehicles.find(v=>v.id===intent.id&&v.is_active);if(me.role==='client'&&car){s.filter.start=intent.start;s.filter.end=intent.end;history.replaceState(null,'','#'+(car.on_request?'quoteRequest':'booking')+'/'+car.id)}else history.replaceState(null,'',me.role==='admin'?'#admin':'#fleet')}else if(location.hash==='#login')history.replaceState(null,'',me.role==='admin'?'#admin':'#home');s.manualQuotes=quotes;s.manualError=quoteError;s.testPayments=paymentRows;s.paymentError=paymentError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
       }catch(e){
         if(token!==s.generation)return;
         if(clearOnError||!verified||!s.me){clearSession();s.authNotice='Connexion ou profil indisponible. Réessayez ; aucun accès démo n’est ouvert.';renderAuth()}
@@ -110,7 +113,7 @@
       </form>
       ${recovery?'':`<div class="loginFoot"><button class="clickable" data-auth="${signUp||reset?'login':'signup'}">${signUp||reset?'Retour à la connexion':'Créer un compte'}</button>
       ${!reset&&!signUp?'<button class="clickable" data-auth="reset">Mot de passe oublié ?</button>':''}</div>`}
-      <div class="loginFoot"><button class="ghost clickable" data-action="refresh">Rétablir la session</button></div></div>`;
+      <div class="loginFoot"><button class="ghost clickable" data-action="refresh">Rétablir la session</button>${guest&&!recovery?'<button class="ghost clickable" data-action="browseGuest">Continuer sans compte</button>':''}</div></div>`;
     }
     async function submitAuth(form){
       if(s.authBusy)return;
@@ -133,42 +136,40 @@
     }
     function nav(){
       const items=isAdmin()?[['home','Accueil'],['fleet','Flotte'],['compare','Comparer'],['admin','Admin'],['planning','Planning'],['fleetAdmin','Gestion flotte']]:
-        [['home','Accueil'],['fleet','Flotte'],['compare','Comparer'],['client','Mon espace'],['quotes','Mes devis'],['payments','Paiements test']];
+        [['home','Accueil'],['fleet','Flotte'],['compare','Comparer'+(s.compare.length?' ('+s.compare.length+')':'')],['client','Mon espace'],['quotes','Mes devis'],['payments','Paiements test']];
       return `<header class="topbar"><a href="#${isAdmin()?'admin':'home'}" class="brand clickable"><span class="brandmark"><span></span></span>DRIVE<span style="color:var(--orange)">/</span>RENT</a>
-      <nav class="nav">${items.map(([r,label])=>`<button class="clickable ${s.route===r?'active':''}" data-go="${r}">${label}</button>`).join('')}</nav>
+      <nav class="nav">${items.map(([r,label])=>`<button class="clickable ${s.route===r?'active':''}" data-go="${r}" ${s.route===r?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
       <div class="actions"><button class="ghost clickable" data-action="refresh">Actualiser</button><button class="ghost clickable" data-action="logout">Déconnexion</button>
-      <button class="ghost clickable" id="connectedMenu" data-action="menu" aria-label="Menu">☰</button></div></header>
+      <button class="ghost clickable" id="connectedMenu" data-action="menu" aria-label="Menu" aria-expanded="false" aria-controls="connectedMobile">☰</button></div></header>
       <div id="connectedMobile" class="connectedMobile" hidden>${items.map(([r,label])=>`<button class="ghost clickable" data-go="${r}">${label}</button>`).join('')}<button class="ghost clickable" data-action="logout">Déconnexion</button></div>`;
     }
     function shell(content){
       if(isAdmin()&&studioRoutes.includes(s.route))return root.DriveAdmin.shell(content,{route:s.route,name:s.me.name,notice:s.notice});
-      return nav()+`<div class="shell"><div class="connectedStatus"><span class="badge"><span class="dot"></span> Supabase · ${isAdmin()?'Administration':'Espace client'}</span><p id="connectedNotice" role="status" aria-live="polite">${esc(s.notice)}</p></div>${content}</div>`;
+      return nav()+`<main class="shell x-view"><div class="connectedStatus"><span class="badge"><span class="dot"></span> Supabase · ${isAdmin()?'Administration':'Espace client'}</span>${lastSync?`<span class="x-sync">Actualisé à ${esc(new Intl.DateTimeFormat('fr-FR',{timeStyle:'short',timeZone:'Europe/Paris'}).format(new Date(lastSync)))}</span>`:''}<p id="connectedNotice" role="status" aria-live="polite">${esc(s.notice)}</p></div>${content}</main>${s.compare.length&&s.route!=='compare'?`<div class="x-selection"><span>${s.compare.length}/3 sélectionnés</span><button class="primary grad" data-go="compare">Comparer →</button></div>`:''}`;
     }
     function card(v){
       const liked=s.data.favorites.includes(v.id),compared=s.compare.includes(v.id),available=s.availability?.has(v.id);
       return `<div class="glass vcard"><div class="vcardTop"><span class="vcardCat">${esc(v.category)}</span><button class="favBtn clickable ${liked?'on':''}" data-favorite="${esc(v.id)}" aria-label="${liked?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${liked}">${liked?'♥':'♡'}</button></div>
-      <button class="vcardImg clickable" data-go="vehicle" data-id="${esc(v.id)}">${carArt(v)}</button>
+      <button class="vcardImg clickable" data-go="vehicle" data-id="${esc(v.id)}" aria-label="Voir ${esc(v.brand+' '+v.model)}">${carArt(v)}</button>
       <div class="vcardBrand">${esc(v.brand)}</div><div class="vcardName">${esc(v.model)}</div><div class="vcardMeta"><span>${esc(v.city)}</span><span>${esc(v.fuel)}</span><span>${esc(v.seats)} places</span></div>
       <p class="connectedAvailability">${v.on_request?'Prestation sur devis':s.availability?(available?'Disponible pour la période':'Indisponible pour la période'):'Vérifiez les dates souhaitées'}</p>
       <div class="vcardFoot"><div class="vcardPrice">${v.on_request?'Sur devis':money(v.daily_rate_cents)+'<small> / jour</small>'}</div><button class="ghost clickable" data-compare="${esc(v.id)}" aria-pressed="${compared}">${compared?'✓ Comparer':'+ Comparer'}</button></div>
       ${!isAdmin()?`<button class="primary grad clickable" data-go="${v.on_request?'quoteRequest':'booking'}" data-id="${esc(v.id)}" ${!v.is_active||(!v.on_request&&s.availability&&!available)?'disabled':''} style="width:100%;margin-top:12px">${v.on_request?'Demander un devis':'Réserver'}</button>`:''}</div>`;
     }
+    function fleetRows(){return X?X.filter(activeCars(),s.filter,s.availability,s.data.favorites):activeCars().filter(v=>(!s.filter.cat||v.category===s.filter.cat)&&(!s.filter.city||v.city===s.filter.city)&&(!s.filter.favorites||s.data.favorites.includes(v.id))&&(!s.filter.query||[v.brand,v.model,v.category,v.fuel].join(' ').toLowerCase().includes(s.filter.query.toLowerCase()))&&(!s.filter.onlyAvailable||s.availability?.has(v.id)))}
+    const fleetMarkup=list=>list.length?list.map(card).join(''):'<div class="x-empty"><h3>Aucun véhicule correspondant</h3><p>Modifiez les critères pour afficher plus de modèles.</p><button class="ghost" data-action="fleetReset">Réinitialiser</button></div>';
+    function fleetResults(){const rows=fleetRows(),grid=$('#fleetResults');if(grid)grid.innerHTML=fleetMarkup(rows);const count=$('#fleetCount');if(count)count.textContent=rows.length+' véhicule(s)'}
     function fleet(){
-      const f=s.filter,cities=[...new Set(activeCars().map(v=>v.city))].sort();
-      const list=activeCars().filter(v=>(!f.cat||v.category===f.cat)&&(!f.city||v.city===f.city)&&(!f.favorites||s.data.favorites.includes(v.id))&&
-        (!f.query||[v.brand,v.model,v.category,v.fuel].join(' ').toLowerCase().includes(f.query.toLowerCase()))&&
-        (!f.onlyAvailable||s.availability?.has(v.id)));
-      return `<div class="sectionHead"><div><span class="chip">${list.length} résultat(s)</span><h2>Flotte</h2><p>Choisissez vos dates et consultez les véhicules enregistrés.</p></div></div>
-      ${categoryChips()}
-      <div class="catalogLayout"><aside class="glass sideFilters"><form id="fleetFilter" class="connectedForm">
-      <div class="field"><label for="fQuery">Modèle ou catégorie</label><input id="fQuery" name="query" value="${esc(f.query)}"></div>
-      <div class="field"><label for="fCity">Ville</label><select id="fCity" name="city"><option value="">Toutes</option>${cities.map(x=>`<option ${x===f.city?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+      const f=s.filter,cities=[...new Set(activeCars().map(v=>v.city))].sort(),list=fleetRows();
+      return `<div class="x-pagehead"><div><h1>La flotte.</h1><p>Trouvez votre véhicule et vérifiez les dates souhaitées.</p></div><span class="badge" id="fleetCount" role="status">${list.length} véhicule(s)</span></div>
+      ${categoryChips()}<form id="fleetFilter" class="glass x-filter">
+      <div class="field"><label for="fQuery">Modèle ou catégorie</label><input id="fQuery" name="query" value="${esc(f.query)}" placeholder="Ex. Audi RS3"></div>
+      <div class="field"><label for="fCity">Ville</label><select id="fCity" name="city"><option value="">Toutes</option>${cities.map(x=>`<option ${x===f.city?'selected':''}>${esc(x)}</option>`).join('')}</select></div>${X?X.selects(activeCars(),f,'f'):''}
       <div class="field"><label for="fStart">Départ</label><input id="fStart" type="date" name="start" min="${parisToday()}" value="${esc(f.start)}" required></div>
       <div class="field"><label for="fEnd">Retour</label><input id="fEnd" type="date" name="end" min="${core.addDays(parisToday(),1)}" value="${esc(f.end)}" required></div>
-      <label class="connectedCheck"><input type="checkbox" name="available" ${f.onlyAvailable?'checked':''}> Disponibles uniquement</label>
-      <label class="connectedCheck"><input type="checkbox" name="favorites" ${f.favorites?'checked':''}> Mes favoris</label>
-      <button class="primary grad clickable" type="submit">Rechercher</button></form></aside>
-      <div class="fleetGrid">${list.length?list.map(card).join(''):'<p>Aucun véhicule correspondant. Le parc connecté peut être vide tant qu’un administrateur n’a pas ajouté de véhicule.</p>'}</div></div>`;
+      <label class="connectedCheck"><input type="checkbox" name="available" ${f.onlyAvailable?'checked':''}> Disponibles uniquement</label><label class="connectedCheck"><input type="checkbox" name="favorites" ${f.favorites?'checked':''}> Mes favoris</label>
+      <button class="primary grad clickable" type="submit">Vérifier les dates</button><button type="button" class="ghost" data-action="fleetReset">Réinitialiser</button></form>
+      <p class="reservationMeta" id="fleetAvailability" role="status">${s.availability?'Disponibilités vérifiées pour les dates affichées.':'Disponibilités à vérifier.'}</p><div class="fleetGrid" id="fleetResults">${fleetMarkup(list)}</div>`;
     }
     function categoryChips(){
       const cats=[...new Set(activeCars().map(v=>v.category))];
@@ -182,16 +183,27 @@
         return {name:c,count:list.length,photo:list[0],from:prices.length?'dès '+money(Math.min(...prices))+' / jour':'Sur devis'};
       }).slice(0,8);
       const top=priced.slice(1,7);
+      if(X){const f=s.filter,search=`<form id="homeSearch" class="x-search-form"><div class="field"><label for="homeCity">Ville</label><select id="homeCity" name="city">${X.opts(cars,'city',f.city)}</select></div><div class="field"><label for="homeStart">Départ</label><input id="homeStart" type="date" name="start" min="${parisToday()}" value="${esc(f.start)}" required></div><div class="field"><label for="homeEnd">Retour</label><input id="homeEnd" type="date" name="end" min="${core.addDays(parisToday(),1)}" value="${esc(f.end)}" required></div><button type="submit" class="primary grad">Rechercher →</button></form>`;
+      return X.hero(cars,{photo:carArt,action:'<button class="primary grad" data-go="fleet">Explorer la flotte</button>',secondary:`<button class="ghost" data-go="${isAdmin()?'admin':'client'}">${isAdmin()?'Administration':'Mes réservations'}</button>`,detail:v=>`<button class="x-icon" data-go="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,search})+X.categories(cars,carArt,c=>`data-go="fleet" data-cat="${esc(c)}"`)+`<div class="x-section"><div class="x-section-title"><h2>Les modèles d’exception</h2><button class="ghost" data-go="fleet">Toute la flotte →</button></div><div class="fleetGrid">${top.map(card).join('')}</div></div>`}
       return `<section class="showHero">${star?`<div class="showPhoto">${carArt(star)}</div>`:''}<div class="showText"><span class="chip">iDrive V5</span><h1>La location auto, <em>enfin</em> intelligente</h1><p>Bonjour ${esc(s.me.name)}. ${cars.length} véhicules à découvrir, de la citadine à la supercar.</p><div class="heroBtns"><button class="primary grad clickable" data-go="fleet">Explorer la flotte</button><button class="ghost clickable" data-go="${isAdmin()?'admin':'client'}">${isAdmin()?'Administration':'Mes réservations'}</button></div></div>${star?`<button class="showTag clickable" data-go="vehicle" data-id="${esc(star.id)}"><b>${esc(star.brand)} ${esc(star.model)}</b><span>${priceText(star)} →</span></button>`:''}</section>
       ${groups.length?`<div class="sectionHead"><h2>Choisissez votre style</h2></div><div class="catGrid">${groups.map(g=>`<button class="catTile clickable" data-go="fleet" data-cat="${esc(g.name)}">${carArt(g.photo)}<span><b>${esc(g.name)}</b><small>${g.count} véhicule(s) · ${g.from}</small></span></button>`).join('')}</div>`:''}
       ${top.length?`<div class="sectionHead"><h2>Les modèles d’exception</h2><button class="ghost clickable" data-go="fleet">Voir les ${cars.length} véhicules →</button></div><div class="fleetGrid">${top.map(card).join('')}</div>`:''}`;
     }
     function vehicle(id){
-      const v=getCar(id);if(!v)return '<p>Véhicule introuvable.</p>';
-      return `<button class="ghost clickable" data-go="fleet">← Retour à la flotte</button><div class="vehiclePage" style="margin-top:18px"><div><div class="glass vGallery" style="padding:22px"><div class="vGalleryMain">${carArt(v)}</div>${root.DriveMedia.credit(v)}</div><div class="glass vHead" style="margin-top:16px"><h3>Caractéristiques</h3><div class="specGrid">${[['Ville',v.city],['Catégorie',v.category],['Énergie',v.fuel],['Boîte',v.transmission],['Places',v.seats]].map(([k,val])=>`<div class="specItem"><div class="l">${k}</div><div class="v">${esc(val)}</div></div>`).join('')}</div></div></div><div class="glass vSummary"><span class="vcardCat">${esc(v.category)}</span><h1>${esc(v.brand)} ${esc(v.model)}</h1><div class="priceRow"><b>${priceText(v)}</b></div><p>${v.source_url?'Photo de référence. Les tarifs et la disponibilité commerciale doivent être confirmés.':'Prix de location hors dépôt et paiement.'}</p>${!isAdmin()?`<button class="primary grad clickable" style="width:100%" data-go="${v.on_request?'quoteRequest':'booking'}" data-id="${esc(v.id)}" ${!v.is_active?'disabled':''}>${v.on_request?'Demander un devis':'Réserver ce véhicule'}</button>`:''}</div></div>`;
+      const v=getCar(id);if(!v||(!v.is_active&&!isAdmin()))return '<div class="x-empty"><h3>Véhicule indisponible</h3><button class="ghost" data-go="fleet">Retour au catalogue</button></div>';
+      const f=s.filter,liked=s.data.favorites.includes(id),compared=s.compare.includes(id),related=activeCars().filter(x=>x.id!==id&&x.category===v.category).slice(0,3);
+      const checked=s.availability&&s.availability.has(id),message=v.on_request?'Prestation sur devis, sans blocage en ligne.':s.availability?(checked?'Disponible pour les dates vérifiées.':'Non disponible pour les dates vérifiées.'):'Sélectionnez une période pour vérifier la disponibilité.';
+      return `<button class="ghost clickable" data-go="fleet">← Retour à la flotte</button><div class="x-detail"><div><div class="glass x-detail-gallery">${X?X.gallery(v,carArt,root.DriveMedia.credit):`<div class="vGalleryMain">${carArt(v)}</div>${root.DriveMedia.credit(v)}`}</div><div class="glass x-spec-panel"><h2>Caractéristiques</h2><div class="specGrid">${[['Ville',v.city],['Catégorie',v.category],['Énergie',v.fuel],['Boîte',v.transmission],['Places',v.seats]].map(([k,val])=>`<div class="specItem"><div class="l">${k}</div><div class="v">${esc(val)}</div></div>`).join('')}</div></div></div><aside class="glass x-detail-summary"><span class="x-card-brand">${esc(v.brand)}</span><h1>${esc(v.model)}</h1><strong class="x-large-price">${priceText(v)}</strong><p>${v.source_url?'Photo de référence. Les tarifs et la disponibilité commerciale doivent être confirmés.':'Prix de location hors dépôt et paiement.'}</p>
+      ${!isAdmin()&&!v.on_request?`<form id="vehicleDates" class="x-detail-dates"><div class="formGrid"><div class="field"><label for="fdStart">Départ</label><input id="fdStart" type="date" name="start" value="${esc(f.start)}" min="${parisToday()}" required></div><div class="field"><label for="fdEnd">Retour</label><input id="fdEnd" type="date" name="end" value="${esc(f.end)}" min="${core.addDays(parisToday(),1)}" required></div></div><div class="x-detail-status" id="vehicleDateStatus" role="status">${esc(message)}</div><button class="ghost" type="submit">Vérifier la disponibilité</button><div id="vehicleEstimate">${vehicleEstimate(v,f.start,f.end)}</div></form>`:''}
+      ${!isAdmin()?`<button class="primary grad clickable" data-go="${v.on_request?'quoteRequest':'booking'}" data-id="${esc(id)}" ${!v.is_active?'disabled':''}>${v.on_request?'Demander un devis':'Réserver ce véhicule'}</button>`:''}
+      <button class="ghost" data-favorite="${esc(id)}" aria-pressed="${liked}">${liked?'♥ Dans mes favoris':'♡ Ajouter aux favoris'}</button><button class="ghost" data-compare="${esc(id)}" aria-pressed="${compared}">${compared?'✓ Dans le comparateur':'+ Ajouter au comparateur'}</button></aside></div>
+      ${related.length?`<section class="x-section"><h2>Dans le même style</h2><div class="fleetGrid">${related.map(card).join('')}</div></section>`:''}`;
     }
+    function vehicleEstimate(v,start,end){const q=backend.estimate(v,start,end,[],core);return q?`<div class="sumLine"><span>Estimation · ${q.days} jour(s)</span><strong>${money(q.total)}</strong></div>${X?X.deposit(q.total):''}`:''}
+
     function compare(){
       const list=s.compare.map(getCar).filter(Boolean);
+      if(X)return `<div class="x-pagehead"><div><h1>Comparer.</h1><p>Les caractéristiques côte à côte, jusqu’à trois modèles.</p></div><button class="ghost" data-go="fleet">Choisir des véhicules</button></div>${X.comparison(list,{photo:carArt,detail:v=>`<button class="ghost" data-go="vehicle" data-id="${esc(v.id)}">Fiche</button>`,remove:v=>`<button class="ghost" data-compare="${esc(v.id)}">Retirer</button>`,book:v=>isAdmin()?'<span>Administration</span>':`<button class="primary grad" data-go="${v.on_request?'quoteRequest':'booking'}" data-id="${esc(v.id)}">${v.on_request?'Devis':'Réserver'}</button>`})}`;
       return `<div class="sectionHead"><div><h2>Comparateur</h2><p>Comparez jusqu’à trois véhicules.</p></div><button class="ghost clickable" data-go="fleet">Choisir des véhicules</button></div>
       <div class="fleetGrid">${list.length?list.map(card).join(''):'<p>Ajoutez des véhicules depuis la flotte.</p>'}</div>`;
     }
@@ -203,7 +215,7 @@
       const v=getCar(d.vehicleId),receipt=d.receipt;
       const q=receipt?{days:core.rentalDays(receipt.start_date,receipt.end_date),base:core.rentalDays(receipt.start_date,receipt.end_date)*receipt.daily_rate_cents,extras:core.rentalDays(receipt.start_date,receipt.end_date)*receipt.option_daily_cents,total:Number(receipt.total_cents)}:d.serverQuote||backend.estimate(v,d.start,d.end,d.options,core);
       const label=receipt?'Total enregistré':d.serverQuote?'Devis serveur':'Estimation indicative';
-      return q?`<div class="sumLine"><span>Location · ${q.days} jour(s)</span><span>${money(q.base)}</span></div><div class="sumLine"><span>Options</span><span>${money(q.extras)}</span></div><div class="sumLine total"><span>${label}</span><span id="connectedTotal">${money(q.total)}</span></div>`:'<p>Choisissez une période valide (365 jours maximum).</p>';
+      return q?`<div class="sumLine"><span>Location · ${q.days} jour(s)</span><span>${money(q.base)}</span></div><div class="sumLine"><span>Options</span><span>${money(q.extras)}</span></div><div class="sumLine total"><span>${label}</span><span id="connectedTotal">${money(q.total)}</span></div>${X?X.deposit(q.total):''}`:'<p>Choisissez une période valide (365 jours maximum).</p>';
     }
     function booking(id){
       if(!s.draft)newDraft(id);
@@ -224,7 +236,7 @@
         ${d.attempted?'<p>Si la réponse précédente était incertaine, réessayez avec la même demande pour éviter un doublon.</p>':''}
         <div class="bookNav">${d.attempted?'<button class="ghost clickable" data-go="client">Mes réservations</button>':'<button class="ghost clickable" data-action="bookPrev">← Retour</button>'}<button class="primary grad clickable" data-action="bookSubmit" ${s.busy||!d.serverQuote?'disabled':''}>${s.busy?'Enregistrement…':d.attempted?'Réessayer la même demande':'Accepter le devis et envoyer'}</button></div>`;
       else content=`<div style="text-align:center"><div class="heroStat" style="color:var(--green)">✓</div><h3>Demande enregistrée</h3><p>Statut : ${esc(statuses[d.receipt?.status]||'En attente')} · Réf. ${esc(d.receipt?.id)}</p><p>Total enregistré : ${money(d.receipt?.total_cents)}. Aucun paiement effectué.</p><button class="primary grad clickable" data-go="client">Mes réservations</button></div>`;
-      return `<div class="bookWrap"><div><div class="stepper">${steps.map((x,i)=>`<div class="stepDot ${d.step===i+1?'active':d.step>i+1?'done':''}">${i+1}. ${x}</div>`).join('')}</div><div class="glass bookCard">${content}</div></div>
+      return `<div class="bookWrap"><div><div class="stepper">${steps.map((x,i)=>`<div class="stepDot ${d.step===i+1?'active':d.step>i+1?'done':''}" ${d.step===i+1?'aria-current="step"':''}>${i+1}. ${x}</div>`).join('')}</div><div class="glass bookCard">${content}</div></div>
       <div class="glass vSummary" id="connectedSummary"><div id="connectedVehicleArt">${v?carArt(v):''}</div><h3 id="connectedVehicleName">${v?esc(v.brand)+' '+esc(v.model):'Votre réservation'}</h3>
       <div id="connectedQuote">${quoteLine(d)}</div><p>Aucun paiement en ligne à cette étape.</p></div></div>`;
     }
@@ -243,7 +255,7 @@
       const actions=r.status==='pending'?(admin?`<button class="primary clickable" data-review="confirmed" data-id="${esc(r.id)}">Valider</button>`:'')+
         `<button class="ghost clickable" data-review="cancelled" data-id="${esc(r.id)}">Annuler</button>`:admin&&r.status==='confirmed'?`<button class="ghost clickable" data-review="cancelled" data-id="${esc(r.id)}">Annuler</button>`:'';
       const expanded=s.reservationDetail?.id===r.id;
-      return `<div class="glass connectedRes"><div class="reservationIdentity"><b>${esc(r.vehicle?.brand||'Véhicule')} ${esc(r.vehicle?.model||'')}</b><p>${esc(r.start_date)} → ${esc(r.end_date)} · ${esc(r.vehicle?.city||'')}</p><small>${admin?esc(r.customer?.display_name||'Client')+' · ':''}Réf. ${esc(r.id)}</small><small>Enregistrée le ${esc(formatTimestamp(r.created_at))}</small></div><div class="reservationActions"><span class="statusPill ${r.status==='confirmed'?'ok':r.status==='cancelled'?'cancel':'pend'}">${esc(statuses[r.status]||'Inconnu')}</span><div class="kpiVal" style="font-size:20px;margin-top:8px">${money(r.total_cents)}</div><div class="connectedResActions"><button class="ghost clickable" data-action="resDetail" data-id="${esc(r.id)}" aria-expanded="${expanded}">${expanded?'Masquer le suivi':'Détails & suivi'}</button><button class="ghost clickable" data-go="reservationDocument" data-id="${esc(r.id)}">Récapitulatif</button>${actions}</div></div>${reservationHistory(r)}</div>`;
+      return `<div class="glass connectedRes"><div class="reservationIdentity"><b>${esc(r.vehicle?.brand||'Véhicule')} ${esc(r.vehicle?.model||'')}</b><p>${esc(r.start_date)} → ${esc(r.end_date)} · ${esc(r.vehicle?.city||'')}</p><small>${admin?esc(r.customer?.display_name||'Client')+' · ':''}Réf. ${esc(r.id)}</small><small>Enregistrée le ${esc(formatTimestamp(r.created_at))}</small>${!admin&&X?X.timeline(r.status):''}</div><div class="reservationActions"><span class="statusPill ${r.status==='confirmed'?'ok':r.status==='cancelled'?'cancel':'pend'}">${esc(statuses[r.status]||'Inconnu')}</span><div class="kpiVal" style="font-size:20px;margin-top:8px">${money(r.total_cents)}</div><div class="connectedResActions"><button class="ghost clickable" data-action="resDetail" data-id="${esc(r.id)}" aria-expanded="${expanded}">${expanded?'Masquer le suivi':'Détails & suivi'}</button><button class="ghost clickable" data-go="reservationDocument" data-id="${esc(r.id)}">Récapitulatif</button>${actions}</div></div>${reservationHistory(r)}</div>`;
     }
     function reservationList(admin=false){
       const list=reservationFilter(s.data.reservations,s.reservationFilter,admin),f=s.reservationFilter;
@@ -253,26 +265,26 @@
     }
     function client(){
       return `<div class="sectionHead"><div><span class="chip">Mon espace</span><h2>Bonjour ${esc(s.me.name)}</h2><p>Vos réservations et favoris sont conservés dans le projet Supabase.</p></div><button class="primary grad clickable" data-go="fleet">Nouvelle réservation</button></div>
-      <div class="glass manual-shortcut"><div><h3>Mes devis</h3><p>${s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,false,parisToday())+' proposition(s) à consulter'}</p></div><button class="ghost clickable" data-go="quotes">Voir mes devis →</button></div><div class="glass manual-shortcut"><div><h3>Paiements de test</h3><p>Aucun encaissement réel.</p></div><button class="ghost clickable" data-go="payments">Mes paiements →</button></div><h3>Mes réservations</h3>${reservationList()}
+      <div class="x-quick"><button data-go="fleet"><strong>${s.data.favorites.length}</strong><span>Favoris · explorer</span></button><button data-action="clientStatus" data-id="pending"><strong>${s.data.reservations.filter(r=>r.status==='pending').length}</strong><span>Demandes en attente</span></button><button data-action="clientStatus" data-id="confirmed"><strong>${s.data.reservations.filter(r=>r.status==='confirmed').length}</strong><span>Réservations confirmées</span></button></div><div class="glass manual-shortcut"><div><h3>Mes devis</h3><p>${s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,false,parisToday())+' proposition(s) à consulter'}</p></div><button class="ghost clickable" data-go="quotes">Voir mes devis →</button></div><div class="glass manual-shortcut"><div><h3>Paiements de test</h3><p>Aucun encaissement réel.</p></div><button class="ghost clickable" data-go="payments">Mes paiements →</button></div><h3>Mes réservations</h3>${reservationList()}
       <div class="sectionHead"><h2>Mes favoris</h2></div><div class="fleetGrid">${activeCars().filter(v=>s.data.favorites.includes(v.id)).map(card).join('')||'<p>Aucun favori.</p>'}</div>`;
     }
     function admin(){
       const v=selectedStudioCar();s.studioVehicle=v?.id||'';
-      return '<section class="glass manual-shortcut"><div><h3>Demandes de devis</h3><p>'+ (s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,true,parisToday())+' demande(s) à traiter')+'</p></div><button class="ghost clickable" data-go="quotes">Consulter les devis →</button></section>'+root.DriveAdmin.overview(s.data,{today:parisToday(),period:s.studioPeriod,vehicleId:s.studioVehicle,mode:'photo',photo:carArt,credit:root.DriveMedia.credit});
+      return `<div class="x-quick"><button data-action="adminPending"><strong>${s.data.reservations.filter(r=>r.status==='pending').length}</strong><span>Réservations à valider →</span></button><button data-go="quotes"><strong>${s.manualError?'—':manual.actionCount(s.manualQuotes,true,parisToday())}</strong><span>Devis à traiter →</span></button><button data-go="planning"><strong>Planning</strong><span>Consulter les créneaux →</span></button></div><p class="x-sync">${lastSync?'Dernière actualisation : '+esc(formatTimestamp(lastSync)):''} · <button class="ghost" data-action="refresh">Actualiser</button></p>`+'<section class="glass manual-shortcut"><div><h3>Demandes de devis</h3><p>'+ (s.manualError?esc(s.manualError):manual.actionCount(s.manualQuotes,true,parisToday())+' demande(s) à traiter')+'</p></div><button class="ghost clickable" data-go="quotes">Consulter les devis →</button></section>'+root.DriveAdmin.overview(s.data,{today:parisToday(),period:s.studioPeriod,vehicleId:s.studioVehicle,mode:'photo',photo:carArt,credit:root.DriveMedia.credit});
     }
     function reservations(){
       return '<div class="sectionHead"><div><h2>Suivi des demandes</h2><p>Filtrez, validez ou annulez les réservations enregistrées. Aucun paiement n’est traité ici.</p></div><button class="ghost clickable" data-go="planning">Planning →</button></div>'+reservationList(true);
     }
     function planning(){
-      const days=Array.from({length:7},(_,i)=>core.addDays(s.week,i));
-      return `<div class="sectionHead"><div><h2>Planning</h2><p>Les demandes en attente et confirmées bloquent les créneaux.</p></div></div>
+      const vehicles=s.data.vehicles.filter(v=>[v.brand,v.model,v.city].join(' ').toLowerCase().includes(planningQuery.toLowerCase()));const days=Array.from({length:7},(_,i)=>core.addDays(s.week,i));
+      return `<div class="sectionHead"><div><h2>Planning</h2><p>Les demandes en attente et confirmées bloquent les créneaux.</p></div></div><form id="planningFilter" class="glass x-filter"><div class="field"><label for="planningQuery">Rechercher un véhicule</label><input id="planningQuery" name="query" value="${esc(planningQuery)}" placeholder="Marque, modèle, ville"></div><button class="primary grad" type="submit">Filtrer</button><button type="button" class="ghost" data-action="planningReset">Réinitialiser</button></form>
       <div class="glass" style="padding:18px;overflow:auto"><div class="planningControls"><button class="ghost clickable" data-week="-7">← Semaine précédente</button><button class="ghost clickable" data-week="0">Aujourd’hui</button><button class="ghost clickable" data-week="7">Semaine suivante →</button></div>
       <div class="timeline"><div class="head">Véhicule</div>${days.map(day=>`<div class="head">${esc(day)}</div>`).join('')}
-      ${s.data.vehicles.map(v=>`<div class="tlCar">${esc(v.brand)} ${esc(v.model)}</div>${days.map(day=>{const r=s.data.reservations.find(x=>x.vehicle_id===v.id&&x.status!=='cancelled'&&x.start_date<=day&&day<x.end_date);return `<div class="tlSlot">${r?`<div class="tlBar" style="background:var(--orange)">${statuses[r.status]}</div>`:''}</div>`}).join('')}`).join('')}</div></div>
-      <div class="connectedList">${s.data.reservations.filter(r=>r.status!=='cancelled'&&r.start_date<core.addDays(s.week,7)&&r.end_date>s.week).map(r=>reservationCard(r,true)).join('')||'<p>Aucun créneau réservé cette semaine.</p>'}</div>`;
+      ${vehicles.map(v=>`<div class="tlCar">${esc(v.brand)} ${esc(v.model)}</div>${days.map(day=>{const r=s.data.reservations.find(x=>x.vehicle_id===v.id&&x.status!=='cancelled'&&x.start_date<=day&&day<x.end_date);return `<div class="tlSlot">${r?`<button type="button" class="tlBar x-slot" data-action="dashboardReservation" data-id="${esc(r.id)}" aria-label="Voir la réservation ${esc(v.brand+' '+v.model)} du ${esc(day)}" style="background:var(--orange)">${statuses[r.status]}</button>`:''}</div>`}).join('')}`).join('')}</div></div>
+      <div class="connectedList">${s.data.reservations.filter(r=>vehicles.some(v=>v.id===r.vehicle_id)&&r.status!=='cancelled'&&r.start_date<core.addDays(s.week,7)&&r.end_date>s.week).map(r=>reservationCard(r,true)).join('')||'<p>Aucun créneau réservé cette semaine.</p>'}</div>`;
     }
     function fleetAdmin(){
-      const edit=s.editVehicle,form=edit?`<div class="glass bookCard"><h3>${edit.id?'Modifier le véhicule':'Ajouter une unité réservable'}</h3>
+      const filtered=s.data.vehicles.filter(v=>[v.brand,v.model,v.city,v.category].join(' ').toLowerCase().includes(fleetAdminQuery.toLowerCase()));const edit=s.editVehicle,form=edit?`<div class="glass bookCard"><h3>${edit.id?'Modifier le véhicule':'Ajouter une unité réservable'}</h3>
       <form id="vehicleForm" class="connectedForm"><div class="formGrid">
       ${[['brand','Marque',60],['model','Modèle',80],['city','Ville',80],['category','Catégorie',60],['fuel','Énergie',40]].map(([key,label,max])=>`<div class="field"><label for="v-${key}">${label}</label><input id="v-${key}" name="${key}" maxlength="${max}" value="${esc(edit[key]||'')}" required></div>`).join('')}
       <div class="field"><label for="vTransmission">Boîte</label><select id="vTransmission" name="transmission">${['Manuelle','Automatique','À confirmer'].map(x=>`<option ${edit.transmission===x?'selected':''}>${x}</option>`).join('')}</select></div>
@@ -281,8 +293,8 @@
       <div class="field"><label for="vColor">Couleur</label><input id="vColor" name="color" type="color" value="${safeColor(edit.color)}"></div></div>
       <div class="formGrid"><div class="field"><label for="vImage">URL HTTPS de la photo autorisée</label><input id="vImage" name="image_url" type="url" maxlength="2048" placeholder="https://…" value="${esc(edit.image_url||'')}"></div><div class="field"><label for="vSource">URL de la source (facultative)</label><input id="vSource" name="source_url" type="url" maxlength="2048" value="${esc(edit.source_url||'')}"></div></div>
       <label class="connectedCheck"><input name="active" type="checkbox" ${edit.is_active!==false?'checked':''}> Visible au catalogue</label><label class="connectedCheck"><input name="on_request" type="checkbox" ${edit.on_request?'checked':''}> Prestation sur devis (non réservable en ligne)</label><div class="bookNav"><button type="button" class="ghost clickable" data-action="vehicleClose">Annuler</button><button class="primary grad clickable" type="submit">Enregistrer</button></div></form></div>`:'';
-      return `<div class="sectionHead"><div><h2>Gestion de la flotte</h2><p>Une fiche par unité physique réservable. Les anciennes réservations gardent leur historique de prix.</p></div><button class="primary grad clickable" data-action="vehicleNew">+ Ajouter un véhicule</button></div>${form}
-      <div class="connectedList">${s.data.vehicles.map(v=>`<div class="glass connectedRes"><div class="connected-fleet-thumb">${carArt(v)}</div><div><b>${esc(v.brand)} ${esc(v.model)}</b><p>${esc(v.city)} · ${priceText(v)}</p><span class="statusPill ${v.is_active?'ok':'pend'}">${v.is_active?(v.on_request?'Sur devis':'Actif'):'Inactif'}</span></div><button class="ghost clickable" data-edit="${esc(v.id)}">Modifier</button></div>`).join('')||'<p>Aucun véhicule. Ajoutez une première unité réservable.</p>'}</div>`;
+      return `<div class="sectionHead"><div><h2>Gestion de la flotte</h2><p>Une fiche par unité physique réservable. Les anciennes réservations gardent leur historique de prix.</p></div><button class="primary grad clickable" data-action="vehicleNew">+ Ajouter un véhicule</button></div>${form}<form id="fleetAdminFilter" class="glass x-filter"><div class="field"><label for="fleetAdminQuery">Rechercher dans la flotte</label><input id="fleetAdminQuery" name="query" value="${esc(fleetAdminQuery)}"></div><button class="primary grad" type="submit">Filtrer</button><button type="button" class="ghost" data-action="fleetAdminReset">Réinitialiser</button></form>
+      <div class="connectedList">${filtered.map(v=>`<div class="glass connectedRes"><div class="connected-fleet-thumb">${carArt(v)}</div><div><b>${esc(v.brand)} ${esc(v.model)}</b><p>${esc(v.city)} · ${priceText(v)}</p><span class="statusPill ${v.is_active?'ok':'pend'}">${v.is_active?(v.on_request?'Sur devis':'Actif'):'Inactif'}</span></div><button class="ghost clickable" data-edit="${esc(v.id)}">Modifier</button></div>`).join('')||'<p>Aucun véhicule. Ajoutez une première unité réservable.</p>'}</div>`;
     }
     function render(){
       if(!s.me||s.recovery){renderAuth();return}
@@ -302,10 +314,17 @@
     async function filterSubmit(form){
       const values=new FormData(form),start=String(values.get('start')),end=String(values.get('end')),city=String(values.get('city')||'');
       if(!core.rentalDays(start,end)||core.rentalDays(start,end)>365||start<parisToday()){toast('Dates invalides (de 1 à 365 jours, à partir d’aujourd’hui).');return}
-      const generation=s.generation;
-      try{const ids=await api.availability(start,end,city);if(generation!==s.generation)return;
-        s.filter={cat:s.filter.cat,start,end,city,query:String(values.get('query')||'').trim(),onlyAvailable:values.has('available'),favorites:values.has('favorites')};s.availability=new Set(ids);s.notice='';render();}
-      catch(e){toast(errorText(e))}
+      const generation=s.generation,seq=++filterSeq,fromHome=form.id==='homeSearch',submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
+      try{const ids=await api.availability(start,end,city);if(generation!==s.generation||seq!==filterSeq)return;
+        s.filter={...s.filter,cat:fromHome?'':s.filter.cat,start,end,city,query:fromHome?'':String(values.get('query')||'').trim(),brand:fromHome?'':String(values.get('brand')||''),fuel:fromHome?'':String(values.get('fuel')||''),sort:fromHome?'':String(values.get('sort')||''),onlyAvailable:fromHome?true:values.has('available'),favorites:!fromHome&&values.has('favorites')};s.availability=new Set(ids);s.notice='';if(fromHome)navigate('fleet');else render();}
+      catch(e){if(generation===s.generation&&seq===filterSeq)toast(errorText(e))}finally{if(submit?.isConnected)submit.disabled=false}
+    }
+    async function vehicleDatesSubmit(form){
+      const v=getCar(s.routeId),d=new FormData(form),start=String(d.get('start')),end=String(d.get('end'));
+      if(!v||v.on_request||!core.rentalDays(start,end)||core.rentalDays(start,end)>365||start<parisToday()){toast('Choisissez une période valide.');return}
+      const seq=++filterSeq,gen=s.generation,id=v.id;const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
+      try{const ids=await api.availability(start,end,v.city);if(seq!==filterSeq||gen!==s.generation||s.routeId!==id||s.route!=='vehicle')return;s.filter={...s.filter,start,end,city:v.city,onlyAvailable:false};s.availability=new Set(ids);render()}
+      catch(e){if(gen===s.generation&&seq===filterSeq)toast(errorText(e))}finally{if(submit?.isConnected)submit.disabled=false}
     }
     async function datesSubmit(form){
       const d=s.draft,values=new FormData(form),start=String(values.get('start')),end=String(values.get('end')),vehicleId=String(values.get('vehicleId'));
@@ -432,7 +451,10 @@
       const id=s.editVehicle.id;
       await mutate(async()=>{await api.saveVehicle(fields,id);s.editVehicle=null},'Véhicule enregistré.');
     }
+    function liveFleet(e){const form=e.target.closest?.('#fleetFilter');if(!s.me||s.route!=='fleet'||!form)return false;const name=e.target.name;if(['query','brand','fuel','sort','favorites'].includes(name)){filterSeq++;s.filter[name]=name==='favorites'?e.target.checked:e.target.value;fleetResults();return true}if(['city','start','end'].includes(name)){filterSeq++;s.availability=null;s.filter.onlyAvailable=false;const check=form.querySelector('[name=available]');if(check)check.checked=false;const status=$('#fleetAvailability');if(status)status.textContent='Dates ou ville modifiées : vérifiez à nouveau la disponibilité.';fleetResults();return true}return false}
+    document.addEventListener('input',e=>{if(e.target.name==='query')liveFleet(e);if(s.me&&s.route==='vehicle'&&['fdStart','fdEnd'].includes(e.target.id)){filterSeq++;s.availability=null;const v=getCar(s.routeId),start=$('#fdStart').value,end=$('#fdEnd').value;const el=$('#vehicleEstimate'),status=$('#vehicleDateStatus');if(el&&v)el.innerHTML=vehicleEstimate(v,start,end);if(status)status.textContent='Vérifiez la disponibilité pour les nouvelles dates.'}});
     document.addEventListener('change',e=>{
+      if(liveFleet(e))return;
       if(isAdmin()&&!s.busy&&s.route==='admin'&&e.target.id==='studioVehicle'&&getCar(e.target.value)){
         s.studioVehicle=e.target.value;render();$('#studioVehicle')?.focus?.();return;
       }
@@ -442,9 +464,11 @@
       $('#connectedQuote').innerHTML=quoteLine(d);
     });
     document.addEventListener('submit',async e=>{
-      if(!['connectedAuth','fleetFilter','bookingDates','vehicleForm','reservationFilter','manualRequestForm','manualFilter'].includes(e.target.id)&&!e.target.id?.startsWith('manualOfferForm-'))return;
+      if(!['connectedAuth','fleetFilter','homeSearch','vehicleDates','bookingDates','planningFilter','fleetAdminFilter','vehicleForm','reservationFilter','manualRequestForm','manualFilter'].includes(e.target.id)&&!e.target.id?.startsWith('manualOfferForm-'))return;
       e.preventDefault();if(e.target.id==='connectedAuth'){await submitAuth(e.target);return}
       if(!s.me||s.busy)return;
+      if(isAdmin()&&e.target.id==='planningFilter'&&s.route==='planning'){planningQuery=String(new FormData(e.target).get('query')||'').trim().slice(0,120);render();return}
+      if(isAdmin()&&e.target.id==='fleetAdminFilter'&&s.route==='fleetAdmin'){fleetAdminQuery=String(new FormData(e.target).get('query')||'').trim().slice(0,120);render();return}
       if(e.target.id==='reservationFilter'&&['reservations','client'].includes(s.route)){
         const values=new FormData(e.target),status=String(values.get('status')||'');
         s.reservationFilter={status:Object.hasOwn(statuses,status)?status:'',query:String(values.get('query')||'').trim().slice(0,120)};
@@ -453,7 +477,8 @@
       if(e.target.id==='manualFilter'&&s.route==='quotes'){const f=String(new FormData(e.target).get('status')||'');s.manualFilter=Object.hasOwn(manual.labels,f)?f:'';render();return}
       if(e.target.id==='manualRequestForm'){await manualRequestSubmit(e.target);return}
       if(e.target.id?.startsWith('manualOfferForm-')){await manualOfferSubmit(e.target);return}
-      if(e.target.id==='fleetFilter')await filterSubmit(e.target);
+      if(['fleetFilter','homeSearch'].includes(e.target.id))await filterSubmit(e.target);
+      if(e.target.id==='vehicleDates')await vehicleDatesSubmit(e.target);
       if(e.target.id==='bookingDates')await datesSubmit(e.target);
       if(e.target.id==='vehicleForm')await vehicleSubmit(e.target);
     });
@@ -463,19 +488,23 @@
       const d=t.dataset;
       if(d.auth){s.authMode=d.auth;s.authNotice='';renderAuth();return}
       if(d.action==='refresh'){await refresh();return}
+      if(d.action==='browseGuest'&&!s.me&&!s.recovery){guestIntent=null;history.replaceState(null,'','#home');openGuest();return}
       if(!s.me)return;
       if(d.action==='logout'){
-        const gen=++s.generation;try{await api.signOut();clearSession();s.authMode='login';s.authNotice='Déconnecté.';renderAuth()}
+        history.replaceState(null,'','#login');const gen=++s.generation;try{await api.signOut();clearSession();s.authMode='login';s.authNotice='Déconnecté.';renderAuth()}
         catch{if(gen===s.generation){clearSession();s.authNotice='Déconnexion non confirmée. Réessayez la connexion ou fermez le navigateur.';renderAuth()}}return;
       }
       if(s.busy)return;
-      if(d.go){if(d.go==='quotes')s.manualFilter='';if(d.cat!==undefined){s.filter.cat=d.cat;s.filter.query=''}if(d.go==='reservations'&&isAdmin()){s.reservationFilter={query:'',status:''};s.reservationDetail=null}navigate(d.go,d.id||'');return}
+      if(d.go){if(d.go==='booking'&&s.route==='vehicle'){const start=$('#fdStart')?.value,end=$('#fdEnd')?.value;if(start&&end&&core.rentalDays(start,end)>0&&core.rentalDays(start,end)<=365&&start>=parisToday()){s.filter.start=start;s.filter.end=end}}if(d.go==='quotes')s.manualFilter='';if(d.cat!==undefined){s.filter.cat=d.cat;s.filter.query=''}if(d.go==='reservations'&&isAdmin()){s.reservationFilter={query:'',status:''};s.reservationDetail=null}navigate(d.go,d.id||'');return}
       if(d.action==='testCheckout'){await startTestCheckout(d.id);return}
       if(d.action==='manualRespond'){await manualRespond(d.id,d.verb);return}
       if(d.action==='printDocument'&&document.querySelector('.printDocument')&&['quoteDocument','reservationDocument'].includes(s.route)){window.print();return}
-      if(d.action==='menu'){$('#connectedMobile').hidden=!$('#connectedMobile').hidden;return}
+      if(d.action==='menu'){const menu=$('#connectedMobile');menu.hidden=!menu.hidden;t.setAttribute?.('aria-expanded',String(!menu.hidden));return}
+      if(d.action==='fleetReset'){filterSeq++;s.filter={query:'',cat:'',city:'',brand:'',fuel:'',sort:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.availability=null;render();return}
+      if(d.action==='clientStatus'&&s.route==='client'){s.reservationFilter={query:'',status:Object.hasOwn(statuses,d.id)?d.id:''};render();return}
+      if(d.action==='adminPending'&&isAdmin()){s.reservationFilter={query:'',status:'pending'};navigate('reservations');return}
       if(d.favorite){const id=d.favorite;await mutate(()=>api.setFavorite(id,!s.data.favorites.includes(id)),'Favoris synchronisés.');return}
-      if(d.compare){const id=d.compare;s.compare=s.compare.includes(id)?s.compare.filter(x=>x!==id):[...s.compare,id].slice(-3);render();return}
+      if(d.compare){const id=d.compare;if(!getCar(id)?.is_active)return;if(s.compare.includes(id))s.compare=s.compare.filter(x=>x!==id);else if(s.compare.length<3)s.compare=[...s.compare,id];else {toast('Retirez un modèle avant d’en ajouter un autre.');return}render();return}
       if(d.option&&s.draft?.step===2&&Object.hasOwn(core.OPTION_PRICES,d.option)){const o=s.draft.options;s.draft.options=o.includes(d.option)?o.filter(x=>x!==d.option):[...o,d.option];s.draft.serverQuote=null;render();return}
       if(d.action==='bookPrev'&&s.draft&&!s.draft.attempted&&s.draft.step>1&&s.draft.step<4){s.draft.step--;s.draft.serverQuote=null;render();return}
       if(d.action==='bookReview'&&s.draft?.step===2){await requestQuote();return}
@@ -487,9 +516,11 @@
         await mutate(async()=>{await api.review(d.id,d.review);s.reservationDetail=null},'Statut mis à jour.');return;
       }
       if(isAdmin()){
+        if(d.action==='planningReset'){planningQuery='';render();return}
+        if(d.action==='fleetAdminReset'){fleetAdminQuery='';render();return}
+        if(d.action==='dashboardReservation'&&['admin','planning'].includes(s.route)&&s.data.reservations.some(r=>r.id===d.id)){s.reservationFilter={query:d.id,status:''};navigate('reservations');return}
         if(s.route==='admin'){
           if(d.action==='studioPeriod'&&[7,14,30].includes(Number(d.id))){s.studioPeriod=Number(d.id);render();return}
-          if(d.action==='dashboardReservation'&&s.data.reservations.some(r=>r.id===d.id)){s.reservationFilter={query:d.id,status:''};navigate('reservations');return}
           if(d.action==='dashboardEdit'&&getCar(d.id)){s.editVehicle={...getCar(d.id)};navigate('fleetAdmin');return}
           if(d.action==='dashboardAdd'){s.editVehicle={is_active:true,color:'#7c8189',seats:5};navigate('fleetAdmin');return}
         }
@@ -499,13 +530,14 @@
         if(d.edit){s.editVehicle={...getCar(d.edit)};render();return}
       }
     });
-    window.addEventListener('hashchange',()=>{if(s.me){s.notice='';s.reservationDetail=null;render()}});
+    window.addEventListener('hashchange',()=>{filterSeq++;if(s.me){s.notice='';s.reservationDetail=null;render();window.scrollTo?.(0,0)}else if(guest&&!s.recovery){if(location.hash==='#login'){guest.stop();renderAuth()}else openGuest()}});
     window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!['booking','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(s.route))void refresh({clearOnError:false})});
     api.onAuthChange((event,hasSession)=>{
       if(event==='PASSWORD_RECOVERY'){clearSession();s.recovery=true;s.authNotice='Choisissez un nouveau mot de passe.';renderAuth();return}
       if(event==='SIGNED_OUT'){clearSession();s.recovery=false;s.authMode='login';renderAuth();return}
       if((event==='SIGNED_IN'||event==='USER_UPDATED')&&hasSession&&!s.recovery&&!s.authBusy)setTimeout(()=>void refresh(),0);
     });
+    if(typeof window.setInterval==='function'&&typeof document.visibilityState==='string')window.setInterval(()=>{if(s.me&&isAdmin()&&s.route==='admin'&&!s.busy&&!s.editVehicle&&document.visibilityState==='visible'&&!document.activeElement?.matches?.('input,select,textarea,button'))void refresh({clearOnError:false})},60000);
     $('#chatOpen').hidden=true;$('#chatPanel').hidden=true;$('#loader').classList.add('hide');
     document.body.classList.add('connectedMode');
     return refresh();
