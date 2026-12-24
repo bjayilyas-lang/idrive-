@@ -142,10 +142,11 @@
     }
     function fleet(){
       const f=s.filter,cities=[...new Set(activeCars().map(v=>v.city))].sort();
-      const list=activeCars().filter(v=>(!f.city||v.city===f.city)&&(!f.favorites||s.data.favorites.includes(v.id))&&
+      const list=activeCars().filter(v=>(!f.cat||v.category===f.cat)&&(!f.city||v.city===f.city)&&(!f.favorites||s.data.favorites.includes(v.id))&&
         (!f.query||[v.brand,v.model,v.category,v.fuel].join(' ').toLowerCase().includes(f.query.toLowerCase()))&&
         (!f.onlyAvailable||s.availability?.has(v.id)));
       return `<div class="sectionHead"><div><span class="chip">${list.length} résultat(s)</span><h2>Flotte</h2><p>Choisissez vos dates et consultez les véhicules enregistrés.</p></div></div>
+      ${categoryChips()}
       <div class="catalogLayout"><aside class="glass sideFilters"><form id="fleetFilter" class="connectedForm">
       <div class="field"><label for="fQuery">Modèle ou catégorie</label><input id="fQuery" name="query" value="${esc(f.query)}"></div>
       <div class="field"><label for="fCity">Ville</label><select id="fCity" name="city"><option value="">Toutes</option>${cities.map(x=>`<option ${x===f.city?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
@@ -156,8 +157,21 @@
       <button class="primary grad clickable" type="submit">Rechercher</button></form></aside>
       <div class="fleetGrid">${list.length?list.map(card).join(''):'<p>Aucun véhicule correspondant. Le parc connecté peut être vide tant qu’un administrateur n’a pas ajouté de véhicule.</p>'}</div></div>`;
     }
+    function categoryChips(){
+      const cats=[...new Set(activeCars().map(v=>v.category))];
+      return `<div class="catChips">${['',...cats].map(c=>`<button class="clickable ${(s.filter.cat||'')===c?'active':''}" aria-pressed="${(s.filter.cat||'')===c}" data-go="fleet" data-cat="${esc(c)}">${esc(c||'Toute la flotte')}</button>`).join('')}</div>`;
+    }
     function home(){
-      return `<section class="hero"><div class="glass heroMain"><span class="chip">iDrive V5</span><h1>La location auto, <em>enfin</em> intelligente</h1><p class="lead">Bonjour ${esc(s.me.name)}. Recherchez un véhicule, comparez les offres et envoyez une demande de réservation.</p><div class="heroBtns"><button class="primary grad clickable" data-go="fleet">Explorer la flotte</button><button class="ghost clickable" data-go="${isAdmin()?'admin':'client'}">${isAdmin()?'Administration':'Mes réservations'}</button></div></div><div class="glass heroCard"><div class="heroStat">${activeCars().length}</div><div class="heroStatLbl">Véhicules enregistrés au catalogue</div>${activeCars()[0]?carArt(activeCars()[0]):''}</div></section>`+fleet();
+      const cars=activeCars(),priced=cars.filter(v=>!v.on_request).sort((a,b)=>b.daily_rate_cents-a.daily_rate_cents);
+      const star=priced[0]||cars[0];
+      const groups=[...new Set(cars.map(v=>v.category))].map(c=>{
+        const list=cars.filter(v=>v.category===c),prices=list.filter(v=>!v.on_request).map(v=>Number(v.daily_rate_cents));
+        return {name:c,count:list.length,photo:list[0],from:prices.length?'dès '+money(Math.min(...prices))+' / jour':'Sur devis'};
+      }).slice(0,8);
+      const top=priced.slice(1,7);
+      return `<section class="showHero">${star?`<div class="showPhoto">${carArt(star)}</div>`:''}<div class="showText"><span class="chip">iDrive V5</span><h1>La location auto, <em>enfin</em> intelligente</h1><p>Bonjour ${esc(s.me.name)}. ${cars.length} véhicules à découvrir, de la citadine à la supercar.</p><div class="heroBtns"><button class="primary grad clickable" data-go="fleet">Explorer la flotte</button><button class="ghost clickable" data-go="${isAdmin()?'admin':'client'}">${isAdmin()?'Administration':'Mes réservations'}</button></div></div>${star?`<button class="showTag clickable" data-go="vehicle" data-id="${esc(star.id)}"><b>${esc(star.brand)} ${esc(star.model)}</b><span>${priceText(star)} →</span></button>`:''}</section>
+      ${groups.length?`<div class="sectionHead"><h2>Choisissez votre style</h2></div><div class="catGrid">${groups.map(g=>`<button class="catTile clickable" data-go="fleet" data-cat="${esc(g.name)}">${carArt(g.photo)}<span><b>${esc(g.name)}</b><small>${g.count} véhicule(s) · ${g.from}</small></span></button>`).join('')}</div>`:''}
+      ${top.length?`<div class="sectionHead"><h2>Les modèles d’exception</h2><button class="ghost clickable" data-go="fleet">Voir les ${cars.length} véhicules →</button></div><div class="fleetGrid">${top.map(card).join('')}</div>`:''}`;
     }
     function vehicle(id){
       const v=getCar(id);if(!v)return '<p>Véhicule introuvable.</p>';
@@ -271,7 +285,7 @@
       if(!core.rentalDays(start,end)||core.rentalDays(start,end)>365||start<parisToday()){toast('Dates invalides (de 1 à 365 jours, à partir d’aujourd’hui).');return}
       const generation=s.generation;
       try{const ids=await api.availability(start,end,city);if(generation!==s.generation)return;
-        s.filter={start,end,city,query:String(values.get('query')||'').trim(),onlyAvailable:values.has('available'),favorites:values.has('favorites')};s.availability=new Set(ids);s.notice='';render();}
+        s.filter={cat:s.filter.cat,start,end,city,query:String(values.get('query')||'').trim(),onlyAvailable:values.has('available'),favorites:values.has('favorites')};s.availability=new Set(ids);s.notice='';render();}
       catch(e){toast(errorText(e))}
     }
     async function datesSubmit(form){
@@ -378,7 +392,7 @@
         catch{if(gen===s.generation){clearSession();s.authNotice='Déconnexion non confirmée. Réessayez la connexion ou fermez le navigateur.';renderAuth()}}return;
       }
       if(s.busy)return;
-      if(d.go){navigate(d.go,d.id||'');return}
+      if(d.go){if(d.cat!==undefined){s.filter.cat=d.cat;s.filter.query=''}navigate(d.go,d.id||'');return}
       if(d.action==='menu'){$('#connectedMobile').hidden=!$('#connectedMobile').hidden;return}
       if(d.favorite){const id=d.favorite;await mutate(()=>api.setFavorite(id,!s.data.favorites.includes(id)),'Favoris synchronisés.');return}
       if(d.compare){const id=d.compare;s.compare=s.compare.includes(id)?s.compare.filter(x=>x!==id):[...s.compare,id].slice(-3);render();return}
