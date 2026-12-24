@@ -244,3 +244,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .printDocument{border:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;margin:0!important;padding:0!important;color:#000!important;background:#fff!important}
   .printDocument dl div{break-inside:avoid}
 }
+
+/* Phase 3.4 — visibly isolated sandbox payment view. */
+.payment-notice{margin:12px 0;padding:16px 20px;border:1px solid #f1c092;background:#fff7ed;border-radius:12px;color:#78350f}
+.payment-notice p{margin:6px 0 0;font-size:14px;line-height:1.55}
+.payment-amounts{display:flex;gap:32px;flex-wrap:wrap}
+.payment-amounts>div{display:grid;gap:4px}
+.payment-amounts small{color:#5d6879}
+.payment-amounts strong{font-size:23px;color:#0d1324}
+.payment-warning{padding:10px 12px;border-radius:8px;background:#fff7ed;color:#78350f;line-height:1.5}
+.payment-card>.primary{justify-self:start}
+@media(max-width:600px){.payment-card>.primary{width:100%}.payment-amounts{gap:15px}}

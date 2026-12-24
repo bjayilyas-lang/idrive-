@@ -12,7 +12,7 @@ test('configuration accepts only explicit Supabase mode and a publishable key',(
 });
 function stub({profile={id:'u1',display_name:'Test',role:'client'},verified=true,signedIn=true}={}){
  const calls=[];
- const client={auth:{
+ const client={functions:{invoke:async(name,params)=>{calls.push(['invoke',name,params]);return {data:{test:true,url:'https://checkout.stripe.com/c/pay/cs_test_fixture'},error:null}}},auth:{
   getSession:async()=>({data:{session:signedIn?{user:{id:'u1',user_metadata:{role:'admin'}}}:null},error:null}),
   getUser:async()=>({data:{user:{id:'u1',email:'test@example.invalid',email_confirmed_at:verified?'now':null,user_metadata:{role:'admin'}}},error:null}),
   signInWithPassword:async p=>{calls.push(['login',p]);return {data:{},error:null}},
@@ -80,4 +80,14 @@ test('manual quote RPC adapter only sends authorized whitelisted fields',async()
  await a.offerManualQuote({id:'q',totalCents:45000,details:'Service',status:'accepted'});assert.deepEqual(x.calls.find(c=>c[0]==='offer_manual_quote'),['offer_manual_quote',{p_quote_id:'q',p_total_cents:45000,p_details:'Service'}]);
  await a.respondManualQuote({id:'q',status:'accepted',expectedTotal:45000,role:'admin'});assert.deepEqual(x.calls.find(c=>c[0]==='respond_manual_quote'),['respond_manual_quote',{p_quote_id:'q',p_status:'accepted',p_expected_total_cents:45000}]);
  await a.manualQuotes();assert.ok(x.calls.some(c=>c[0]==='select'&&c[1]==='manual_quotes'));
+});
+test('sandbox adapter is explicitly disabled by default, does not expose provider IDs or accept the price',async()=>{
+ const x=stub(),a=createAdapter(x.sdk,cfg);
+ await assert.rejects(a.startTestCheckout('r'));
+ assert.equal(x.calls.filter(c=>c[0]==='invoke').length,0);
+ const b=createAdapter(x.sdk,{...cfg,stripeTestEnabled:true});await b.startTestCheckout('r');
+ assert.deepEqual(x.calls.find(c=>c[0]==='invoke'),['invoke','idrive-test-checkout',{body:{reservationId:'r'}}]);
+ await b.testPayments();
+ const fields=x.calls.find(c=>c[0]==='select'&&c[1]==='test_payments')[2];
+ assert.doesNotMatch(fields,/stripe_session_id|stripe_intent_id|return_origin/);
 });

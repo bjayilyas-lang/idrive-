@@ -22,6 +22,7 @@
     DriveBackend.validateConfig(cfg);
     // Exact released version. Download/self-host this dependency for a production CSP.
     await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0');
+    await script('fleet-data.js'); // public reference catalogue only; never loads demo app
     await script('connected.js');
     await window.startConnectedIDrive(DriveBackend.createAdapter(window.supabase,cfg));
   }

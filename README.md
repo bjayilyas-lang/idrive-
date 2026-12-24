@@ -61,3 +61,11 @@ Tableau de bord connecté et maquette 3D interactive : voir [docs/PHASE3-2.md](d
 Les prestations sur devis ont un parcours distinct des réservations classiques. Les clients demandent une proposition, l'administration fixe un montant indicatif et le client peut confirmer son intérêt, sans paiement ni blocage de créneau. Des récapitulatifs imprimables et des indicateurs de suivi sont disponibles. La maquette 3D générique est masquée : seules les photos des véhicules sont affichées.
 
 Voir [docs/PHASE3-3.md](docs/PHASE3-3.md) pour la migration, les règles de recette et les fonctionnalités volontairement reportées.
+
+## Phase 3.4 — Paiements Stripe en sandbox
+
+Première recette de Checkout hébergé : acompte test de 30 % d'une réservation confirmée (solde de 70 % affiché, non encaissé), montant côté serveur et suivi par webhook. Aucun encaissement réel, aucune collecte de carte sur iDrive. Les fonctions restent désactivées tant que la configuration de recette n'est pas définie. Voir [docs/PHASE3-4.md](docs/PHASE3-4.md).
+
+## Phase 4 — Expérience showroom et interface
+
+Accueil public, catalogue de référence sans connexion, recherche instantanée, filtres et comparaison, visionneuse photo, réservation connectée avec estimation de l’acompte et du solde, suivi client et outils de gestion. Voir [docs/PHASE4.md](docs/PHASE4.md). Stripe reste désactivé ; les règles de réservation et les politiques Supabase ne changent pas.
