@@ -10,10 +10,9 @@
   }
   function safeColor(value){return /^#[0-9a-f]{6}$/i.test(value)?value:'#7c8189'}
   function reservationResult(result){return Array.isArray(result)?result[0]:result}
-  // Existing automotive silhouette style; no external image required.
-  function carArt(car){
-    return `<svg viewBox="0 0 300 110" role="img" aria-label="Silhouette illustrative" style="width:100%;height:auto"><ellipse cx="150" cy="94" rx="126" ry="7" fill="#1c150f" opacity=".12"/><path d="M37 69 L48 50 L82 45 L110 23 Q120 17 141 17 L190 17 Q211 18 229 43 L260 50 Q278 56 280 76 L278 85 H25 V73 Q25 69 37 69Z" fill="${safeColor(car.color)}" stroke="#1c150f" stroke-width="2"/><path d="M95 44 L116 25 H143 V44ZM151 25 H184 Q203 26 218 44 H151Z" fill="#263346" opacity=".86"/><circle cx="78" cy="83" r="20" fill="#202020"/><circle cx="78" cy="83" r="11" fill="#b9bbc1"/><circle cx="230" cy="83" r="20" fill="#202020"/><circle cx="230" cy="83" r="11" fill="#b9bbc1"/><rect x="257" y="58" width="17" height="8" rx="3" fill="#fff3cd"/><rect x="28" y="58" width="12" height="8" rx="3" fill="#ff5a5a"/></svg>`;
-  }
+  // Photo belongs to the individual model/colour record. Missing images stay explicitly missing.
+  function carArt(car){return root.DriveMedia.photo(car)}
+  function priceText(v){return v.on_request?'Sur devis':money(v.daily_rate_cents)+' / jour'}
   function startConnectedIDrive(api){
     const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
@@ -22,6 +21,7 @@
       availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false};
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     const activeCars=()=>s.data.vehicles.filter(v=>v.is_active);
+    const bookableCars=()=>activeCars().filter(v=>!v.on_request);
     const isAdmin=()=>s.me?.role==='admin';
     const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','planning','fleetAdmin'].includes(route):['home','fleet','vehicle','compare','booking','client'].includes(route));
     const errorText=e=>e?.code==='23P01'?'Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.':
@@ -117,9 +117,9 @@
       return `<div class="glass vcard"><div class="vcardTop"><span class="vcardCat">${esc(v.category)}</span><button class="favBtn clickable ${liked?'on':''}" data-favorite="${esc(v.id)}" aria-label="${liked?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${liked}">${liked?'♥':'♡'}</button></div>
       <button class="vcardImg clickable" data-go="vehicle" data-id="${esc(v.id)}">${carArt(v)}</button>
       <div class="vcardBrand">${esc(v.brand)}</div><div class="vcardName">${esc(v.model)}</div><div class="vcardMeta"><span>${esc(v.city)}</span><span>${esc(v.fuel)}</span><span>${esc(v.seats)} places</span></div>
-      <p class="connectedAvailability">${s.availability?(available?'Disponible pour la période':'Indisponible pour la période'):'Vérifiez les dates souhaitées'}</p>
-      <div class="vcardFoot"><div class="vcardPrice">${money(v.daily_rate_cents)}<small> / jour</small></div><button class="ghost clickable" data-compare="${esc(v.id)}" aria-pressed="${compared}">${compared?'✓ Comparer':'+ Comparer'}</button></div>
-      ${!isAdmin()?`<button class="primary grad clickable" data-go="booking" data-id="${esc(v.id)}" ${s.availability&&!available?'disabled':''} style="width:100%;margin-top:12px">Réserver</button>`:''}</div>`;
+      <p class="connectedAvailability">${v.on_request?'Prestation sur devis':s.availability?(available?'Disponible pour la période':'Indisponible pour la période'):'Vérifiez les dates souhaitées'}</p>
+      <div class="vcardFoot"><div class="vcardPrice">${v.on_request?'Sur devis':money(v.daily_rate_cents)+'<small> / jour</small>'}</div><button class="ghost clickable" data-compare="${esc(v.id)}" aria-pressed="${compared}">${compared?'✓ Comparer':'+ Comparer'}</button></div>
+      ${!isAdmin()?`<button class="primary grad clickable" data-go="booking" data-id="${esc(v.id)}" ${v.on_request||(s.availability&&!available)?'disabled':''} style="width:100%;margin-top:12px">${v.on_request?'Sur devis':'Réserver'}</button>`:''}</div>`;
     }
     function fleet(){
       const f=s.filter,cities=[...new Set(activeCars().map(v=>v.city))].sort();
@@ -142,7 +142,7 @@
     }
     function vehicle(id){
       const v=getCar(id);if(!v)return '<p>Véhicule introuvable.</p>';
-      return `<button class="ghost clickable" data-go="fleet">← Retour à la flotte</button><div class="vehiclePage" style="margin-top:18px"><div><div class="glass vGallery" style="padding:40px">${carArt(v)}</div><div class="glass vHead" style="margin-top:16px"><h3>Caractéristiques</h3><div class="specGrid">${[['Ville',v.city],['Catégorie',v.category],['Énergie',v.fuel],['Boîte',v.transmission],['Places',v.seats]].map(([k,val])=>`<div class="specItem"><div class="l">${k}</div><div class="v">${esc(val)}</div></div>`).join('')}</div></div></div><div class="glass vSummary"><span class="vcardCat">${esc(v.category)}</span><h1>${esc(v.brand)} ${esc(v.model)}</h1><div class="priceRow"><b>${money(v.daily_rate_cents)}</b> / jour</div><p>Illustration générique. Prix de location hors dépôt et paiement, ceux-ci ne sont pas traités dans cette phase.</p>${!isAdmin()?`<button class="primary grad clickable" style="width:100%" data-go="booking" data-id="${esc(v.id)}" ${!v.is_active?'disabled':''}>Réserver ce véhicule</button>`:''}</div></div>`;
+      return `<button class="ghost clickable" data-go="fleet">← Retour à la flotte</button><div class="vehiclePage" style="margin-top:18px"><div><div class="glass vGallery" style="padding:22px"><div class="vGalleryMain">${carArt(v)}</div>${root.DriveMedia.credit(v)}</div><div class="glass vHead" style="margin-top:16px"><h3>Caractéristiques</h3><div class="specGrid">${[['Ville',v.city],['Catégorie',v.category],['Énergie',v.fuel],['Boîte',v.transmission],['Places',v.seats]].map(([k,val])=>`<div class="specItem"><div class="l">${k}</div><div class="v">${esc(val)}</div></div>`).join('')}</div></div></div><div class="glass vSummary"><span class="vcardCat">${esc(v.category)}</span><h1>${esc(v.brand)} ${esc(v.model)}</h1><div class="priceRow"><b>${priceText(v)}</b></div><p>${v.source_url?'Photo de référence. Les tarifs et la disponibilité commerciale doivent être confirmés.':'Prix de location hors dépôt et paiement.'}</p>${!isAdmin()?`<button class="primary grad clickable" style="width:100%" data-go="booking" data-id="${esc(v.id)}" ${!v.is_active||v.on_request?'disabled':''}>${v.on_request?'Prestation sur devis':'Réserver ce véhicule'}</button>`:''}</div></div>`;
     }
     function compare(){
       const list=s.compare.map(getCar).filter(Boolean);
@@ -150,7 +150,7 @@
       <div class="fleetGrid">${list.length?list.map(card).join(''):'<p>Ajoutez des véhicules depuis la flotte.</p>'}</div>`;
     }
     function newDraft(id){
-      const car=getCar(id)||activeCars()[0];
+      const requested=getCar(id);const car=requested?(requested.is_active&&!requested.on_request?requested:null):bookableCars()[0];
       s.draft={vehicleId:car?.id||'',start:s.filter.start,end:s.filter.end,options:['optInsurance'],step:1,requestId:null,attempted:false,receipt:null};
     }
     function quoteLine(d){
@@ -164,7 +164,7 @@
       const options=[['optInsurance','Assurance sérénité','Option indicative'],['optDriver','Conducteur additionnel','Second conducteur'],['optSeat','Siège enfant','Option siège enfant'],['optGps','GPS et Wi-Fi','Option navigation']];
       let content='';
       if(d.step===1)content=`<h3>Dates et véhicule</h3><form id="bookingDates" class="connectedForm">
-        <div class="field"><label for="bVehicle">Véhicule</label><select id="bVehicle" name="vehicleId" required><option value="">Choisir</option>${activeCars().map(x=>`<option value="${esc(x.id)}" ${x.id===d.vehicleId?'selected':''}>${esc(x.brand)} ${esc(x.model)} · ${esc(x.city)}</option>`).join('')}</select></div>
+        <div class="field"><label for="bVehicle">Véhicule</label><select id="bVehicle" name="vehicleId" required><option value="">Choisir</option>${bookableCars().map(x=>`<option value="${esc(x.id)}" ${x.id===d.vehicleId?'selected':''}>${esc(x.brand)} ${esc(x.model)} · ${esc(x.city)}</option>`).join('')}</select></div>
         <div class="formGrid"><div class="field"><label for="bStart">Départ</label><input id="bStart" name="start" type="date" min="${parisToday()}" value="${esc(d.start)}" required></div>
         <div class="field"><label for="bEnd">Retour</label><input id="bEnd" name="end" type="date" min="${core.addDays(parisToday(),1)}" value="${esc(d.end)}" required></div></div>
         <div class="bookNav"><button class="primary grad clickable" type="submit">Vérifier la disponibilité →</button></div></form>`;
@@ -208,13 +208,14 @@
       const edit=s.editVehicle,form=edit?`<div class="glass bookCard"><h3>${edit.id?'Modifier le véhicule':'Ajouter une unité réservable'}</h3>
       <form id="vehicleForm" class="connectedForm"><div class="formGrid">
       ${[['brand','Marque',60],['model','Modèle',80],['city','Ville',80],['category','Catégorie',60],['fuel','Énergie',40]].map(([key,label,max])=>`<div class="field"><label for="v-${key}">${label}</label><input id="v-${key}" name="${key}" maxlength="${max}" value="${esc(edit[key]||'')}" required></div>`).join('')}
-      <div class="field"><label for="vTransmission">Boîte</label><select id="vTransmission" name="transmission">${['Manuelle','Automatique'].map(x=>`<option ${edit.transmission===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label for="vTransmission">Boîte</label><select id="vTransmission" name="transmission">${['Manuelle','Automatique','À confirmer'].map(x=>`<option ${edit.transmission===x?'selected':''}>${x}</option>`).join('')}</select></div>
       <div class="field"><label for="vSeats">Places</label><input id="vSeats" name="seats" type="number" min="1" max="20" value="${esc(edit.seats||5)}" required></div>
       <div class="field"><label for="vPrice">Tarif journalier (€)</label><input id="vPrice" name="price" type="number" min="1" max="10000" step=".01" value="${edit.daily_rate_cents?edit.daily_rate_cents/100:''}" required></div>
-      <div class="field"><label for="vColor">Couleur illustrative</label><input id="vColor" name="color" type="color" value="${safeColor(edit.color)}"></div></div>
-      <label class="connectedCheck"><input name="active" type="checkbox" ${edit.is_active!==false?'checked':''}> Visible et réservable</label><div class="bookNav"><button type="button" class="ghost clickable" data-action="vehicleClose">Annuler</button><button class="primary grad clickable" type="submit">Enregistrer</button></div></form></div>`:'';
+      <div class="field"><label for="vColor">Couleur</label><input id="vColor" name="color" type="color" value="${safeColor(edit.color)}"></div></div>
+      <div class="formGrid"><div class="field"><label for="vImage">URL HTTPS de la photo autorisée</label><input id="vImage" name="image_url" type="url" maxlength="2048" placeholder="https://…" value="${esc(edit.image_url||'')}"></div><div class="field"><label for="vSource">URL de la source (facultative)</label><input id="vSource" name="source_url" type="url" maxlength="2048" value="${esc(edit.source_url||'')}"></div></div>
+      <label class="connectedCheck"><input name="active" type="checkbox" ${edit.is_active!==false?'checked':''}> Visible au catalogue</label><label class="connectedCheck"><input name="on_request" type="checkbox" ${edit.on_request?'checked':''}> Prestation sur devis (non réservable en ligne)</label><div class="bookNav"><button type="button" class="ghost clickable" data-action="vehicleClose">Annuler</button><button class="primary grad clickable" type="submit">Enregistrer</button></div></form></div>`:'';
       return `<div class="sectionHead"><div><h2>Gestion de la flotte</h2><p>Une fiche par unité physique réservable. Les anciennes réservations gardent leur historique de prix.</p></div><button class="primary grad clickable" data-action="vehicleNew">+ Ajouter un véhicule</button></div>${form}
-      <div class="connectedList">${s.data.vehicles.map(v=>`<div class="glass connectedRes"><div><b>${esc(v.brand)} ${esc(v.model)}</b><p>${esc(v.city)} · ${money(v.daily_rate_cents)} / jour</p><span class="statusPill ${v.is_active?'ok':'pend'}">${v.is_active?'Actif':'Inactif'}</span></div><button class="ghost clickable" data-edit="${esc(v.id)}">Modifier</button></div>`).join('')||'<p>Aucun véhicule. Ajoutez une première unité réservable.</p>'}</div>`;
+      <div class="connectedList">${s.data.vehicles.map(v=>`<div class="glass connectedRes"><div class="connected-fleet-thumb">${carArt(v)}</div><div><b>${esc(v.brand)} ${esc(v.model)}</b><p>${esc(v.city)} · ${priceText(v)}</p><span class="statusPill ${v.is_active?'ok':'pend'}">${v.is_active?(v.on_request?'Sur devis':'Actif'):'Inactif'}</span></div><button class="ghost clickable" data-edit="${esc(v.id)}">Modifier</button></div>`).join('')||'<p>Aucun véhicule. Ajoutez une première unité réservable.</p>'}</div>`;
     }
     function render(){
       if(!s.me||s.recovery){renderAuth();return}
@@ -236,7 +237,7 @@
     }
     async function datesSubmit(form){
       const d=s.draft,values=new FormData(form),start=String(values.get('start')),end=String(values.get('end')),vehicleId=String(values.get('vehicleId'));
-      if(!core.rentalDays(start,end)||core.rentalDays(start,end)>365||start<parisToday()||!getCar(vehicleId)?.is_active){toast('Choisissez un véhicule et une période valides (1 à 365 jours).');return}
+      if(!core.rentalDays(start,end)||core.rentalDays(start,end)>365||start<parisToday()||(!getCar(vehicleId)?.is_active||getCar(vehicleId)?.on_request)){toast('Choisissez un véhicule et une période valides (1 à 365 jours).');return}
       Object.assign(d,{start,end,vehicleId});
       const gen=s.generation;s.busy=true;const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
       try{const ids=await api.availability(start,end,getCar(vehicleId).city);if(gen!==s.generation||s.draft!==d)return;
@@ -270,9 +271,14 @@
       if(!isAdmin()||!s.editVehicle)return;
       const values=new FormData(form),price=Number(values.get('price')),seats=Number(values.get('seats'));
       const fields=Object.fromEntries(['brand','model','city','category','fuel','transmission','color'].map(k=>[k,String(values.get(k)||'').trim()]));
-      if(!fields.brand||!fields.model||!fields.city||!fields.category||!fields.fuel||!['Manuelle','Automatique'].includes(fields.transmission)||
+      if(!fields.brand||!fields.model||!fields.city||!fields.category||!fields.fuel||!['Manuelle','Automatique','À confirmer'].includes(fields.transmission)||
         !Number.isInteger(seats)||seats<1||seats>20||!Number.isFinite(price)||price<1||price>10000||Math.abs(price*100-Math.round(price*100))>1e-6){toast('Vérifiez les caractéristiques et le prix.');return}
-      Object.assign(fields,{seats,daily_rate_cents:Math.round(price*100),color:safeColor(fields.color),is_active:values.has('active')});
+      for(const key of ['image_url','source_url']){
+        const raw=String(values.get(key)||'').trim();
+        if(raw&&!root.DriveMedia.safeUrl(raw)){toast('Utilisez une URL HTTPS valide, sans identifiants.');return}
+        fields[key]=raw?root.DriveMedia.safeUrl(raw):null;
+      }
+      Object.assign(fields,{seats,daily_rate_cents:Math.round(price*100),color:safeColor(fields.color),is_active:values.has('active'),on_request:values.has('on_request')});
       const id=s.editVehicle.id;
       await mutate(async()=>{await api.saveVehicle(fields,id);s.editVehicle=null},'Véhicule enregistré.');
     }

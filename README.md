@@ -1,6 +1,6 @@
 # iDrive · DRIVE/RENT V5
 
-Prototype interactif de location automobile, sans compilation : 46 modèles, catalogue, comparateur, favoris, parcours de réservation, espace client et administration.
+Prototype interactif de location automobile, sans compilation : 38 véhicules de référence, catalogue, comparateur, favoris, parcours de réservation, espace client et administration.
 
 ## Démarrage local
 
@@ -24,7 +24,11 @@ node --check app.js
 node --test tests/*.test.js
 ```
 
-Le contrôle des rôles côté interface ne constitue pas un contrôle d'accès de production. Les données sont propres au navigateur ; aucune synchronisation multi-utilisateur ou garantie de concurrence. Les données historiques, les disponibilités, les notes et les visuels restent des exemples ; les silhouettes ne sont pas des photos vérifiées. La gestion des véhicules physiques, les comptes sécurisés, le serveur, les paiements, le GPS et l'IA sont des phases ultérieures.
+Le contrôle des rôles côté interface ne constitue pas un contrôle d'accès de production. Les données sont propres au navigateur ; aucune synchronisation multi-utilisateur ou garantie de concurrence. Les réservations, opérations et disponibilités restent des exemples. Les 38 fiches et leurs photos de galerie sont des références externes ; leur usage commercial et la flotte réelle doivent être confirmés. La gestion des véhicules physiques, les comptes sécurisés, le serveur, les paiements, le GPS et l'IA sont des phases ultérieures.
+
+## Flotte et photos
+
+Les modèles et couleurs du catalogue Breizh Car Location ont été intégrés dans le mode démo et la graine Supabase. Les fiches affichent une photo de leur propre galerie, sans silhouette de substitution. Voir [docs/FLOTTE.md](docs/FLOTTE.md) pour les sources et les droits d’usage.
 
 ## Phase 2 — Supabase
 
@@ -36,7 +40,7 @@ données sont stockées dans PostgreSQL et les droits sont vérifiés par RLS.
 - `config.js`, `boot.js`, `backend.js`, `connected.js` : configuration publique,
   démarrage exclusif, adaptateur Supabase et vues connectées.
 - `supabase/migrations/` : schéma, rôles, politiques et RPC de réservation.
-- `supabase/seed.sql` : 46 unités **illustratives**, uniquement pour un projet de test.
+- `supabase/seed.sql` : 38 fiches de référence **illustratives**, uniquement pour un projet de test.
 - `tests/sql/phase2_assertions.sql` : recette PostgreSQL transactionnelle à lancer
   sur un projet isolé.
 

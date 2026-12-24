@@ -26,7 +26,7 @@
   }
   function quote(car, start, end, options = {}) {
     const days = rentalDays(start, end);
-    if (!days || !car || !Number.isFinite(car.price) || car.price <= 0) return null;
+    if (!days || !car || car.onRequest || !Number.isFinite(car.price) || car.price <= 0) return null;
     const extra = Object.entries(OPTION_PRICES).reduce((sum, [key, price]) => sum + (options[key] === true ? price : 0), 0);
     return { days, extra, rental: car.price * days, options: extra * days, total: (car.price + extra) * days };
   }
@@ -40,6 +40,7 @@
     if (!rentalDays(start, end)) return 'La date de retour doit être postérieure au départ.';
     if (start < today) return 'La date de départ ne peut pas être passée.';
     if (car.city !== city) return 'Ce véhicule ne se trouve pas dans cette ville.';
+    if (car.onRequest) return 'Ce véhicule est proposé uniquement sur devis.';
     if (!car.available) return 'Ce véhicule est actuellement indisponible.';
     if (hasConflict(records, car.id, start, end, exceptId)) return 'Ce véhicule est déjà réservé sur cette période.';
     return '';
