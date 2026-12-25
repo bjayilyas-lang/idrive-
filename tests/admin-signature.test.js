@@ -28,3 +28,31 @@ test('admin demo has isolated scripts and clear theme and preview distinctions',
  assert.match(A.shell('',{route:'admin',name:'Demo',notice:'',theme:'light',preview:true}),/data-studio-theme="light".*APERÇU/s);
  assert.doesNotMatch(A.shell('',{route:'admin',name:'Real',notice:''}),/APERÇU/);
 });
+test('activity trends compare equal Paris cohorts and exclude future/missing dates',()=>{
+ const rows=[
+  {...r('now','confirmed',today,'2026-12-26',40000),created_at:'2026-12-25T09:00:00Z'},
+  {...r('boundary','cancelled',today,'2026-12-26'),created_at:'2026-12-18T23:30:00Z'},
+  {...r('prev','confirmed',today,'2026-12-26',80000),created_at:'2026-12-18T12:00:00Z'},
+  {...r('future','pending',today,'2026-12-26'),created_at:'2026-12-26T00:00:00Z'},
+  {...r('missing','confirmed',today,'2026-12-26'),created_at:null}
+ ];
+ const a=A.activityDetails({reservations:rows},today,7);
+ assert.equal(a.current.total,2);assert.equal(a.previous.total,1);assert.equal(a.current.cancelled,1);assert.equal(a.current.confirmedCents,40000);assert.equal(a.previous.confirmedCents,80000);
+ assert.equal(a.days[0].day,'2026-12-19');assert.equal(a.days[0].cancelled,1);
+ assert.equal(A.deltaLabel(2,1).tone,'positive');assert.equal(A.deltaLabel(40000,80000,{money:true}).tone,'negative');assert.equal(A.deltaLabel(1,0,{lowerBetter:true}).tone,'negative');assert.equal(A.deltaLabel(0,0).tone,'neutral');
+});
+test('planning distinguishes departure, return, ongoing and pending on the exclusive end date',()=>{
+ const rows=[r('a','confirmed',today,'2026-12-27'),r('b','confirmed','2026-12-24',today),r('c','pending',today,'2026-12-26'),r('d','cancelled',today,'2026-12-27')];
+ const days=A.plan({vehicles:[v],reservations:rows},today);
+ assert.deepEqual(days[0].departures.map(x=>x.id),['a']);assert.deepEqual(days[0].returns.map(x=>x.id),['b']);assert.deepEqual(days[0].pending.map(x=>x.id),['c']);
+ assert.deepEqual(days[1].inProgress.map(x=>x.id),['a']);assert.equal(days[1].pending.length,0);assert.equal(days[2].returns.length,1);assert.equal(days[2].inProgress.length,0);
+ assert.equal(A.plan({vehicles:[v],reservations:rows},today,{query:'elodie audi',status:'pending'})[0].pending.length,1);
+ assert.equal(A.plan({vehicles:[v],reservations:rows},today,{query:'BMW'})[0].departures.length,0);
+});
+test('garage classifications use actual active dates, exclude ended rentals and preserve on-request units',()=>{
+ const vehicles=[v,{...v,id:'v2',brand:'BMW',model:'M2'},{...v,id:'v3',on_request:true},{...v,id:'v4',is_active:false},{...v,id:'v5'}];
+ const rows=[r('a','confirmed',today,'2026-12-26'),{...r('b','confirmed','2026-12-23',today),vehicle_id:'v2'},{...r('c','pending',today,'2026-12-26'),vehicle_id:'v5'},{...r('next','confirmed','2026-12-28','2026-12-30'),vehicle_id:'v2'}];
+ const all=A.fleetGallery({vehicles,reservations:rows},today),index=Object.fromEntries(all.map(x=>[x.v.id,x]));
+ assert.deepEqual(['v1','v2','v3','v4','v5'].map(id=>index[id].key),['occupied','available','quote','inactive','pending']);
+ assert.equal(index.v2.next.id,'next');assert.equal(A.fleetGallery({vehicles,reservations:rows},today,{state:'available',brand:'BMW'}).length,1);
+});

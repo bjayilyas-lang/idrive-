@@ -6,8 +6,8 @@
  const today=p.year+'-'+p.month+'-'+p.day, day=n=>DriveCore.addDays(today,n);
  let vehicles=DriveExperience.reference(DriveFleet,true);
  const cars=vehicles.filter(v=>!v.on_request),pick=q=>cars.find(v=>(v.brand+' '+v.model).includes(q))||cars[0];
- const names=['Client Démo A','Client Démo B','Client Démo C','Client Démo D','Client Démo E','Client Démo F','Client Démo G','Client Démo H'];
- const samples=[['RS3',0,3,'confirmed',-4],['RS6',1,4,'pending',0],['Huracán',2,5,'confirmed',-2],['A45',-2,1,'confirmed',-6],['M4',3,6,'pending',-1],['Polo',5,9,'pending',-2],['RS3',-8,-5,'cancelled',-8],['Golf',6,9,'confirmed',-3]];
+ const names=['Client Démo A','Client Démo B','Client Démo C','Client Démo D','Client Démo E','Client Démo F','Client Démo G','Client Démo H','Client Démo I','Client Démo J'];
+ const samples=[['RS3',0,3,'confirmed',-4],['RS6',1,4,'pending',0],['Huracán',2,5,'confirmed',-2],['A 45',-2,1,'confirmed',-6],['M4',3,6,'pending',-1],['Polo',5,9,'pending',-2],['RS3',4,7,'cancelled',-2],['Golf',6,9,'confirmed',-3],['Huracán',-12,-5,'confirmed',-13],['RS6',-11,-7,'confirmed',-12]];
  let reservations=samples.map(([q,start,end,status,created],i)=>{
   const v=pick(q),id='DEMO-'+String(i+1).padStart(3,'0');
   return {id,vehicle_id:v.id,customer_id:'demo-customer-'+i,start_date:day(start),end_date:day(end),daily_rate_cents:v.daily_rate_cents,option_daily_cents:0,total_cents:v.daily_rate_cents*(end-start),created_at:day(created)+'T10:00:00Z',status,options:[],vehicle:v,customer:{display_name:names[i]}};

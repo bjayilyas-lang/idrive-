@@ -19,3 +19,12 @@ Branche de validation : `idrive-v5/lot2-admin-signature`. Fondée sur le lot 1 f
 ## Vérification
 
 `node --test tests/*.test.js`. Recette navigateur GitHub Actions : 1440, 768, 390 et 320 px ; thèmes, recherche, Kanban et planning. Ne fusionner qu'après revue visuelle.
+
+## Raffinement de la recette visuelle
+
+- Graphiques à barres empilées interactives (7, 14 et 30 jours), sélection d'un jour par clic ou menu, comparaisons des cohortes de création au statut actuel. Vert pour évolution favorable, rouge pour défavorable, ambre pour dossiers en attente. Aucun bénéfice net calculé sans registre des charges. La légende de la répartition des statuts ouvre les réservations correspondantes.
+- Animations ponctuelles à l'entrée dans le champ de vision, compteurs animés sans clignotement continu et respect de la préférence de mouvement réduit.
+- Les cartes de réservation et le Kanban utilisent les photos de l'identifiant exact du véhicule, avec état « Photo indisponible » si nécessaire.
+- Planning jour par jour : sélection d'une date, navigation hebdomadaire, recherche par client / véhicule / référence, filtre de statut et quatre catégories. Les disponibilités sont calculées indépendamment des filtres de statut. Aucun horaire n'est inventé.
+- Garage photo : états disponibles, réservés, en attente, sur devis, hors catalogue ; filtres par marque et disponibilité, prochain créneau, modification, showroom et accès au planning du véhicule.
+- Rafraîchissement périodique à 30 secondes des vues opérationnelles lorsque visibles, hors interaction / formulaire ou détail ouvert ; le bouton d’actualisation reste accessible. Pas de souscription temps réel.
