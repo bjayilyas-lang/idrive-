@@ -333,7 +333,7 @@
       const gen=s.generation;s.busy=true;const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
       try{const ids=await api.availability(start,end,getCar(vehicleId).city);if(gen!==s.generation||s.draft!==d)return;
         if(!ids.includes(vehicleId)){toast('Ce véhicule n’est pas disponible sur cette période.');return}
-        d.step=2;s.notice='';render();}
+        d.step=2;s.notice='';s.busy=false;render();}
       catch(e){toast(errorText(e))}finally{s.busy=false;if(submit?.isConnected)submit.disabled=false}
     }
     async function requestQuote(){
