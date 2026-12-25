@@ -84,3 +84,15 @@
 @media(max-width:760px){.businessCenter .bc-hero{align-items:flex-start;flex-direction:column}.businessCenter .bc-hero-tools{flex:auto;width:100%}.businessCenter .bc-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.businessCenter .bc-two,.businessCenter .bc-two.equal{grid-template-columns:1fr}.bc-goal{flex-direction:row;text-align:left}.bc-ring{flex:0 0 119px}.bc-dossiers article{grid-template-columns:repeat(2,minmax(0,1fr))}.bc-forecast{grid-template-columns:1fr}.bc-categories>div{grid-template-columns:1fr 1fr;gap:5px}.bc-search{grid-template-columns:1fr 1fr}.bc-search button{grid-column:1/-1}.bc-kpi-note{font-size:10px}}
 @media(max-width:410px){.businessCenter:before{inset:0 -4px}.businessCenter .bc-hero{padding:17px}.businessCenter .bc-hero h2{font-size:32px}.businessCenter .bc-kpis{gap:7px}.businessCenter .bc-kpi{padding:10px;min-height:130px}.businessCenter .bc-kpi strong{font-size:19px}.bc-kpi-label{font-size:10px}.bc-kpi-label i{display:none}.businessCenter .bc-head{align-items:flex-start;flex-direction:column}.bc-entry{grid-template-columns:1fr}.bc-chart-axis{font-size:8px}.bc-chart-bin small{font-size:8px}.bc-movement{grid-template-columns:25px minmax(0,1fr) minmax(66px,auto);padding:8px;gap:6px}.bc-movement-icon{width:24px;height:24px}.bc-movement strong{font-size:11px}.bc-movement small{font-size:9px}.bc-trend-row{grid-template-columns:55px 1fr 75px!important}.bc-goal{gap:9px}.bc-ring{flex:0 0 103px;min-width:0}.bc-chart{height:180px}}
 @media(prefers-reduced-motion:reduce){.businessCenter *{animation:none!important;transition:none!important}}
+/* Compact financial cockpit: key figures and more chart content visible without scrolling. */
+.businessCenter .bc-hero{padding:clamp(17px,2.1vw,25px);align-items:center;margin:14px 0}
+.businessCenter .bc-hero h2{font-size:clamp(31px,3.8vw,48px);letter-spacing:-.043em;line-height:1.04;margin-bottom:8px}
+.businessCenter .bc-eyebrow{margin-bottom:7px}.businessCenter .bc-hero-tools{gap:6px}
+.businessCenter .bc-tabs{margin:12px 0}.businessCenter .bc-note{margin:9px 0 11px;padding:8px 11px}
+.businessCenter .bc-kpi{min-height:126px}
+.bc-dossier-identity{display:flex;align-items:center;gap:10px}
+.bc-dossier-photo{flex:0 0 74px;aspect-ratio:1.5;border-radius:10px;overflow:hidden;background:var(--bc-track)}
+.bc-dossier-photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:761px){.businessCenter .bc-hero h2 br{display:none}.businessCenter .bc-hero h2 em{display:block}}
+@media(max-width:760px){.businessCenter .bc-hero{align-items:flex-start}.bc-dossier-identity{grid-column:1/-1}.bc-dossier-photo{flex:0 0 65px}}
+@media(max-width:410px){.businessCenter .bc-hero h2{font-size:29px}.businessCenter .bc-kpi{min-height:122px}}
