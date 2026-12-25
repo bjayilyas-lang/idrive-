@@ -71,6 +71,23 @@
     return {
       identity,data,
       stripeTestEnabled:config.stripeTestEnabled===true,
+      async fleetOperations(){
+        const [maintenance,expenses]=await Promise.all([
+          pages(()=>client.from('fleet_maintenance').select('id,vehicle_id,title,due_on,completed_on,odometer_km,notes,created_at')),
+          pages(()=>client.from('fleet_expenses').select('id,vehicle_id,category,description,incurred_on,amount_cents,created_at'))
+        ]);
+        return {maintenance,expenses};
+      },
+      async recordFleetMaintenance({id,vehicle_id,title,due_on,notes}){
+        return rpc('record_fleet_maintenance',{p_id:id,p_vehicle_id:vehicle_id,p_title:title,p_due_on:due_on,p_notes:notes});
+      },
+      async completeFleetMaintenance({id,completed_on,odometer_km}){
+        return rpc('complete_fleet_maintenance',{p_id:id,p_completed_on:completed_on,p_odometer_km:odometer_km});
+      },
+      async recordFleetExpense({id,vehicle_id,category,description,incurred_on,amount_cents}){
+        return rpc('record_fleet_expense',{p_id:id,p_vehicle_id:vehicle_id,p_category:category,p_description:description,p_incurred_on:incurred_on,p_amount_cents:amount_cents});
+      },
+      async fleetPositions(){return rpc('get_fleet_tracking_snapshot',{});},
       async testPayments(){
         return pages(()=>client.from('test_payments').select('id,reservation_id,customer_id,reservation_total_cents,percentage,amount_cents,currency,status,created_at,expires_at,paid_at'));
       },
