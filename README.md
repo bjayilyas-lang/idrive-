@@ -84,3 +84,11 @@ Prévisualisation autonome : `preview-client.html`. Le portail authentifié prop
 une vue d’ensemble des locations, des filtres, le suivi des dossiers, les favoris,
 des récapitulatifs imprimables, les rappels et l’export calendrier, sans modifier
 les migrations ni activer les paiements réels. Voir [docs/lot3-client-signature.md](docs/lot3-client-signature.md).
+
+## Phase 6 — Flotte intelligente & Geo Live (aperçu)
+
+Prévisualisation autonome : `preview-fleet.html`. Dossiers véhicules, entretiens,
+dépenses, diagrammes, copilote de gestion et carte aérienne IGN avec simulation
+GPS distincte. La migration additive prépare des registres réservés à l’administration
+et une lecture de dernières positions autorisées ; aucun GPS réel n’est connecté.
+Voir [docs/FLEET-INTELLIGENCE.md](docs/FLEET-INTELLIGENCE.md).

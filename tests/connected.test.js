@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const core=require('../core.js'),backend=require('../backend.js'),media=require('../vehicle-media.js');
 const experience=require('../experience.js');
-const client=require('../client-signature.js'),admin=require('../admin-dashboard.js'),manual=require('../manual-quotes.js'),payments=require('../payments.js');
+const intel=require('../fleet-intelligence.js'),client=require('../client-signature.js'),admin=require('../admin-dashboard.js'),manual=require('../manual-quotes.js'),payments=require('../payments.js');
 const source=fs.readFileSync(path.join(__dirname,'../connected.js'),'utf8');
 function harness(role='client',fail=false){
  const nodes=new Map(),events={},winEvents={};let authEvent;
@@ -13,17 +13,17 @@ function harness(role='client',fail=false){
  const unit={id:'v1',brand:'<script>test</script>',model:'Test',city:'Rennes',category:'Citadine',fuel:'Essence',transmission:'Manuelle',seats:5,daily_rate_cents:5500,color:'#000000',is_active:true};
  let me={id:'u1',name:'<Client>',email:'test@example.invalid',role},res=[];const calls=[];
  const api={identity:async()=>{if(fail)throw Error('offline');return me},data:async()=>({vehicles:[unit],favorites:[],reservations:res}),
-  manualQuotes:async()=>[],testPayments:async()=>[],onAuthChange(fn){authEvent=fn},availability:async()=>['v1'],
+  manualQuotes:async()=>[],fleetOperations:async()=>({maintenance:[],expenses:[]}),fleetPositions:async()=>({rentals:[],positions:[]}),testPayments:async()=>[],onAuthChange(fn){authEvent=fn},availability:async()=>['v1'],
   quote:async p=>{const q=backend.estimate(unit,p.start,p.end,p.options,core);return {...q,dailyRate:unit.daily_rate_cents,optionDaily:q.extras/q.days}},
   reserveQuoted:async p=>{calls.push(p);const r={id:'r1',vehicle_id:'v1',customer_id:'u1',start_date:p.start,end_date:p.end,daily_rate_cents:p.quote.dailyRate,option_daily_cents:p.quote.optionDaily,total_cents:p.quote.total,status:'pending',options:p.options,created_at:'2026-12-24T08:00:00Z',vehicle:{brand:'Test',model:'Test',city:'Rennes'}};res=[r];return r},
   reservationEvents:async id=>[{id:'e1',reservation_id:id,event_type:'created',status:'pending',actor_type:'client',occurred_at:'2026-12-24T08:00:00Z'}]
  };
- const ctx={DriveExperience:experience,DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveClient:client,DriveManualQuotes:manual,DrivePayments:payments,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
+ const ctx={DriveExperience:experience,DriveCore:core,DriveBackend:backend,DriveMedia:media,DriveAdmin:admin,DriveClient:client,DriveFleetIntel:intel,DriveFleetMap:{page:()=>'<div class="fleetLive">GPS admin</div>',mount(){return ()=>{}}},DriveManualQuotes:manual,DrivePayments:payments,DriveShowroom:{mount(){return ()=>{}}},document:{querySelector:el,body:{classList:{add(){}}},addEventListener:(k,fn)=>events[k]=fn},
  location,history:{replaceState:(s,t,h)=>location.hash=h},addEventListener:(k,fn)=>winEvents[k]=fn,setTimeout,clearTimeout,Intl,Date,crypto:{randomUUID:()=> 'nonce-1'},confirm:()=>true,
  FormData:class{constructor(form){this.v=form.values||{}}get(k){return this.v[k]??null}has(k){return k in this.v}}};
  ctx.window=ctx;vm.createContext(ctx);new vm.Script(source).runInContext(ctx);
  const click=async dataset=>events.click({target:{closest:()=>({dataset})}});
- const submit=async (id,values)=>events.submit({target:{id,values,dataset:{quoteId:values.quoteId},querySelector:()=>el('submit')},preventDefault(){}});
+ const submit=async (id,values)=>events.submit({target:{id,values,dataset:{quoteId:values.quoteId,id:values.recordId},querySelector:()=>el('submit')},preventDefault(){}});
  return {ctx,el,location,winEvents,calls,click,submit,today,api,change:async (id,value)=>events.change({target:{id,value}}),signOut:()=>{me=null;authEvent('SIGNED_OUT',false)}};
 }
 test('connected client cannot open admin routes and untrusted fields are escaped',async()=>{
@@ -237,4 +237,34 @@ test('signature portal shows only the verified customer records and opens real d
  h.location.hash='#client';h.winEvents.hashchange();await h.click({action:'clientTab',id:'favorites'});assert.match(html(),/Mes favoris/);
  await h.click({action:'clientTab',id:'account'});assert.match(html(),/test@example.invalid/);
  await h.click({action:'clientTab',id:'trips'});await h.click({action:'clientRebook',id:'past-own'});assert.equal(h.location.hash,'#booking/v1');assert.equal(h.calls.length,0);
+});
+
+test('fleet Intelligence adds and completes service, expense, switches periods, and uses the existing vehicle editor',async()=>{
+ const h=harness('admin'),m=[],e=[];let calls=0;
+ h.api.fleetOperations=async()=>({maintenance:m,expenses:e});
+ h.api.recordFleetMaintenance=async p=>{calls++;m.push({...p,id:'m1',completed_on:null,odometer_km:null})};
+ h.api.completeFleetMaintenance=async p=>{calls++;Object.assign(m[0],p)};
+ h.api.recordFleetExpense=async p=>{calls++;e.push({...p,id:'e1'})};
+ h.location.hash='#fleetIntel';await h.ctx.startConnectedIDrive(h.api);
+ const html=()=>h.el('#app').innerHTML;
+ assert.match(html(),/Pilotez votre garage/);
+ await h.click({action:'fiPeriod',id:'90'});assert.match(html(),/data-id="90" aria-pressed="true"/);
+ await h.click({action:'fiTab',id:'maintenance'});await h.click({action:'fiForm',id:'maintenance'});
+ await h.submit('fiMaintenanceForm',{vehicleId:'v1',title:'Vidange',due:h.today,notes:'Atelier'});assert.equal(calls,1);assert.match(html(),/Vidange/);
+ await h.click({action:'fiComplete',id:'m1'});await h.submit('fiCompleteForm',{recordId:'m1',completed:h.today,km:'12345'});assert.equal(calls,2);assert.match(html(),/Effectué/);
+ await h.click({action:'fiTab',id:'expenses'});await h.click({action:'fiForm',id:'expense'});
+ await h.submit('fiExpenseForm',{vehicleId:'v1',category:'maintenance',description:'Huile',date:h.today,amount:'12,50'});assert.equal(calls,3);assert.equal(e[0].amount_cents,1250);
+ await h.click({action:'fiTab',id:'copilot'});assert.match(html(),/Copilote flotte/);
+ await h.click({action:'fiAdd',id:''});assert.equal(h.location.hash,'#fleetAdmin');h.winEvents.hashchange();assert.match(html(),/Ajouter une unité réservable/);
+});
+test('fleet write retry retains operation ID; malicious client cannot open admin routes or invoke operations',async()=>{
+ const a=harness('admin');a.location.hash='#fleetIntel';a.api.fleetOperations=async()=>({maintenance:[],expenses:[]});
+ const attempts=[];a.api.recordFleetExpense=async p=>{attempts.push(p);throw Error('offline')};
+ await a.ctx.startConnectedIDrive(a.api);await a.click({action:'fiTab',id:'expenses'});await a.click({action:'fiForm',id:'expense'});
+ const values={vehicleId:'v1',category:'other',description:'Dépense',date:a.today,amount:'20'};
+ await a.submit('fiExpenseForm',values);await a.submit('fiExpenseForm',{...values,amount:'30'});await a.submit('fiExpenseForm',values);assert.equal(attempts.length,2);assert.deepEqual(attempts[0],attempts[1]);
+ const h=harness();let unauthorized=0;h.api.fleetOperations=async()=>{unauthorized++;return {maintenance:[],expenses:[]}};h.api.fleetPositions=async()=>{unauthorized++};h.api.recordFleetExpense=async()=>{unauthorized++};
+ h.location.hash='#fleetLive';await h.ctx.startConnectedIDrive(h.api);assert.equal(h.location.hash,'#home');
+ h.location.hash='#fleetIntel';h.winEvents.hashchange();assert.equal(h.location.hash,'#home');
+ await h.click({action:'fiForm',id:'expense'});await h.submit('fiExpenseForm',values);assert.equal(unauthorized,0);
 });

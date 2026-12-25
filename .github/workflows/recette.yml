@@ -32,8 +32,39 @@ jobs:
         with:
           node-version: '22'
       - name: Installer Playwright (version fixe)
-        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1 leaflet@1.9.4
       - name: Installer Chromium
         run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Tester les parcours sans Supabase ni Stripe réels
         run: node tests/phase4-browser.cjs
+  fleet-database:
+    name: PostgreSQL — accès flotte, dépenses et GPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: idrive_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d idrive_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: idrive_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schéma de test et migrations SQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/ci_auth_stub.sql
+          for migration in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$migration"; done
+      - name: Vérifier les règles SQL de la flotte (fixtures transactionnelles)
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/fleet_intelligence_assertions.sql

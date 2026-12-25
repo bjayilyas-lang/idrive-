@@ -33,14 +33,15 @@
     const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments,C=root.DriveClient,X=root.DriveExperience;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
     let initialTheme='dark';try{if(localStorage.getItem('idrive-admin-signature-theme')==='light')initialTheme='light'}catch{}
-    const s={clientTab:'overview',clientTripFilter:'all',studioTheme:initialTheme,studioChartDay:'',reservationView:'list',planningDay:parisToday(),planningStatus:'',planningVehicle:'',fleetAdminState:'',fleetAdminBrand:'',me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
+    const I=root.DriveFleetIntel,M=root.DriveFleetMap;let stopFleetMap=null;
+    const s={fiTab:'overview',fiPeriod:30,fiVehicle:'',fiBin:-1,fiForm:'',fiComplete:'',fiOps:{maintenance:[],expenses:[]},fiError:'Chargement du registre…',fiAttempt:null,clientTab:'overview',clientTripFilter:'all',studioTheme:initialTheme,studioChartDay:'',reservationView:'list',planningDay:parisToday(),planningStatus:'',planningVehicle:'',fleetAdminState:'',fleetAdminBrand:'',me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
       filter:{query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false},
       availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map(),testPayments:[],paymentError:'Chargement des paiements…'};
     const studioAnimatedCounts=new Map();
     let guest=null,guestIntent=null,filterSeq=0,lastSync='',planningQuery='',fleetAdminQuery='';
     if(X&&root.DriveFleet)guest=X.guestController({rows:X.reference(root.DriveFleet,true),photo:carArt,credit:root.DriveMedia.credit,today:parisToday,addDays:core.addDays,onLogin:intent=>{guestIntent=intent;s.authMode='login';history.replaceState(null,'','#login');renderAuth()}});
     function openGuest(){if(!guest||s.recovery)return false;const route=(location.hash||'#home').slice(1).split('/')[0]||'home';if(!['home','fleet','vehicle','compare'].includes(route)){history.replaceState(null,'','#login');return false}guest.start();return true}
-    const studioRoutes=['admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'];
+    const studioRoutes=['admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
       const ordered=[...s.data.vehicles].sort((a,b)=>Number(b.is_active)-Number(a.is_active)||String(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'fr'));
@@ -53,7 +54,7 @@
     const ownQuotes=()=>s.me?.role==='client'?s.manualQuotes.filter(q=>q.customer_id===s.me.id):[];
     const ownLedger=()=>s.me?.role==='client'?s.testPayments.filter(p=>ownRows().some(r=>r.id===p.reservation_id)&&p.customer_id===s.me.id):[];
     const clientTrip=id=>ownRows().find(r=>r.id===id);
-    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
+    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
     const errorText=e=>e?.code==='23P01'?'Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.':
       e?.code==='42501'?'Cette opération n’est pas autorisée pour votre compte.':
       e?.code==='P3301'?'Cette proposition a changé ou n’est plus disponible. Actualisez les devis.':
@@ -62,6 +63,7 @@
       e?.code==='22023'?'Les dates, options ou disponibilités ne sont plus valides. Vérifiez votre demande.':
       'L’opération n’a pas pu être confirmée. Vérifiez la connexion et réessayez.';
     function clearSession(){
+      stopFleetMap?.();stopFleetMap=null;s.fiTab='overview';s.fiPeriod=30;s.fiVehicle='';s.fiBin=-1;s.fiForm='';s.fiComplete='';s.fiOps={maintenance:[],expenses:[]};s.fiError='Chargement du registre…';s.fiAttempt=null;
       guestIntent=null;guest?.stop();studioAnimatedCounts.clear();lastSync='';planningQuery='';fleetAdminQuery='';s.filter={query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.studioVehicle='';s.studioPeriod=7;s.clientTab='overview';s.clientTripFilter='all';s.studioChartDay='';s.reservationView='list';s.week=parisToday();s.planningDay=s.week;s.planningStatus='';s.planningVehicle='';s.fleetAdminState='';s.fleetAdminBrand='';s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
       $('#app').innerHTML='';$('#chatPanel').innerHTML='';
     }
@@ -69,7 +71,7 @@
     function authNotice(message){s.authNotice=message;const el=$('#authNotice');if(el)el.textContent=message}
     function currentRoute(){
       const [route,id]=(location.hash||'').slice(1).split('/');
-      return {route:route==='overview'?'admin':route|| (isAdmin()?'admin':'home'),id:id||''};
+      return {route:route==='overview'?'admin':route==='live'&&isAdmin()?'fleetLive':route==='analytics'&&isAdmin()?'fleetIntel':route|| (isAdmin()?'admin':'home'),id:id||''};
     }
     function navigate(route,id=''){
       if(!routeAllowed(route))return;
@@ -89,6 +91,8 @@
         let quotes=[],quoteError='';
         try{quotes=await api.manualQuotes();if(!Array.isArray(quotes))throw Error('invalid quotes')}
         catch(e){quotes=[];quoteError=['42P01','PGRST205','PGRST202'].includes(e?.code)?'La migration Supabase phase 3.3 doit encore être activée.':'Devis temporairement indisponibles. Actualisez pour réessayer.'}
+        let ops={maintenance:[],expenses:[]},opsError='';
+        if(me.role==='admin'&&I){try{ops=await api.fleetOperations();if(!Array.isArray(ops.maintenance)||!Array.isArray(ops.expenses))throw Error('invalid fleet operations')}catch(e){ops={maintenance:[],expenses:[]};opsError=['42P01','PGRST205','PGRST202'].includes(e?.code)?'Migration Flotte intelligente à appliquer sur Supabase.':'Registre entretien / dépenses indisponible.'}}
         let paymentRows=[],paymentError='';
         try{paymentRows=await api.testPayments();if(!Array.isArray(paymentRows))throw Error('invalid payments')}
         catch(e){paymentRows=[];paymentError=['42P01','PGRST205','PGRST202'].includes(e?.code)?'La migration des paiements de test doit encore être activée.':'Suivi des paiements temporairement indisponible.'}
@@ -97,7 +101,7 @@
         let availability=null;
         if(wasFiltered){try{availability=new Set(await api.availability(s.filter.start,s.filter.end,s.filter.city))}catch{s.notice='Disponibilité à revérifier.'}}
         if(token!==s.generation||s.recovery)return;
-        guest?.stop();s.me=me;s.data=values;lastSync=new Date().toISOString();if(guestIntent){const intent=guestIntent;guestIntent=null;const car=values.vehicles.find(v=>v.id===intent.id&&v.is_active);if(me.role==='client'&&car){s.filter.start=intent.start;s.filter.end=intent.end;history.replaceState(null,'','#'+(car.on_request?'quoteRequest':'booking')+'/'+car.id)}else history.replaceState(null,'',me.role==='admin'?'#admin':'#fleet')}else if(location.hash==='#login')history.replaceState(null,'',me.role==='admin'?'#admin':'#home');s.manualQuotes=quotes;s.manualError=quoteError;s.testPayments=paymentRows;s.paymentError=paymentError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
+        guest?.stop();s.me=me;s.data=values;lastSync=new Date().toISOString();if(guestIntent){const intent=guestIntent;guestIntent=null;const car=values.vehicles.find(v=>v.id===intent.id&&v.is_active);if(me.role==='client'&&car){s.filter.start=intent.start;s.filter.end=intent.end;history.replaceState(null,'','#'+(car.on_request?'quoteRequest':'booking')+'/'+car.id)}else history.replaceState(null,'',me.role==='admin'?'#admin':'#fleet')}else if(location.hash==='#login')history.replaceState(null,'',me.role==='admin'?'#admin':'#home');s.fiOps=ops;s.fiError=opsError;if(s.fiAttempt&&!opsError){const a=s.fiAttempt,rows=a.mode==='expense'?ops.expenses:ops.maintenance;if(rows.some(r=>r.id===a.payload.id&&(a.mode!=='complete'||r.completed_on===a.payload.completed_on&&r.odometer_km===a.payload.odometer_km)))s.fiAttempt=null;}s.manualQuotes=quotes;s.manualError=quoteError;s.testPayments=paymentRows;s.paymentError=paymentError;s.availability=availability;s.reservationDetail=null;s.compare=s.compare.filter(id=>getCar(id));render();
       }catch(e){
         if(token!==s.generation)return;
         if(clearOnError||!verified||!s.me){clearSession();s.authNotice='Connexion ou profil indisponible. Réessayez ; aucun accès démo n’est ouvert.';renderAuth()}
@@ -105,6 +109,7 @@
       }
     }
     function renderAuth(){
+      stopFleetMap?.();stopFleetMap=null;
       $('#loader').classList.add('hide');$('#loginGate').classList.remove('hide');$('#app').innerHTML='';
       const signUp=s.authMode==='signup',reset=s.authMode==='reset',recovery=s.recovery;
       $('#loginGate').innerHTML=`<div class="loginCard">
@@ -331,11 +336,11 @@
       <label class="connectedCheck"><input name="active" type="checkbox" ${edit.is_active!==false?'checked':''}> Visible au catalogue</label><label class="connectedCheck"><input name="on_request" type="checkbox" ${edit.on_request?'checked':''}> Prestation sur devis (non réservable en ligne)</label><div class="bookNav"><button type="button" class="ghost clickable" data-action="vehicleClose">Annuler</button><button class="primary grad clickable" type="submit">Enregistrer</button></div></form></div>`:'';
       const labels={available:'Disponible',occupied:'Réservé',pending:'En attente',quote:'Sur devis',inactive:'Hors catalogue'},statuses={available:'confirmed',occupied:'occupied',pending:'pending',quote:'muted',inactive:'cancelled'};
       const stateButtons=[['','Tous les véhicules'],...Object.entries(labels)].map(([key,label])=>`<button class="signature-fleet-filter ${key||'all'}" data-action="fleetAdminState" data-id="${key}" aria-pressed="${s.fleetAdminState===key}"><span>${esc(label)}</span><strong>${key?all.filter(x=>x.key===key).length:all.length}</strong></button>`).join('');
-      return `<div class="sectionHead"><div><h2>Garage iDrive</h2><p>Gérez vos véhicules, leurs disponibilités et leurs fiches depuis une galerie visuelle.</p></div><button class="primary grad clickable" data-action="vehicleNew">+ Ajouter un véhicule</button></div>${form}
+      return `<div class="sectionHead"><div><h2>Garage iDrive</h2><p>Gérez vos véhicules, leurs disponibilités et leurs fiches depuis une galerie visuelle.</p></div><div class="fi-gallery-links"><button class="studio-button" data-go="fleetIntel">Flotte intelligente ↗</button><button class="primary grad clickable" data-action="vehicleNew">+ Ajouter un véhicule</button></div></div>${form}
       <div class="signature-fleet-filters" role="group" aria-label="Filtrer par disponibilité">${stateButtons}</div>
       <form id="fleetAdminFilter" class="glass signature-plan-filter"><div class="field"><label for="fleetAdminQuery">Rechercher dans la flotte</label><input id="fleetAdminQuery" name="query" value="${esc(fleetAdminQuery)}" maxlength="120" placeholder="Marque, modèle, ville…"></div><div class="field"><label for="fleetAdminBrand">Marque</label><select id="fleetAdminBrand" name="brand"><option value="">Toutes les marques</option>${[...new Set(all.map(x=>x.v.brand))].sort().map(b=>`<option value="${esc(b)}" ${s.fleetAdminBrand===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div><button class="primary grad" type="submit">Filtrer</button><button type="button" class="ghost" data-action="fleetAdminReset">Réinitialiser</button></form>
       <p class="reservationMeta" role="status">${filtered.length} sur ${all.length} véhicule(s) · état au ${esc(shortDate(today))}</p>
-      <div class="signature-fleet-gallery">${filtered.map(({v,key,active,next})=>`<article class="studio-panel signature-fleet-card"><div class="signature-fleet-image">${carArt(v)}<span class="studio-status ${statuses[key]}">${labels[key]}</span></div><div class="signature-fleet-body"><div class="signature-fleet-title"><div><h3>${esc(v.brand+' '+v.model)}</h3><p>${esc(v.city)} · ${esc(v.category)}</p></div><strong>${esc(priceText(v))}</strong></div><div class="signature-fleet-specs"><span>${esc(v.fuel||'—')}</span><span>${esc(v.transmission||'—')}</span><span>${esc(v.seats||'—')} places</span></div><div class="signature-fleet-next"><small>${active.length?'Créneau en cours':next?'Prochain créneau':'Planning'}</small><b>${active.length?esc(shortDate(active[0].start_date)+' → '+shortDate(active[0].end_date)):next?esc(shortDate(next.start_date)+' → '+shortDate(next.end_date)):'Aucun créneau à venir'}</b></div><div class="signature-fleet-card-actions"><button class="studio-button" data-edit="${esc(v.id)}">Modifier</button><button class="studio-button" data-action="dashboardPlanningVehicle" data-id="${esc(v.id)}">Planning</button>${v.is_active?`<button class="studio-button" data-x-studio data-vehicle-id="${esc(v.id)}" aria-label="Photos de ${esc(v.brand+' '+v.model)}">Photos ↗</button>`:''}</div></div></article>`).join('')||'<p>Aucun véhicule correspondant. Modifiez les filtres ou ajoutez un véhicule.</p>'}</div>`;
+      <div class="signature-fleet-gallery">${filtered.map(({v,key,active,next})=>`<article class="studio-panel signature-fleet-card"><div class="signature-fleet-image">${carArt(v)}<span class="studio-status ${statuses[key]}">${labels[key]}</span></div><div class="signature-fleet-body"><div class="signature-fleet-title"><div><h3>${esc(v.brand+' '+v.model)}</h3><p>${esc(v.city)} · ${esc(v.category)}</p></div><strong>${esc(priceText(v))}</strong></div><div class="signature-fleet-specs"><span>${esc(v.fuel||'—')}</span><span>${esc(v.transmission||'—')}</span><span>${esc(v.seats||'—')} places</span></div><div class="signature-fleet-next"><small>${active.length?'Créneau en cours':next?'Prochain créneau':'Planning'}</small><b>${active.length?esc(shortDate(active[0].start_date)+' → '+shortDate(active[0].end_date)):next?esc(shortDate(next.start_date)+' → '+shortDate(next.end_date)):'Aucun créneau à venir'}</b></div><div class="signature-fleet-card-actions"><button class="studio-button" data-edit="${esc(v.id)}">Modifier</button><button class="studio-button" data-action="fiVehicle" data-id="${esc(v.id)}">Dossier</button><button class="studio-button" data-action="dashboardPlanningVehicle" data-id="${esc(v.id)}">Planning</button>${v.is_active?`<button class="studio-button" data-x-studio data-vehicle-id="${esc(v.id)}" aria-label="Photos de ${esc(v.brand+' '+v.model)}">Photos ↗</button>`:''}</div></div></article>`).join('')||'<p>Aucun véhicule correspondant. Modifiez les filtres ou ajoutez un véhicule.</p>'}</div>`;
     }
     let studioObserver=null;
     function animateStudio(){
@@ -352,20 +357,26 @@
       document.querySelectorAll('.adminSignature .studio-panel').forEach(el=>studioObserver.observe(el));
     }
     function render(){
+      stopFleetMap?.();stopFleetMap=null;
       if(!s.me||s.recovery){renderAuth();return}
       X?.setStudioRows(activeCars());
       let {route,id}=currentRoute();
       if(!routeAllowed(route)){route=isAdmin()?'admin':'home';id='';history.replaceState(null,'','#'+route)}
       if((['vehicle','booking','quoteRequest'].includes(route))&&(!id||!getCar(id))){route='fleet';id='';history.replaceState(null,'','#fleet')}
+      if(route==='fleetLive'&&location.hash!=='#fleetLive'){id='';history.replaceState(null,'','#fleetLive')}
+      if(route==='fleetIntel'&&location.hash==='#analytics')history.replaceState(null,'','#fleetIntel');
       if(route==='booking'&&(s.route!==route||s.routeId!==id))newDraft(id);
       s.route=route;s.routeId=id;
       const views={home,fleet,vehicle:()=>vehicle(id),booking:()=>booking(id),compare,client,admin,reservations,planning,fleetAdmin,
+        fleetIntel:()=>I?I.page(s.data,s.fiOps,{today:parisToday(),length:s.fiPeriod,tab:s.fiTab,vehicleId:s.fiVehicle,bin:s.fiBin,form:s.fiForm,completeId:s.fiComplete,error:s.fiError,photo:carArt}):'<p>Module indisponible.</p>',
+        fleetLive:()=>M?M.page(api.preview===true):'<p>Module indisponible.</p>',
         payments:()=>payments.list(isAdmin()?s.data.reservations:ownRows(),isAdmin()?s.testPayments:ownLedger(),{admin:isAdmin(),enabled:api.stripeTestEnabled===true,error:s.paymentError,today:parisToday()}),
         quotes:()=>manual.list(isAdmin()?s.manualQuotes:ownQuotes(),{admin:isAdmin(),today:parisToday(),error:s.manualError,filter:s.manualFilter}),
         quoteRequest:()=>manual.requestForm(getCar(id),{today:parisToday(),start:s.filter.start,end:s.filter.end,error:s.manualError,attempt:s.manualAttempts.get(id)}),
         quoteDocument:()=>manual.documentView('quote',(isAdmin()?s.manualQuotes:ownQuotes()).find(q=>q.id===id&&q.total_cents!=null),{today:parisToday(),admin:isAdmin()}),
         reservationDocument:()=>manual.documentView('reservation',(isAdmin()?s.data.reservations:ownRows()).find(r=>r.id===id),{today:parisToday(),admin:isAdmin()})};
       $('#loginGate').classList.add('hide');$('#loader').classList.add('hide');$('#app').innerHTML=shell(views[route]());animateStudio();
+      if(route==='fleetLive'&&isAdmin()&&M){const uid=s.me.id;stopFleetMap=M.mount(document.querySelector('.fleetLive'),{data:s.data,today:parisToday,fetchPositions:()=>api.fleetPositions(),photo:carArt,preview:api.preview===true,isCurrent:()=>s.me?.id===uid&&isAdmin()&&s.route==='fleetLive'&&location.hash==='#fleetLive'});}
     }
     async function filterSubmit(form){
       const values=new FormData(form),start=String(values.get('start')),end=String(values.get('end')),city=String(values.get('city')||'');
@@ -492,6 +503,32 @@
       catch(e){if(s.me?.id===uid)toast(errorText(e))}
       finally{s.busy=false}
     }
+    async function fleetIntelSubmit(form){
+      if(!I||!isAdmin()||s.route!=='fleetIntel'||s.fiError||s.busy)return;
+      const f=new FormData(form),today=parisToday(),str=k=>String(f.get(k)||'').trim();
+      let mode,payload,success,fn;
+      if(form.id==='fiMaintenanceForm'&&s.fiForm==='maintenance'){
+        mode='maintenance';payload={vehicle_id:str('vehicleId'),title:str('title'),due_on:str('due'),notes:str('notes')};
+        if(!getCar(payload.vehicle_id)||!I.validService(payload,today)){toast('Vérifiez l’intervention, le véhicule et la date.');return}
+        success='Entretien planifié.';fn=p=>api.recordFleetMaintenance(p);
+      }else if(form.id==='fiExpenseForm'&&s.fiForm==='expense'){
+        mode='expense';payload={vehicle_id:str('vehicleId'),category:str('category'),description:str('description'),incurred_on:str('date'),amount_cents:I.parseAmount(str('amount'))};
+        if(!getCar(payload.vehicle_id)||!I.validExpense(payload,today)){toast('Vérifiez le montant exact, le véhicule et la date.');return}
+        success='Dépense enregistrée.';fn=p=>api.recordFleetExpense(p);
+      }else if(form.id==='fiCompleteForm'&&s.fiForm==='complete'){
+        const id=form.dataset.id,row=s.fiOps.maintenance.find(r=>r.id===id&&!r.completed_on);
+        mode='complete';payload={id,completed_on:str('completed'),odometer_km:str('km')===''?null:Number(str('km'))};
+        if(!row||id!==s.fiComplete||!I.validCompletion(payload,today)){toast('Vérifiez la date de réalisation et le kilométrage.');return}
+        success='Entretien clôturé.';fn=p=>api.completeFleetMaintenance(p);
+      }else return;
+      const signature=JSON.stringify(payload),attempt=s.fiAttempt;
+      if(attempt&&(attempt.mode!==mode||attempt.signature!==signature)){toast('Une opération précédente est à vérifier. Actualisez le registre ou réessayez exactement la même saisie.');return}
+      if(!attempt){if(!payload.id)payload.id=crypto.randomUUID();s.fiAttempt={mode,signature,payload};}
+      const uid=s.me.id,active=s.fiAttempt;s.busy=true;
+      try{await fn(active.payload);if(s.me?.id!==uid)return;s.fiAttempt=null;s.fiForm='';s.fiComplete='';s.notice=success;await refresh({clearOnError:false})}
+      catch(e){if(s.me?.id===uid){if(['42501','22023','23503','23514'].includes(e?.code)){s.fiAttempt=null;toast('Saisie refusée par le serveur. Vérifiez les données et vos droits.')}else toast('Écriture non confirmée. Réessayez exactement la même saisie ou actualisez le registre.');}}
+      finally{s.busy=false}
+    }
     async function vehicleSubmit(form){
       if(!isAdmin()||!s.editVehicle)return;
       const values=new FormData(form),price=Number(values.get('price')),seats=Number(values.get('seats'));
@@ -511,6 +548,7 @@
     document.addEventListener('input',e=>{if(isAdmin()&&s.route==='admin'&&e.target.id==='studioSearch'){const el=$('#studioSearchResults');if(el)el.innerHTML=root.DriveAdmin.searchResults(s.data,e.target.value.slice(0,120));return}if(e.target.name==='query')liveFleet(e);if(s.me&&s.route==='vehicle'&&['fdStart','fdEnd'].includes(e.target.id)){filterSeq++;s.availability=null;const v=getCar(s.routeId),start=$('#fdStart').value,end=$('#fdEnd').value;const el=$('#vehicleEstimate'),status=$('#vehicleDateStatus');if(el&&v)el.innerHTML=vehicleEstimate(v,start,end);if(status)status.textContent='Vérifiez la disponibilité pour les nouvelles dates.'}});
     document.addEventListener('change',e=>{
       if(liveFleet(e))return;
+      if(isAdmin()&&!s.busy&&s.route==='fleetIntel'&&e.target.id==='fiVehicleSelect'&&getCar(e.target.value)){s.fiVehicle=e.target.value;s.fiTab='vehicle';s.fiBin=-1;s.fiForm='';s.fiComplete='';render();$('#fiVehicleSelect')?.focus?.();return}
       if(isAdmin()&&!s.busy&&s.route==='admin'&&e.target.id==='signatureChartDate'&&root.DriveAdmin.activityDetails(s.data,parisToday(),s.studioPeriod).days.some(d=>d.day===e.target.value)){s.studioChartDay=e.target.value;render();$('#signatureChartDate')?.focus?.();return}
       if(isAdmin()&&!s.busy&&s.route==='planning'&&e.target.id==='planningDate'){const day=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day){s.week=day;s.planningDay=day;render();$('#planningDate')?.focus?.()}return}
       if(isAdmin()&&!s.busy&&s.route==='admin'&&e.target.id==='studioVehicle'&&getCar(e.target.value)){
@@ -522,9 +560,10 @@
       $('#connectedQuote').innerHTML=quoteLine(d);
     });
     document.addEventListener('submit',async e=>{
-      if(!['connectedAuth','fleetFilter','homeSearch','vehicleDates','bookingDates','planningFilter','fleetAdminFilter','vehicleForm','reservationFilter','manualRequestForm','manualFilter'].includes(e.target.id)&&!e.target.id?.startsWith('manualOfferForm-'))return;
+      if(!['connectedAuth','fleetFilter','homeSearch','vehicleDates','bookingDates','planningFilter','fleetAdminFilter','vehicleForm','reservationFilter','manualRequestForm','manualFilter','fiMaintenanceForm','fiExpenseForm','fiCompleteForm'].includes(e.target.id)&&!e.target.id?.startsWith('manualOfferForm-'))return;
       e.preventDefault();if(e.target.id==='connectedAuth'){await submitAuth(e.target);return}
       if(!s.me||s.busy)return;
+      if(['fiMaintenanceForm','fiExpenseForm','fiCompleteForm'].includes(e.target.id)){await fleetIntelSubmit(e.target);return}
       if(isAdmin()&&e.target.id==='planningFilter'&&s.route==='planning'){const f=new FormData(e.target);planningQuery=String(f.get('query')||'').trim().slice(0,120);s.planningStatus=['confirmed','pending'].includes(f.get('status'))?f.get('status'):'';s.planningVehicle='';render();return}
       if(isAdmin()&&e.target.id==='fleetAdminFilter'&&s.route==='fleetAdmin'){const f=new FormData(e.target);fleetAdminQuery=String(f.get('query')||'').trim().slice(0,120);s.fleetAdminBrand=s.data.vehicles.some(v=>v.brand===f.get('brand'))?f.get('brand'):'';render();return}
       if(e.target.id==='reservationFilter'&&['reservations','client'].includes(s.route)){
@@ -549,6 +588,7 @@
       if(d.action==='browseGuest'&&!s.me&&!s.recovery){guestIntent=null;history.replaceState(null,'','#home');openGuest();return}
       if(!s.me)return;
       if(d.action==='logout'){
+        stopFleetMap?.();stopFleetMap=null;
         history.replaceState(null,'','#login');const gen=++s.generation;try{await api.signOut();clearSession();s.authMode='login';s.authNotice='Déconnecté.';renderAuth()}
         catch{if(gen===s.generation){clearSession();s.authNotice='Déconnexion non confirmée. Réessayez la connexion ou fermez le navigateur.';renderAuth()}}return;
       }
@@ -583,6 +623,19 @@
         await mutate(async()=>{await api.review(d.id,d.review);s.reservationDetail=null},'Statut mis à jour.');return;
       }
       if(isAdmin()){
+        if(I){
+          if((d.action==='fiVehicle'&&['fleetIntel','fleetAdmin'].includes(s.route)||d.action==='fiGpsVehicle'&&s.route==='fleetLive')&&getCar(d.id)){s.fiVehicle=d.id;s.fiTab='vehicle';s.fiBin=-1;s.fiForm='';s.fiComplete='';navigate('fleetIntel');return}
+          if(s.route==='fleetIntel'){
+            if(d.action==='fiTab'&&['overview','vehicle','maintenance','expenses','copilot'].includes(d.id)){s.fiTab=d.id;s.fiForm='';s.fiComplete='';s.fiBin=-1;render();return}
+            if(d.action==='fiPeriod'&&[30,90,365].includes(Number(d.id))){s.fiPeriod=Number(d.id);s.fiBin=-1;render();return}
+            if(d.action==='fiChart'&&Number.isInteger(Number(d.id))&&Number(d.id)>=0&&Number(d.id)<12){s.fiBin=Number(d.id);render();$('#app button[data-action="fiChart"][data-id="'+s.fiBin+'"]')?.focus?.();return}
+            if(d.action==='fiAdd'){s.editVehicle={is_active:true,color:'#7c8189',seats:5};navigate('fleetAdmin');return}
+            if(d.action==='fiEdit'&&getCar(d.id)){s.editVehicle={...getCar(d.id)};navigate('fleetAdmin');return}
+            if(d.action==='fiForm'&&!s.fiError&&s.data.vehicles.length&&['maintenance','expense'].includes(d.id)){s.fiForm=d.id;s.fiComplete='';render();$('.fi-entry')?.scrollIntoView?.({block:'nearest'});return}
+            if(d.action==='fiComplete'&&!s.fiError&&s.fiOps.maintenance.some(r=>r.id===d.id&&!r.completed_on)){s.fiForm='complete';s.fiComplete=d.id;render();$('.fi-entry')?.scrollIntoView?.({block:'nearest'});return}
+            if(d.action==='fiCloseForm'){if(s.fiAttempt){toast('Une écriture reste à vérifier. Actualisez le registre avant de fermer la saisie.');return}s.fiForm='';s.fiComplete='';render();return}
+          }
+        }
         if(d.action==='studioTheme'&&studioRoutes.includes(s.route)){s.studioTheme=s.studioTheme==='dark'?'light':'dark';try{localStorage.setItem('idrive-admin-signature-theme',s.studioTheme)}catch{}render();$('#app button[data-action="studioTheme"]')?.focus();return}
         if(d.action==='studioResView'&&s.route==='reservations'&&['list','board'].includes(d.id)){s.reservationView=d.id;render();return}
         if(d.action==='studioExportReservations'&&s.route==='reservations'){const blob=new Blob([root.DriveAdmin.reservationCsv(reservationFilter(s.data.reservations,s.reservationFilter,true),s.data.vehicles)],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='idrive-reservations-'+parisToday()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
@@ -607,13 +660,13 @@
       }
     });
     window.addEventListener('hashchange',()=>{filterSeq++;if(s.me){s.notice='';s.reservationDetail=null;render();window.scrollTo?.(0,0)}else if(guest&&!s.recovery){if(location.hash==='#login'){guest.stop();renderAuth()}else if(!openGuest())renderAuth()}});
-    window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!['booking','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(s.route))void refresh({clearOnError:false})});
+    window.addEventListener('focus',()=>{if(s.me&&!s.busy&&!s.editVehicle&&!s.fiForm&&!['fleetLive','booking','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(s.route))void refresh({clearOnError:false})});
     api.onAuthChange((event,hasSession)=>{
       if(event==='PASSWORD_RECOVERY'){clearSession();s.recovery=true;s.authNotice='Choisissez un nouveau mot de passe.';renderAuth();return}
       if(event==='SIGNED_OUT'){clearSession();s.recovery=false;s.authMode='login';renderAuth();return}
       if((event==='SIGNED_IN'||event==='USER_UPDATED')&&hasSession&&!s.recovery&&!s.authBusy)setTimeout(()=>void refresh(),0);
     });
-    if(typeof window.setInterval==='function'&&typeof document.visibilityState==='string')window.setInterval(()=>{if(s.me&&(isAdmin()?['admin','reservations','planning','fleetAdmin'].includes(s.route):s.route==='client')&&!s.busy&&!s.editVehicle&&!s.reservationDetail&&document.visibilityState==='visible'&&!document.activeElement?.matches?.('input,select,textarea,button')&&!document.querySelector?.('dialog[open]'))void refresh({clearOnError:false})},30000);
+    if(typeof window.setInterval==='function'&&typeof document.visibilityState==='string')window.setInterval(()=>{if(s.me&&(isAdmin()?['admin','reservations','planning','fleetAdmin','fleetIntel'].includes(s.route):s.route==='client')&&!s.busy&&!s.editVehicle&&!s.fiForm&&!s.reservationDetail&&document.visibilityState==='visible'&&!document.activeElement?.matches?.('input,select,textarea,button')&&!document.querySelector?.('dialog[open]'))void refresh({clearOnError:false})},30000);
     $('#chatOpen').hidden=true;$('#chatPanel').hidden=true;$('#loader').classList.add('hide');
     document.body.classList.add('connectedMode');
     return refresh();
