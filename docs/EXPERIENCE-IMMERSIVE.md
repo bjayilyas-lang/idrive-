@@ -19,3 +19,11 @@ Tests Node et Chromium : parcours invité/client/admin à 1440, 768, 390 et 320 
 1. Expérience immersive : montrer l'aperçu, attendre validation explicite avant fusion.
 2. Administration nouvelle génération : après validation du lot 1.
 3. Fonctionnalités client : après validation du lot 2.
+
+### Révision Signature — après retour du propriétaire (25 décembre 2026)
+
+- Vitrine par défaut graphite, champagne et ivoire, boutons arrondis et nouvelle composition photographique. Thème clair toujours sélectionnable et mémorisé.
+- L'accueil lance automatiquement la séquence de quatre voitures réelles (animation de cadrage, apparition et changement toutes les 6,5 s). Pause et navigation manuelles, arrêt si onglet masqué, préférence système de réduction des animations respectée, pas de son. Ce n'est pas une vidéo filmée.
+- Showroom 360° accessible depuis l'accueil et les fiches : **étude de sportive originale**, distincte de toute voiture photographiée. Rendu 3D natif WebGL et secours logiciel sans CDN ni données transmises ; rotation, angles, zoom, portes articulées, coupe de l'habitacle, phares et teintes. Cette étude ne représente pas exactement l'Audi ou un autre modèle commercial de la flotte. Les photos réelles sont séparées. Pour le prochain niveau de fidélité, prévoir des modèles GLB/GLTF autorisés et riggés ou prises de vue 360° autorisées.
+- Recette : tests Node des changements de géométrie, du rendu logiciel et de la couleur ; scénarios Chromium des thèmes, des commandes du showroom, du défilement automatique et des anciens parcours.
+- La prévisualisation isolée reste sans connexion ni paiement ; aucune fusion de la PR ou publication production sans validation. Les droits d'exploitation des photos de référence doivent être confirmés avant publication commerciale.
