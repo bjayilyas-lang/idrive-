@@ -92,3 +92,12 @@ dépenses, diagrammes, copilote de gestion et carte aérienne IGN avec simulatio
 GPS distincte. La migration additive prépare des registres réservés à l’administration
 et une lecture de dernières positions autorisées ; aucun GPS réel n’est connecté.
 Voir [docs/FLEET-INTELLIGENCE.md](docs/FLEET-INTELLIGENCE.md).
+
+## Phase 7.1 — Business Center (aperçu)
+
+`preview-business.html` offre le cockpit financier liquid glass, rapprochement des
+encaissements déclarés et charges payées, cautions séparées, objectifs, prévisions
+contractuelles et rapport mensuel exportable. `preview-client-test.html` offre un
+compte public **isolé** et une simulation de réservation/acompte sans paiement.
+Ni Stripe live, ni facturation fiscale, ni migration de production activée.
+Voir [docs/BUSINESS-CENTER.md](docs/BUSINESS-CENTER.md).
