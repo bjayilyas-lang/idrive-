@@ -71,6 +71,23 @@
     return {
       identity,data,
       stripeTestEnabled:config.stripeTestEnabled===true,
+      async businessOperations(){
+        const [entries,invoices,goals]=await Promise.all([
+          pages(()=>client.from('business_cash_entries').select('id,kind,reservation_id,original_id,category,amount_cents,movement_on,reference,description,method,created_at')),
+          pages(()=>client.from('business_invoice_refs').select('id,reservation_id,invoice_number,issued_on,amount_cents,created_at')),
+          pages(()=>client.from('business_month_goals').select('month_on,amount_cents,request_id,updated_at'),'month_on')
+        ]);
+        return {entries,invoices,goals};
+      },
+      async recordBusinessCash(p){
+        return rpc('record_business_cash',{p_id:p.id,p_kind:p.kind,p_reservation_id:p.reservation_id,p_original_id:p.original_id,p_category:p.category,p_amount_cents:p.amount_cents,p_movement_on:p.movement_on,p_reference:p.reference,p_description:p.description,p_method:p.method});
+      },
+      async recordBusinessInvoice(p){
+        return rpc('record_business_invoice',{p_id:p.id,p_reservation_id:p.reservation_id,p_invoice_number:p.invoice_number,p_issued_on:p.issued_on});
+      },
+      async setBusinessGoal(p){
+        return rpc('set_business_goal',{p_request_id:p.id,p_month_on:p.month_on,p_amount_cents:p.amount_cents,p_expected:p.expected});
+      },
       async fleetOperations(){
         const [maintenance,expenses]=await Promise.all([
           pages(()=>client.from('fleet_maintenance').select('id,vehicle_id,title,due_on,completed_on,odometer_km,notes,created_at')),
