@@ -19,3 +19,84 @@
  .adminStudio .studio-donutrow{flex-wrap:wrap}
  .adminStudio .studio-top>div:first-child,.adminStudio .studio-intro>div{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Phase immersive : une identité automobile plus visuelle, mêmes données et routes. */
+.x-nav-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.x-nav-end>.primary{white-space:nowrap;min-height:44px}
+.x-theme-toggle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;border:1px solid var(--x-border);border-radius:12px;background:var(--paper2);color:var(--ink);font-weight:750;font-size:12px;white-space:nowrap}
+.x-theme-toggle span:first-child{font-size:21px;line-height:1;font-family:system-ui}
+.x-cinematic{display:flex;align-items:center;min-height:clamp(475px,49vw,660px);background:#101725;border-radius:26px;overflow:hidden;position:relative}
+.x-cinematic .x-hero-media{position:absolute;inset:0 0 0 25%;width:75%;height:100%;isolation:isolate}
+.x-cinematic .x-hero-media:after{z-index:1;background:linear-gradient(90deg,#101725 0%,rgba(16,23,37,.9) 12%,rgba(16,23,37,.42) 38%,transparent 67%),linear-gradient(0deg,#101725d4,transparent 36%);}
+.x-hero-slide{position:absolute;inset:0;animation:x-cinema-in .55s ease both}
+.x-hero-slide[hidden]{display:none!important}
+.x-hero-slide>.vehicle-media{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.x-hero-slide .vehicle-photo{object-fit:cover;object-position:58% center}
+.x-cinematic .x-hero-content{background:transparent;position:relative;max-width:57%;padding:clamp(32px,5.4vw,82px);z-index:2;pointer-events:none}
+.x-cinematic .x-hero-content>*{pointer-events:auto}
+.x-cinematic .x-eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.x-cinematic .x-hero h1,.x-cinematic h1{font-size:clamp(51px,6.6vw,99px);line-height:.98;text-shadow:0 4px 30px #0004}
+.x-cinematic .x-hero-car{z-index:3;left:auto;right:24px;bottom:24px;width:min(385px,68%);background:#101725df}
+.x-cinematic .x-hero-car .x-icon{background:#fff;color:#0d1324}
+.x-cinema-controls{display:flex;align-items:center;gap:6px;position:absolute;left:clamp(32px,5.4vw,82px);bottom:25px;z-index:4;color:#fff}
+.x-cinema-controls button,.x-gallery-arrow{display:grid;place-items:center;min-width:43px;min-height:43px;padding:0;line-height:1;border:1px solid #ffffff50;border-radius:50%;background:#101725bc;color:#fff;font-size:23px}
+.x-cinema-controls button[data-x-cinema-play]{font-size:15px}
+.x-cinema-controls button:hover,.x-gallery-arrow:hover{background:#101725}
+.x-cinema-label{font-variant-numeric:tabular-nums;color:#e3e7ed;font-size:12px;font-weight:700;margin-right:8px}
+.x-cinematic-search{position:relative;margin:18px 0 0}
+.x-showroom{min-width:0}
+.x-showroom .x-gallery{border-radius:17px;background:#151e30;touch-action:pan-y}
+.x-showroom .x-gallery-photo{height:clamp(250px,46vw,535px)}
+.x-showroom .x-gallery-photo .vehicle-media{background:#151e30}
+.x-showroom .x-gallery-photo img{object-fit:contain}
+.x-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3}
+.x-gallery-prev{left:10px}.x-gallery-next{right:10px}
+.x-gallery-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.x-gallery-modes{display:flex;flex-wrap:wrap;gap:6px}
+.x-gallery-modes button{min-height:38px;border:1px solid var(--x-border);background:var(--paper);color:var(--ink);font-size:12px;font-weight:750;padding:7px 12px;border-radius:9px}
+.x-gallery-modes button[aria-pressed=true]{background:var(--x-navy);color:#fff;border-color:var(--x-navy)}
+.x-gallery-toolbar>span{font-size:11px;color:var(--x-muted);text-align:right}
+.x-thumbnails{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(83px,1fr);gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.x-thumbnails button{min-width:0;scroll-snap-align:start;padding:4px;border:2px solid transparent;border-radius:10px;background:var(--paper);color:var(--ink);text-align:left}
+.x-thumbnails button[aria-pressed=true]{border-color:#f4521e}
+.x-thumbnails img{width:100%;height:64px;object-fit:cover;border-radius:6px;display:block;background:var(--paper)}
+.x-thumbnails span{font-size:10px;display:block;white-space:normal;line-height:1.3;padding:4px 2px}
+.x-showroom .x-gallery-foot{font-size:11px}
+@keyframes x-cinema-in{from{opacity:.55;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
+@media(min-width:1000px){.x-cinematic .x-hero-content{padding-bottom:100px}}
+@media(max-width:950px){.x-theme-label{display:none}.x-cinematic .x-hero-content{max-width:65%;padding:clamp(26px,4vw,45px);padding-bottom:85px}.x-cinematic .x-hero-car{right:16px;bottom:16px;width:min(315px,57%)}.x-cinema-controls{left:clamp(26px,4vw,45px);bottom:19px}}
+@media(max-width:680px){
+ .x-nav{gap:8px}.x-nav-end{gap:6px}.x-nav-end>.primary{padding:9px 13px;font-size:12px}.x-theme-toggle{min-width:40px;padding:7px}
+ .x-cinematic{display:flex;flex-direction:column;align-items:stretch;min-height:0;border-radius:21px}
+ .x-cinematic .x-hero-media{position:relative;inset:auto;width:100%;height:clamp(250px,66vw,390px);order:0}
+ .x-cinematic .x-hero-media:after{background:linear-gradient(0deg,#101725 0%,#10172555 28%,transparent 64%)}
+ .x-hero-slide .vehicle-photo{object-position:center}
+ .x-cinematic .x-hero-content{order:1;max-width:none;padding:17px 20px 70px;gap:0}
+ .x-cinematic h1{font-size:clamp(42px,12vw,70px);margin-bottom:15px}
+ .x-cinematic .x-eyebrow{margin-bottom:13px;font-size:10px}
+ .x-cinematic .x-lead{font-size:14px;line-height:1.5;margin-bottom:20px}
+ .x-cinematic .x-hero-car{left:12px;right:12px;bottom:10px;width:auto;padding:10px 12px;border-radius:12px}
+ .x-cinematic .x-hero-car strong{font-size:17px}.x-cinematic .x-hero-car small,.x-cinematic .x-hero-car span{font-size:10px}
+ .x-cinema-controls{bottom:15px;left:20px}.x-cinema-controls button{min-height:40px;min-width:40px}
+ .x-cinematic .x-hero-buttons{width:100%;gap:8px}.x-cinematic .x-hero-buttons button{flex:1 1 140px;min-height:46px;padding:10px 12px}
+ .x-gallery-toolbar{align-items:flex-start;flex-wrap:wrap}.x-gallery-toolbar>span{text-align:left}.x-gallery-modes button{min-height:42px}
+ .x-showroom .x-gallery-photo{height:clamp(230px,65vw,410px)}.x-gallery-arrow{min-width:40px;min-height:40px}
+ .x-thumbnails{grid-auto-columns: minmax(94px,30%)}.x-thumbnails img{height:62px}
+ .x-card-photo{height:clamp(200px,58vw,280px)}.x-chiprow button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){.x-hero-slide{animation:none!important}.x-cinematic *, .x-showroom *{scroll-behavior:auto!important}}
+/* Le mode sombre est limité à la vitrine et aux parcours client, pas au Studio admin. */
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)){
+ --cream:#101522;--paper:#202a3a;--paper2:#182131;--ink:#f2f4f8;--ink2:#ccd3df;--muted:#a9b5c8;--line:#394456;--glass:#1a2333;--glassline:#364257;--x-border:#39465c;--x-muted:#b4c0d0;--x-navy:#314057;--shadow:0 20px 50px #0004;--shadowsm:0 6px 20px #0003;background:var(--cream);color:var(--ink);color-scheme:dark
+}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .topbar{background:#151d2bef;border-color:var(--line)}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) :is(.x-card,.x-searchbar,.x-empty,.x-filter,.x-quick button,.catChips button,.x-chiprow button,.x-icon,.vcard,.connectedMobile,.x-detail-status,.x-selection){background:var(--paper2);color:var(--ink);border-color:var(--x-border)}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) :is(.x-chiprow button.active,.catChips button.active,.x-icon[aria-pressed=true]){background:#ce4319;color:#fff}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) :is(.field input,.field select,textarea,.connectedForm input,.connectedForm select,.optionCard,.specItem,.x-deposit,.x-progress li,.x-compare th,.x-compare td,.nav button.active,.favBtn){background:var(--paper);color:var(--ink);border-color:var(--line)}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) :is(.ghost,.x-theme-toggle){color:var(--ink);border-color:var(--x-border)}
+html[data-idrive-theme=dark] .x-cinematic .ghost{color:#fff;border-color:#ffffff50}
+html[data-idrive-theme=dark] .x-cinematic .x-hero-car .x-icon{background:#fff;color:#101725}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .vcardFoot .ghost{background:#314057;color:#fff}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .x-card-brand{color:var(--x-muted)}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .primary.grad{background:#d44315;color:white}
+@media print{.x-cinema-controls,.x-theme-toggle,.x-gallery-arrow,.x-thumbnails,.x-gallery-modes{display:none!important}}

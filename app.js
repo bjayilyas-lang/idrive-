@@ -79,6 +79,7 @@ ${isAdmin?'':'<button class="clickable" data-route="booking">Réserver</button>'
 ${isAdmin?'<button class="clickable" data-route="admin">Admin</button>':'<button class="clickable" data-route="client">Mon espace</button>'}
 </nav>
 <div class="actions">
+${typeof DriveExperience!=='undefined'?DriveExperience.themeButton():''}
 <button class="iconbtn clickable" id="cmdBtn" title="Recherche rapide (⌘K)">⌘</button>
 <button class="iconbtn clickable ${state.favorites.size?'on':''}" id="navFavorites" title="Favoris" aria-label="Afficher les favoris">${state.favorites.size?'♥':'♡'}</button>
 <button class="ghost clickable" id="logoutBtn">Déconnexion</button>

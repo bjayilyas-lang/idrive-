@@ -24,9 +24,19 @@ async function setup(browser,width,role){
 }
 async function client(browser,width){const {page,errors,fit}=await setup(browser,width,'client');try{
  await page.getByRole('heading',{name:'La route. À votre façon.'}).waitFor();await fit('guest home');assert.deepEqual(await page.evaluate(()=>calls),[]);
+ await page.getByRole('button',{name:'Véhicule suivant'}).click();assert.match(await page.locator('.x-cinema-label').innerText(),/2 \/ 4/);assert.match(await page.locator('.x-hero-slide:not([hidden]) .x-hero-car').innerText(),/Huracán/);
+ await page.getByRole('button',{name:'Véhicule précédent'}).click();assert.match(await page.locator('.x-cinema-label').innerText(),/1 \/ 4/);
+ await page.getByRole('button',{name:'Lire le défilé'}).click();await page.getByRole('button',{name:'Mettre le défilé en pause'}).click();
+ await page.getByRole('button',{name:'Mode sombre'}).click();assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'dark');await fit('dark home');
  await page.getByRole('button',{name:'Explorer le catalogue',exact:true}).click();await page.getByLabel('Rechercher un modèle').fill('audi rs3');await page.locator('#xResults .x-card').first().waitFor();assert.equal(await page.locator('#xResults .x-card').count(),4);await fit('guest catalogue');
  await page.locator('#xResults [data-x-compare]').first().click();await page.locator('#xCompareStatus').waitFor({state:'visible'});assert.match(await page.locator('#xCompareStatus').innerText(),/1\/3/);await page.getByRole('link',{name:'Comparer (1)'}).click();await page.locator('.x-compare').waitFor();await fit('guest comparison');
  await page.getByRole('button',{name:'Voir les dates'}).click();await page.locator('#xDates').waitFor();await fit('guest detail');
+ assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'dark');assert.equal(await page.locator('[data-x-frame]').count(),5);
+ let src=await page.locator('.x-gallery-photo img').getAttribute('src');await page.getByRole('button',{name:'Habitacle',exact:true}).click();
+ assert.notEqual(await page.locator('.x-gallery-photo img').getAttribute('src'),src);assert.match(await page.locator('[data-x-gallery-count]').innerText(),/Poste de conduite/);
+ await page.getByRole('button',{name:'Agrandir la photo'}).click();await page.getByRole('dialog',{name:'Photographie agrandie'}).waitFor();await page.getByRole('button',{name:'Fermer la photo'}).click();await page.getByRole('dialog',{name:'Photographie agrandie'}).waitFor({state:'detached'});
+ await page.locator('.x-gallery').focus();await page.keyboard.press('ArrowRight');assert.match(await page.locator('[data-x-gallery-count]').innerText(),/Jante/);
+ await fit('dark showroom');await page.getByRole('button',{name:'Mode sombre'}).click();assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'light');
  const start=await page.locator('#xStart').inputValue(),end=await page.locator('#xEnd').inputValue();assert.match(await page.locator('#xGuestEstimate').innerText(),/30 %/);
  await page.getByRole('button',{name:'Se connecter pour réserver'}).click();assert.deepEqual(await page.evaluate(()=>calls),[]);await page.getByLabel('Email',{exact:true}).fill('test@example.invalid');await page.getByLabel('Mot de passe',{exact:true}).fill('not-real');await page.getByRole('button',{name:'Se connecter',exact:true}).click();
  await page.getByRole('heading',{name:'Dates et véhicule'}).waitFor();assert.equal(await page.locator('#bStart').inputValue(),start);assert.equal(await page.locator('#bEnd').inputValue(),end);await fit('connected booking');assert.equal(await page.evaluate(()=>calls.filter(x=>x==='private').length),1);
