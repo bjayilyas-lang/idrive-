@@ -77,3 +77,10 @@ Automatisation des parcours sur ordinateur et mobile, tests HTTP isolés des fon
 ## Expérience immersive — lot 1 (aperçu)
 
 Prévisualisation autonome : `preview-immersive.html` (sans Supabase ni réservation réelle). Accueil cinématique automatique, showroom photo interactif (268 photographies de référence réparties sur les 38 fiches, angles disponibles uniquement), mode sombre et interactions tactiles. Voir [docs/EXPERIENCE-IMMERSIVE.md](docs/EXPERIENCE-IMMERSIVE.md).
+
+## Expérience Signature — lot 3 (espace client, aperçu)
+
+Prévisualisation autonome : `preview-client.html`. Le portail authentifié propose
+une vue d’ensemble des locations, des filtres, le suivi des dossiers, les favoris,
+des récapitulatifs imprimables, les rappels et l’export calendrier, sans modifier
+les migrations ni activer les paiements réels. Voir [docs/lot3-client-signature.md](docs/lot3-client-signature.md).

@@ -1,0 +1,185 @@
+/* Lot 3 — iDrive Signature client portal. Scoped to customer views; admin stays unchanged. */
+.clientSignature{
+ --c-bg:#f5f2eb;--c-card:#fffdfa;--c-soft:#f0ece4;--c-line:#ded8ce;--c-text:#24221e;--c-sub:#6a6257;--c-gold:#856130;--c-gold-bg:#f1e5d0;--c-button:#856130;--c-button-text:#fff;--c-green:#206b4c;--c-green-bg:#e1f3ea;--c-amber:#905a12;--c-amber-bg:#fff0d6;--c-red:#b2384b;--c-red-bg:#fae3e7;
+ color:var(--c-text);font-feature-settings:"ss01";padding:10px 0 42px;min-width:0;
+}
+html[data-idrive-theme=dark] .clientSignature{
+ --c-bg:#101113;--c-card:#191a1d;--c-soft:#222326;--c-line:#303033;--c-text:#f5f1eb;--c-sub:#b6b1a9;--c-gold:#d9b981;--c-gold-bg:#352c1e;--c-button:#d9b981;--c-button-text:#18150f;--c-green:#66d0a6;--c-green-bg:#1a3b2e;--c-amber:#edbd70;--c-amber-bg:#40301d;--c-red:#ef929f;--c-red-bg:#42282d;
+}
+body:has(.clientSignature){background:#f5f2eb}
+html[data-idrive-theme=dark] body:has(.clientSignature){background:#101113}
+body:has(.clientSignature) .topbar{background:#fffaf2f5;border-color:#ded8ce}
+html[data-idrive-theme=dark] body:has(.clientSignature) .topbar{background:#151618f5;border-color:#303033}
+body:has(.clientSignature) .topbar .brandmark{background:#c9a979}
+body:has(.clientSignature) .topbar .nav button.active{background:#d9b981;color:#1b1710}
+body:has(.clientSignature) .shell{max-width:1450px;padding-inline:clamp(16px,3.8vw,52px)}
+.clientSignature button{font-family:inherit;cursor:pointer}
+.clientSignature button:focus-visible,.clientSignature input:focus-visible,.clientSignature select:focus-visible{outline:2px solid var(--c-gold);outline-offset:3px}
+.clientSignature .c-primary,.clientSignature .c-secondary,.clientSignature .c-text-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:750;line-height:1.35;white-space:normal;text-align:center;transition:background .16s,border .16s,transform .16s;max-width:100%}
+.clientSignature .c-primary{background:var(--c-button);color:var(--c-button-text);border:1px solid var(--c-button)}
+.clientSignature .c-secondary{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-line)}
+.clientSignature .c-text-action{border:0;background:transparent;color:var(--c-gold);padding:6px;min-height:28px;font-size:11px}
+.clientSignature .c-text-action.danger{color:var(--c-red)}
+.clientSignature .c-primary:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.clientSignature .c-secondary:hover{border-color:var(--c-gold);background:var(--c-gold-bg)}
+.clientSignature button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.clientSignature .c-kicker{display:block;color:var(--c-gold);font-size:10px;font-weight:850;letter-spacing:.15em;margin-bottom:7px}
+.clientSignature .c-preview,.c-global-preview{color:#8a6128;background:#f1e6d2;border:1px solid #d5c3a2;border-radius:12px;padding:11px 15px;font-size:12px;margin:6px 0 15px}
+html[data-idrive-theme=dark] .clientSignature .c-preview,html[data-idrive-theme=dark] .c-global-preview{background:#352c1e;color:#ead0a0;border-color:#4a3c27}
+.clientSignature .c-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:15px 0 20px}
+.clientSignature .c-page-head h1{font-size:clamp(32px,4.6vw,58px);letter-spacing:-.055em;font-weight:740;line-height:1.05;overflow-wrap:anywhere}
+.clientSignature .c-page-head p{font-size:14px;color:var(--c-sub);margin-top:8px;line-height:1.5}
+.clientSignature .c-signature-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:7px;background:var(--c-card);border:1px solid var(--c-line);border-radius:16px;margin:17px 0 20px;min-width:0}
+.clientSignature .c-signature-nav button{min-width:0;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 8px;min-height:46px;color:var(--c-sub);border:1px solid transparent;border-radius:11px;background:transparent;font-size:12px;font-weight:750}
+.clientSignature .c-signature-nav button span:first-child{font-size:16px;color:var(--c-gold)}
+.clientSignature .c-signature-nav button:hover,.clientSignature .c-signature-nav button[aria-pressed=true]{color:var(--c-text);background:var(--c-gold-bg);border-color:var(--c-gold)}
+.clientSignature .c-signature-nav button b{font-size:10px;display:grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--c-amber-bg);color:var(--c-amber)}
+.clientSignature .c-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--c-card);border:1px solid var(--c-line);border-radius:25px;min-height:355px;overflow:hidden;box-shadow:0 12px 36px #0000000d}
+.clientSignature .c-hero-visual{position:relative;min-width:0;min-height:325px;background:#151617;overflow:hidden}
+.clientSignature .c-hero-visual .vehicle-media,.clientSignature .c-hero-visual .vehicle-photo{width:100%;height:100%;position:absolute;inset:0;border-radius:0;background:#151617}
+.clientSignature .c-hero-visual .vehicle-photo{object-fit:cover;object-position:center}
+.clientSignature .c-hero-visual::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#00000065,transparent 30%);pointer-events:none}
+.clientSignature .c-photo-label{position:absolute;left:18px;bottom:15px;z-index:1;background:#151617b9;color:#fff4df;letter-spacing:.13em;font-size:10px;padding:7px 12px;border:1px solid #ffffff3a;border-radius:99px}
+.clientSignature .c-hero-copy{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;padding:clamp(18px,2.8vw,33px);background:radial-gradient(ellipse at 100% 0,#c9a16c17,transparent 73%),var(--c-card)}
+.clientSignature .c-hero-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.clientSignature .c-status{display:inline-flex;gap:5px;align-items:center;max-width:100%;width:fit-content;border-radius:999px;font-size:11px;line-height:1.3;font-weight:760;color:var(--c-sub);background:var(--c-soft);padding:6px 10px;overflow-wrap:anywhere}
+.clientSignature .c-status:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%;flex-shrink:0}
+.clientSignature .c-status.good{background:var(--c-green-bg);color:var(--c-green)}
+.clientSignature .c-status.warning{background:var(--c-amber-bg);color:var(--c-amber)}
+.clientSignature .c-status.bad{background:var(--c-red-bg);color:var(--c-red)}
+.clientSignature .c-countdown{font-size:11px;color:var(--c-sub);font-weight:750}
+.clientSignature .c-hero-copy h2{font-size:clamp(24px,3.3vw,39px);line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere;font-weight:730}
+.clientSignature .c-hero-copy>.c-kicker{margin:2px 0 -7px}
+.clientSignature .c-hero-copy>p:not(.c-kicker){font-size:13px;color:var(--c-sub)}
+.clientSignature .c-hero-dates{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:12px 0;border-block:1px solid var(--c-line)}
+.clientSignature .c-hero-dates div{min-width:0}
+.clientSignature .c-hero-dates small,.clientSignature .c-trip-dates small,.clientSignature .c-trip-total small{display:block;font-size:10px;color:var(--c-sub);margin-bottom:4px}
+.clientSignature .c-hero-dates strong{font-size:15px;overflow-wrap:anywhere}
+.clientSignature .c-hero-dates>span{color:var(--c-gold)}
+.clientSignature .c-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0;margin:3px 0;list-style:none}
+.clientSignature .c-journey li{display:flex;gap:5px;align-items:center;color:var(--c-sub);font-size:10px;line-height:1.25;min-width:0}
+.clientSignature .c-journey li>span{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--c-line);background:var(--c-soft);border-radius:50%;font-weight:750;flex:0 0 22px}
+.clientSignature .c-journey .done{color:var(--c-green)}.clientSignature .c-journey .done>span{background:var(--c-green-bg);border-color:transparent}
+.clientSignature .c-journey .current{color:var(--c-gold);font-weight:750}.clientSignature .c-journey .current>span{background:var(--c-gold-bg);border-color:var(--c-gold)}
+.clientSignature .c-journey .bad{color:var(--c-red)}.clientSignature .c-journey .bad>span{background:var(--c-red-bg)}
+.clientSignature .c-hero-actions,.clientSignature .c-trip-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.clientSignature .c-hero-money{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--c-sub);font-size:10px}
+.clientSignature .c-hero-money strong{display:block;color:var(--c-text);font-size:18px;margin-top:3px}
+.clientSignature .c-hero-empty{background:radial-gradient(ellipse at 85% 50%,#c9a16c38,transparent 55%),var(--c-card);align-items:center;padding:clamp(22px,5vw,60px);min-height:270px;gap:20px}
+.clientSignature .c-hero-empty h2{font-size:clamp(30px,4vw,47px);letter-spacing:-.05em;margin:8px 0}
+.clientSignature .c-hero-empty p:not(.c-kicker){color:var(--c-sub);line-height:1.5;margin:0 0 15px;max-width:45ch}
+.clientSignature .c-empty-mark{text-align:center;font-size:clamp(80px,13vw,166px);font-weight:800;letter-spacing:-.1em;color:var(--c-gold);opacity:.2;line-height:1}
+.clientSignature .c-quick-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+.clientSignature .c-quick{position:relative;min-width:0;padding:16px 14px;display:flex;flex-direction:column;gap:7px;text-align:left;background:var(--c-card);border:1px solid var(--c-line);border-radius:16px;color:var(--c-text)}
+.clientSignature .c-quick:hover{border-color:var(--c-gold)}
+.clientSignature .c-quick strong{font-size:27px;font-weight:800;letter-spacing:-.04em}
+.clientSignature .c-quick.good strong{color:var(--c-green)}
+.clientSignature .c-quick.warning strong{color:var(--c-amber)}
+.clientSignature .c-quick span{color:var(--c-sub);font-size:11px;line-height:1.4}
+.clientSignature .c-quick i{position:absolute;right:13px;top:15px;color:var(--c-gold);font-style:normal}
+.clientSignature .c-panel{background:var(--c-card);border:1px solid var(--c-line);border-radius:21px;padding:clamp(15px,2.2vw,24px);min-width:0;margin:13px 0;box-shadow:0 12px 31px #00000008}
+.clientSignature .c-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.clientSignature .c-panel-head h2{font-size:clamp(21px,2.2vw,28px);font-weight:740;letter-spacing:-.035em}
+.clientSignature .c-panel-head p{color:var(--c-sub);font-size:12px;line-height:1.5;margin:4px 0 0}
+.clientSignature .c-overview-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:13px;margin:14px 0}
+.clientSignature .c-overview-grid .c-panel{margin:0}
+.clientSignature .c-alert-list{display:grid;gap:8px}
+.clientSignature .c-alert{display:flex;align-items:center;gap:11px;text-align:left;color:var(--c-text);border:1px solid var(--c-line);background:var(--c-soft);border-radius:13px;padding:12px;width:100%;min-width:0}
+.clientSignature .c-alert:hover,.clientSignature .c-wallet-link:hover{border-color:var(--c-gold)}
+.clientSignature .c-alert-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;background:var(--c-amber-bg);color:var(--c-amber);border-radius:11px;font-size:17px}
+.clientSignature .c-alert.good .c-alert-icon{background:var(--c-green-bg);color:var(--c-green)}
+.clientSignature .c-alert>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.clientSignature .c-alert strong,.clientSignature .c-wallet-link strong{display:block;font-size:13px}
+.clientSignature .c-alert small,.clientSignature .c-wallet-link small{display:block;font-size:11px;color:var(--c-sub);line-height:1.45;margin-top:3px}
+.clientSignature .c-alert-date{font-size:10px;color:var(--c-gold);white-space:nowrap}
+.clientSignature .c-wallet-link{display:flex;align-items:center;justify-content:space-between;gap:9px;text-align:left;width:100%;border:1px solid var(--c-line);border-radius:13px;padding:12px;background:var(--c-soft);color:var(--c-text);margin:7px 0}
+.clientSignature .c-wallet-link b{color:var(--c-gold);font-size:16px}
+.clientSignature .c-empty{border:1px dashed var(--c-line);padding:24px;text-align:center;border-radius:14px;grid-column:1/-1;color:var(--c-sub);background:var(--c-soft)}
+.clientSignature .c-empty h3{color:var(--c-text);font-size:16px;margin-bottom:5px}
+.clientSignature .c-empty p,.clientSignature .c-caption{color:var(--c-sub);font-size:12px;line-height:1.5}
+.clientSignature .c-caption{margin-top:12px}
+.clientSignature .c-notice{background:var(--c-amber-bg);color:var(--c-amber);padding:10px;border-radius:9px;font-size:12px;margin:10px 0}
+.clientSignature .c-trip-filters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.clientSignature .c-trip-filters button{border:1px solid var(--c-line);color:var(--c-sub);background:var(--c-soft);padding:9px 12px;border-radius:999px;font-weight:740;font-size:12px}
+.clientSignature .c-trip-filters button[aria-pressed=true],.clientSignature .c-trip-filters button:hover{border-color:var(--c-gold);background:var(--c-gold-bg);color:var(--c-text)}
+.clientSignature .c-trip-filters button b{margin-left:4px;color:var(--c-gold)}
+.clientSignature .reservationFilters{background:var(--c-soft);border-color:var(--c-line);box-shadow:none;border-radius:13px;padding:12px;margin:12px 0}
+.clientSignature .reservationFilters input,.clientSignature .reservationFilters select{background:var(--c-card)!important;border-color:var(--c-line)!important;color:var(--c-text)!important;border-radius:10px}
+.clientSignature .reservationFilters .field label,.clientSignature .reservationMeta{color:var(--c-sub)}
+.clientSignature .reservationFilters .primary{background:var(--c-button)!important;color:var(--c-button-text)!important;box-shadow:none;border-color:var(--c-button)!important}
+.clientSignature .reservationFilters .ghost{background:var(--c-soft)!important;color:var(--c-text)!important;border-color:var(--c-line)!important}
+.clientSignature .c-trip-card{border:1px solid var(--c-line);border-radius:17px;padding:15px;background:var(--c-soft);min-width:0}
+.clientSignature .c-trip-top{display:grid;grid-template-columns:140px minmax(0,1fr) auto;align-items:center;gap:16px}
+.clientSignature .c-trip-photo{height:110px;border-radius:12px;overflow:hidden;background:#151617;border:1px solid var(--c-line)}
+.clientSignature .c-trip-photo .vehicle-media,.clientSignature .c-trip-photo .vehicle-photo{width:100%;height:100%;background:#151617;object-fit:contain}
+.clientSignature .c-trip-identity{min-width:0;overflow-wrap:anywhere}
+.clientSignature .c-trip-identity h3{font-size:19px;letter-spacing:-.025em;margin:6px 0 1px}
+.clientSignature .c-trip-identity>span:not(.c-status){color:var(--c-sub);font-size:11px}
+.clientSignature .c-trip-identity>small{font-size:10px;color:var(--c-sub)}
+.clientSignature .c-trip-dates{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.clientSignature .c-trip-dates b{font-size:12px}.clientSignature .c-trip-dates i{color:var(--c-gold);font-style:normal}
+.clientSignature .c-trip-total{text-align:right;min-width:0}
+.clientSignature .c-trip-total strong{font-size:22px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.clientSignature .c-trip-card .c-journey{padding:10px 0;margin-top:10px;border-top:1px solid var(--c-line)}
+.clientSignature .c-payment-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr);gap:8px;padding:12px;background:var(--c-card);border:1px solid var(--c-line);border-radius:12px;margin:4px 0 12px;align-items:center}
+.clientSignature .c-payment-line small{display:block;color:var(--c-sub);font-size:10px;margin-bottom:4px}
+.clientSignature .c-payment-line b{font-size:15px;overflow-wrap:anywhere}
+.clientSignature .c-payment-state{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.clientSignature .c-trip-card .reservationDetails{margin-top:12px;background:var(--c-card);border-color:var(--c-line);border-radius:12px;color:var(--c-text);padding:12px}
+.clientSignature .c-favorite-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;min-width:0}
+.clientSignature .c-favorite-grid .vcard{min-width:0;background:var(--c-soft);border-color:var(--c-line);color:var(--c-text);border-radius:16px}
+.clientSignature .c-favorite-grid .vcardImg{border-radius:13px;overflow:hidden}
+.clientSignature .c-favorite-grid .primary,.clientSignature .c-favorite-grid .primary.grad{background:var(--c-button)!important;color:var(--c-button-text)!important;border-color:var(--c-button)!important}
+.clientSignature .c-favorite-grid .ghost{background:var(--c-card)!important;border-color:var(--c-line)!important;color:var(--c-text)!important}
+.clientSignature .c-doc-list{display:grid;gap:9px}
+.clientSignature .c-doc-list article{display:flex;gap:13px;align-items:center;flex-wrap:wrap;min-width:0;padding:15px;border:1px solid var(--c-line);background:var(--c-soft);border-radius:13px}
+.clientSignature .c-doc-list article>div{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
+.clientSignature .c-doc-list article strong{display:block;font-size:15px}
+.clientSignature .c-doc-list article small{display:block;color:var(--c-sub);font-size:11px;margin-top:3px}
+.clientSignature .c-doc-icon{width:42px;height:42px;flex:0 0 42px;border-radius:10px;display:grid;place-items:center;background:var(--c-gold-bg);color:var(--c-gold);font-size:23px}
+.clientSignature .c-account-profile{display:flex;align-items:center;gap:16px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-soft);padding:18px;margin-bottom:15px}
+.clientSignature .c-account-avatar{width:64px;height:64px;display:grid;place-items:center;flex:0 0 64px;background:var(--c-gold-bg);color:var(--c-gold);border-radius:20px;font-size:29px;font-weight:760}
+.clientSignature .c-account-profile>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.clientSignature .c-account-profile h3{font-size:20px}.clientSignature .c-account-profile p{color:var(--c-sub);font-size:13px;margin:3px 0 7px}
+.clientSignature .c-account-action{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--c-line)}
+.clientSignature .c-account-action>div{flex:1 1 220px}
+.clientSignature .c-account-action p{color:var(--c-sub);font-size:12px;line-height:1.5;margin-top:5px}
+@media(min-width:1000px){.clientSignature .c-hero-visual{min-height:365px}}
+@media(max-width:940px){
+ .clientSignature .c-hero{grid-template-columns:minmax(0,1fr)}
+ .clientSignature .c-hero-visual{min-height:260px;max-height:350px;aspect-ratio:16/8}
+ .clientSignature .c-hero-empty{grid-template-columns:minmax(0,1fr) minmax(0,.5fr)}
+ .clientSignature .c-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .clientSignature .c-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .clientSignature .c-page-head{align-items:flex-start;margin:8px 0 12px}
+ .clientSignature .c-page-head h1{font-size:35px}
+ .clientSignature .c-signature-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px}
+ .clientSignature .c-signature-nav button{font-size:10px;padding:8px 4px;gap:5px}
+ .clientSignature .c-signature-nav button span:first-child{font-size:15px}
+ .clientSignature .c-hero-visual{min-height:210px;aspect-ratio:16/10}
+ .clientSignature .c-hero-copy{padding:17px;gap:10px}
+ .clientSignature .c-hero-copy h2{font-size:27px}
+ .clientSignature .c-hero-dates{gap:7px}
+ .clientSignature .c-hero-dates strong{font-size:13px}
+ .clientSignature .c-hero-empty{grid-template-columns:minmax(0,1fr);min-height:240px;padding:22px}
+ .clientSignature .c-empty-mark{display:none}
+ .clientSignature .c-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .clientSignature .c-quick{padding:12px}
+ .clientSignature .c-overview-grid,.clientSignature .c-favorite-grid{grid-template-columns:minmax(0,1fr)}
+ .clientSignature .c-panel{padding:13px}
+ .clientSignature .c-trip-top{grid-template-columns:93px minmax(0,1fr);gap:10px;align-items:start}
+ .clientSignature .c-trip-photo{height:82px}
+ .clientSignature .c-trip-identity h3{font-size:15px}
+ .clientSignature .c-trip-total{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;text-align:left}
+ .clientSignature .c-trip-total strong{font-size:19px}
+ .clientSignature .c-trip-card{padding:11px}
+ .clientSignature .c-journey{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:7px}
+ .clientSignature .c-payment-line{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .clientSignature .c-payment-state{grid-column:1/-1}
+ .clientSignature .c-alert{gap:7px;padding:9px;flex-wrap:wrap}
+ .clientSignature .c-alert-date{margin-left:42px}
+ .clientSignature .c-favorite-grid .vcard{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.clientSignature *{transition:none!important;animation:none!important}}
