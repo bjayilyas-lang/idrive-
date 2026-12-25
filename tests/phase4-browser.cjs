@@ -6,13 +6,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const root=path.resolve(__dirname,'..');
 const html='<!doctype html><html lang="fr"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="loader"></div><div id="loginGate"></div><div id="app"></div><button id="chatOpen"></button><div id="chatPanel"></div></body></html>';
 const icon=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZsAAAAASUVORK5CYII=','base64');
-async function setup(browser,width,role){
- const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];
+async function setup(browser,width,role,motion='reduce'){
+ const page=await browser.newPage({viewport:{width,height:900},reducedMotion:motion}),errors=[];
  page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(String(e)));
  // The only non-document requests permitted are a tiny synthetic image fixture.
  await page.route('**/*',r=>r.abort());await page.route('**/*.{webp,jpg,jpeg,png}',r=>r.fulfill({contentType:'image/png',body:icon}));await page.route('https://idrive.test/',r=>r.fulfill({contentType:'text/html',body:html}));await page.goto('https://idrive.test/');
  for(const f of ['styles.css','theme.css','experience.css'])await page.addStyleTag({content:fs.readFileSync(path.join(root,f),'utf8')});
- for(const f of ['core.js','backend.js','vehicle-media.js','admin-dashboard.js','manual-quotes.js','payments.js','fleet-data.js','experience.js','connected.js'])await page.addScriptTag({path:path.join(root,f)});
+ for(const f of ['core.js','backend.js','vehicle-media.js','admin-dashboard.js','manual-quotes.js','payments.js','fleet-data.js','photo-showroom.js','experience.js','connected.js'])await page.addScriptTag({path:path.join(root,f)});
  await page.evaluate(async role=>{
   window.calls=[];let me=role==='admin'?{id:'admin-test',name:'Admin test',email:'admin@example.invalid',role:'admin'}:null,res=[];
   const rows=DriveExperience.reference(DriveFleet,true),today=new Date();const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(today).map(x=>[x.type,x.value]));const day=parts.year+'-'+parts.month+'-'+parts.day;
@@ -24,16 +24,48 @@ async function setup(browser,width,role){
 }
 async function client(browser,width){const {page,errors,fit}=await setup(browser,width,'client');try{
  await page.getByRole('heading',{name:'La route. À votre façon.'}).waitFor();await fit('guest home');assert.deepEqual(await page.evaluate(()=>calls),[]);
+ await page.getByRole('button',{name:'Véhicule suivant'}).click();assert.match(await page.locator('.x-cinema-label').innerText(),/2 \/ 4/);assert.match(await page.locator('.x-hero-slide:not([hidden]) .x-hero-car').innerText(),/Huracán/);
+ await page.getByRole('button',{name:'Véhicule précédent'}).click();assert.match(await page.locator('.x-cinema-label').innerText(),/1 \/ 4/);
+ await page.getByRole('button',{name:'Lire le défilé'}).click();await page.getByRole('button',{name:'Mettre le défilé en pause'}).click();
+ assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'dark');await fit('dark home');await page.getByRole('button',{name:'Mode sombre'}).click();assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'light');await fit('light home');await page.getByRole('button',{name:'Mode sombre'}).click();
+ await page.getByRole('button',{name:'Showroom photo',exact:false}).first().click();const studio=page.getByRole('dialog',{name:'Showroom photo multi-angles'});await studio.waitFor();await studio.locator('.tour-photo').waitFor();
+ assert.match(await studio.locator('[data-tour-name]').innerText(),/RS3.*bleu/);assert.match(await studio.locator('[data-tour-counts]').innerText(),/8 photos.*4 vues extérieures/);
+ const mainSrc=await studio.locator('.tour-photo').getAttribute('src');await studio.getByRole('button',{name:'Vue suivante',exact:true}).click();
+ assert.notEqual(await studio.locator('.tour-photo').getAttribute('src'),mainSrc);
+ await studio.getByRole('button',{name:'Trois-quarts arrière gauche',exact:true}).click();assert.match(await studio.locator('.tour-photo').getAttribute('src'),/113e8b/);
+ await studio.getByRole('button',{name:/Voir l’habitacle/}).click();assert.match(await studio.locator('.tour-photo').getAttribute('src'),/ce4ee1/);
+ await studio.getByRole('button',{name:'Zoomer',exact:true}).click();assert.match(await studio.locator('[data-tour-zoom-label]').innerText(),/125/);
+ await studio.getByRole('button',{name:/RS6 Avant/}).click();assert.match(await studio.locator('[data-tour-name]').innerText(),/RS6/);assert.match(await studio.locator('.tour-photo').getAttribute('src'),/75c5fb/);
+ await studio.getByRole('button',{name:'Arrière de face',exact:true}).click();assert.match(await studio.locator('.tour-photo').getAttribute('src'),/4cd8fa/);
+ // Mouse or touch drag changes the actual exterior file; no canvas or synthetic model.
+ await studio.locator('.tour-stage').scrollIntoViewIfNeeded();const before=await studio.locator('.tour-photo').getAttribute('src'),box=await studio.locator('.tour-stage').boundingBox();
+ await page.mouse.move(box.x+box.width*.72,box.y+box.height*.52);await page.mouse.down();await page.mouse.move(box.x+box.width*.32,box.y+box.height*.52,{steps:5});await page.mouse.up();assert.notEqual(await studio.locator('.tour-photo').getAttribute('src'),before);
+ const polo=await studio.locator('#tourVehicle option').filter({hasText:'Polo R-Line'}).getAttribute('value');
+ await studio.locator('#tourVehicle').selectOption(polo);assert.match(await studio.locator('[data-tour-counts]').innerText(),/1 photo.*1 vue extérieure/);assert.equal(await studio.getByRole('button',{name:/Voir l’habitacle/}).isDisabled(),true);
+ assert.equal(await studio.locator('canvas').count(),0);assert.ok(await studio.evaluate(e=>e.scrollWidth<=e.clientWidth+2));await fit('showroom photo');
+ await studio.getByRole('button',{name:'Fermer le showroom'}).click();await studio.waitFor({state:'detached'});
  await page.getByRole('button',{name:'Explorer le catalogue',exact:true}).click();await page.getByLabel('Rechercher un modèle').fill('audi rs3');await page.locator('#xResults .x-card').first().waitFor();assert.equal(await page.locator('#xResults .x-card').count(),4);await fit('guest catalogue');
  await page.locator('#xResults [data-x-compare]').first().click();await page.locator('#xCompareStatus').waitFor({state:'visible'});assert.match(await page.locator('#xCompareStatus').innerText(),/1\/3/);await page.getByRole('link',{name:'Comparer (1)'}).click();await page.locator('.x-compare').waitFor();await fit('guest comparison');
  await page.getByRole('button',{name:'Voir les dates'}).click();await page.locator('#xDates').waitFor();await fit('guest detail');
+ assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'dark');assert.equal(await page.locator('[data-x-frame]').count(),8);
+ let src=await page.locator('.x-gallery-photo img').getAttribute('src');await page.getByRole('button',{name:'Habitacle',exact:true}).click();
+ assert.notEqual(await page.locator('.x-gallery-photo img').getAttribute('src'),src);assert.match(await page.locator('[data-x-gallery-count]').innerText(),/Poste de conduite/);
+ await page.getByRole('button',{name:'Agrandir la photo'}).click();await page.getByRole('dialog',{name:'Photographie agrandie'}).waitFor();await page.getByRole('button',{name:'Fermer la photo'}).click();await page.getByRole('dialog',{name:'Photographie agrandie'}).waitFor({state:'detached'});
+ await page.locator('.x-gallery').focus();await page.keyboard.press('ArrowRight');assert.match(await page.locator('[data-x-gallery-count]').innerText(),/Jante/);
+ await page.getByRole('button',{name:/Explorer les photos de ce véhicule/}).click();await page.getByRole('dialog',{name:'Showroom photo multi-angles'}).waitFor();assert.match(await page.locator('[data-tour-name]').innerText(),/RS3.*bleu/);await page.getByRole('button',{name:'Fermer le showroom'}).click();await page.getByRole('dialog',{name:'Showroom photo multi-angles'}).waitFor({state:'detached'});await fit('dark showroom');await page.getByRole('button',{name:'Mode sombre'}).click();assert.equal(await page.locator('html').getAttribute('data-idrive-theme'),'light');
  const start=await page.locator('#xStart').inputValue(),end=await page.locator('#xEnd').inputValue();assert.match(await page.locator('#xGuestEstimate').innerText(),/30 %/);
  await page.getByRole('button',{name:'Se connecter pour réserver'}).click();assert.deepEqual(await page.evaluate(()=>calls),[]);await page.getByLabel('Email',{exact:true}).fill('test@example.invalid');await page.getByLabel('Mot de passe',{exact:true}).fill('not-real');await page.getByRole('button',{name:'Se connecter',exact:true}).click();
  await page.getByRole('heading',{name:'Dates et véhicule'}).waitFor();assert.equal(await page.locator('#bStart').inputValue(),start);assert.equal(await page.locator('#bEnd').inputValue(),end);await fit('connected booking');assert.equal(await page.evaluate(()=>calls.filter(x=>x==='private').length),1);
  await page.getByRole('button',{name:'Vérifier la disponibilité'}).click();await page.getByRole('heading',{name:'Options',exact:true}).waitFor();await fit('options');await page.getByRole('button',{name:'Obtenir mon devis'}).click();await page.getByRole('heading',{name:'Vérifiez votre demande'}).waitFor();await fit('review');await page.getByRole('button',{name:'Accepter le devis et envoyer'}).click();await page.getByRole('heading',{name:'Demande enregistrée'}).waitFor();assert.equal(await page.evaluate(()=>calls.filter(x=>x==='reserve').length),1);
  await page.getByRole('button',{name:'Mes réservations',exact:true}).click();await page.getByText('En validation',{exact:false}).first().waitFor();await fit('client');assert.deepEqual(errors,[]);console.log(`${width}px guest → compare → login → booking → client OK`)
  }catch(e){console.error(`Échec ${width}px ${page.url()}`,errors,await page.locator('body').innerText().then(x=>x.slice(0,2000)));throw e}finally{await page.close()}}
+async function autoplay(browser){const {page,errors}=await setup(browser,1280,'client','no-preference');try{
+ await page.getByRole('button',{name:'Mettre le défilé en pause'}).waitFor();await page.waitForFunction(()=>document.querySelector('[data-x-cinema]').dataset.index==='1',{},{timeout:10000});
+ await page.getByRole('button',{name:'Mettre le défilé en pause'}).click();assert.equal(await page.locator('[data-x-cinema]').getAttribute('data-playing'),null);
+ await page.getByRole('button',{name:'Véhicule précédent'}).click();assert.match(await page.locator('.x-cinema-label').innerText(),/1 \//);
+ assert.deepEqual(errors,[]);console.log('Accueil animé automatiquement, pause et contrôle manuel OK');
+ }finally{await page.close()}}
 async function admin(browser,width){const {page,errors,fit}=await setup(browser,width,'admin');try{
  await page.getByRole('heading',{name:'Vue d’ensemble',exact:true}).waitFor();await fit('admin studio');await page.getByRole('button',{name:'Planning',exact:true}).click();await page.getByLabel('Rechercher un véhicule').fill('Audi RS3');await page.getByRole('button',{name:'Filtrer',exact:true}).click();await fit('admin planning');await page.getByRole('button',{name:/Voir la réservation/}).first().click();await page.getByText('Réf. test-reservation',{exact:false}).first().waitFor();await fit('admin reservations');assert.equal(await page.evaluate(()=>calls.includes('reserve')),false);assert.deepEqual(errors,[]);console.log(`${width}px admin → planning filtré → réservation OK`)
  }catch(e){console.error(`Échec ${width}px ${page.url()}`,errors,await page.locator('body').innerText().then(x=>x.slice(0,2000)));throw e}finally{await page.close()}}
-(async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{const failures=[];for(const width of [1440,768,390,320]){console.log(`Recette ${width}px`);for(const run of [client,admin]){try{await run(browser,width)}catch(e){console.error(e);failures.push(`${run.name} ${width}px: ${e.message}`)}}}assert.deepEqual(failures,[])}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{await autoplay(browser);const failures=[];for(const width of [1440,768,390,320]){console.log(`Recette ${width}px`);for(const run of [client,admin]){try{await run(browser,width)}catch(e){console.error(e);failures.push(`${run.name} ${width}px: ${e.message}`)}}}assert.deepEqual(failures,[])}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

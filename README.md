@@ -73,3 +73,7 @@ Accueil public, catalogue de référence sans connexion, recherche instantanée,
 ## Phase 5.1 — Recette et préparation des paiements sandbox
 
 Automatisation des parcours sur ordinateur et mobile, tests HTTP isolés des fonctions Stripe et durcissement des contrôles du checkout et du webhook. Aucun secret ni accès réel nécessaire aux tests. Voir [docs/PHASE5.md](docs/PHASE5.md). Stripe reste désactivé jusqu'à la recette de l'intégration.
+
+## Expérience immersive — lot 1 (aperçu)
+
+Prévisualisation autonome : `preview-immersive.html` (sans Supabase ni réservation réelle). Accueil cinématique automatique, showroom photo interactif (268 photographies de référence réparties sur les 38 fiches, angles disponibles uniquement), mode sombre et interactions tactiles. Voir [docs/EXPERIENCE-IMMERSIVE.md](docs/EXPERIENCE-IMMERSIVE.md).
