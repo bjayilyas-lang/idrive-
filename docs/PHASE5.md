@@ -13,6 +13,7 @@
 
 - Le filtre texte invité ne reconstruit plus les cartes une deuxième fois au changement de focus si les filtres sont inchangés : le premier clic sur le comparateur reste effectif.
 - Le bouton de devis se réactive à la fin de la vérification de disponibilité : l’étape Options n’est plus bloquée en état de chargement.
+- Le tableau de bord admin conserve son tableau et sa navigation dans des zones de défilement locales, sans débordement à l’échelle de la page.
 - Les boutons de navigation admin gardent un nom accessible sur tablette, même lorsque leur texte est masqué visuellement.
 
 ## Durcissement sandbox
