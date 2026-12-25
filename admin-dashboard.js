@@ -35,7 +35,7 @@
     const recent=[...rows].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||String(a.id).localeCompare(String(b.id))).slice(0,6);
     return {active:active.length,bookable:bookable.length,occupied,available:bookable.length-occupied,onRequest:active.length-bookable.length,counts,total,activity:[...activity],locations,recent,totalReservations:rows.length};
   }
-  function navButton(route,label,icon,current){return '<button class="studio-navitem" data-go="'+route+'" '+(current===route?'aria-current="page"':'')+'><span class="studio-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>'}
+  function navButton(route,label,icon,current){return '<button class="studio-navitem" data-go="'+route+'" aria-label="'+esc(label)+'" '+(current===route?'aria-current="page"':'')+'><span class="studio-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>'}
   function shell(content,{route,name,notice}){
     const titles={admin:'Vue d’ensemble',reservations:'Réservations',planning:'Planning',fleetAdmin:'Gestion de la flotte',quotes:'Devis',payments:'Paiements test',quoteDocument:'Proposition',reservationDocument:'Récapitulatif'};
     return `<div class="adminStudio"><aside class="studio-side"><a class="studio-brand" href="#admin"><span class="studio-mark">iD<span>·</span></span><span>iDrive<small>Administration</small></span></a>

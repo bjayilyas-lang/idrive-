@@ -2,7 +2,7 @@ name: Recette iDrive V5
 on:
   pull_request:
   push:
-    branches: [main, 'idrive-v5/**']
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -34,6 +34,6 @@ jobs:
       - name: Installer Playwright (version fixe)
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
       - name: Installer Chromium
-        run: npx --no-install playwright install --with-deps chromium
+        run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Tester les parcours sans Supabase ni Stripe réels
         run: node tests/phase4-browser.cjs

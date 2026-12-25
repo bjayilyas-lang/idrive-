@@ -5,9 +5,14 @@
 ## Recette automatique
 
 - `node --test tests/*.test.js` : tests unitaires, contrats des adaptateurs et HTTP Stripe simulé.
-- `node tests/phase4-browser.cjs` : Chromium/Playwright avec API et images de test isolées. Parcours invité → comparaison → authentification fictive → réservation fictive → espace client, puis accès admin et planning filtré à 1 440, 390 et 320 px. Aucun accès aux données ni aux services de production.
-- Workflow `.github/workflows/recette.yml` : CI sur PR et branches iDrive, sans secret. Tests CPU et navigateur distincts ; les tests ne doivent pas être considérés verts tant que le job a effectivement réussi.
+- `node tests/phase4-browser.cjs` : Chromium/Playwright avec API et images de test isolées. Parcours invité → comparaison → authentification fictive → réservation fictive → espace client, puis accès admin et planning filtré à 1 440, 768, 390 et 320 px. Aucun accès aux données ni aux services de production.
+- Workflow `.github/workflows/recette.yml` : CI sur PR et sur main, sans secret. Tests CPU et navigateur distincts ; les tests ne doivent pas être considérés verts tant que le job a effectivement réussi.
 - Installation locale facultative : `npm install --no-save --no-package-lock playwright@1.62.1` puis `npx playwright install chromium` ; ou `CHROMIUM_PATH=/chemin/vers/chromium node tests/phase4-browser.cjs`.
+
+## Corrections issues de la recette
+
+- Le filtre texte invité ne reconstruit plus les cartes une deuxième fois au changement de focus si les filtres sont inchangés : le premier clic sur le comparateur reste effectif.
+- Les boutons de navigation admin gardent un nom accessible sur tablette, même lorsque leur texte est masqué visuellement.
 
 ## Durcissement sandbox
 
