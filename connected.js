@@ -298,6 +298,7 @@
     }
     function render(){
       if(!s.me||s.recovery){renderAuth();return}
+      X?.setStudioRows(activeCars());
       let {route,id}=currentRoute();
       if(!routeAllowed(route)){route=isAdmin()?'admin':'home';id='';history.replaceState(null,'','#'+route)}
       if((['vehicle','booking','quoteRequest'].includes(route))&&(!id||!getCar(id))){route='fleet';id='';history.replaceState(null,'','#fleet')}

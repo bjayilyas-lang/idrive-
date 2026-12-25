@@ -840,17 +840,20 @@
 ];
 
   // Photos de galerie des mêmes fiches de référence, relevées le 25/12/2026.
+  // Photographies des galeries originales relevées le 25/12/2026. Aucune image générée.
   const galleries = {
   "10": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-7977bf.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-3e88de.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-e81387.webp",
@@ -860,14 +863,31 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-594654.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-138f97.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-f8ac91.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-GRIS-NARDO-AGENCE-LOCATION-VOITURE-RENNES-FORMATION-FOURNISSEUR-CONCIERG-0a19fa.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "11": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A0019-scaled-0a4633.webp",
       "kind": "exterior",
-      "label": "Trois-quarts avant"
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9909-scaled-134564.webp",
@@ -878,18 +898,42 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9973-scaled-fecefd.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9986-scaled-b3b4f4.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9996-scaled-843d74.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9921-scaled-5f4669.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9933-scaled-a1d8d0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "12": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A3031-1-scaled-972308.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A3046-1-e1f021.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A3081-1-scaled-7e7c3e.webp",
@@ -899,36 +943,78 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A3025-1-scaled-9e9114.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A2987-1-scaled-1a7205.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A2996-1-scaled-497f08.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-09-0B7A3116-1-scaled-1e420a.webp",
+      "kind": "interior",
+      "label": "Sièges"
     }
   ],
   "13": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--00777c.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--b3b87a.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--d135f6.webp",
       "kind": "interior",
       "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--06a267.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--61ff2c.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--bb8c79.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-BMW-M2-COMPETITION-LOCATION-VOITURE-FOURNISSEUR-VOITURE-SPORT-FORMATION-AGENCE-DE--d0220a.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "14": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-3-scaled-531769.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-7-scaled-8e73ca.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-5-1-scaled-10bfe6.webp",
@@ -939,18 +1025,31 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-8-scaled-752389.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-4-scaled-706595.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-BMW-M3-COMPETITION-LOCATION-VOITURE-SPORTIVE-RENNES-SAINTMALO-BRETAGNE-1-scaled-78fb90.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "15": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES5-scaled-e0c312.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES9-scaled-6c84af.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES10-scaled-bc0608.webp",
@@ -961,18 +1060,32 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES4-scaled-4574b0.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES3-scaled-78e13c.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-02-BMW-M4-LOCATION-RENNES6-scaled-d83872.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "16": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A8962-scaled-a292dd.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A9089-1-scaled-9e9754.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A9016-scaled-0cae31.webp",
@@ -982,19 +1095,36 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A8982-1-scaled-f24477.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A8983-scaled-e8e8ed.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A9021-1-scaled-332c9a.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-0B7A9026-scaled-d45f52.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "17": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-2-scaled-79e782.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-8-scaled-74ae75.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-5-scaled-067827.webp",
@@ -1005,18 +1135,36 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-4-scaled-6f6bab.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-3-scaled-472dc8.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-6-scaled-a134fa.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-RANGE-ROVER-SVR-LOCATION-VOITURE-PARIS-RENNES-BRETAGNE-7-scaled-e3f6b5.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "18": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-1-scaled-dd890e.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-10-scaled-476c36.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-7-scaled-033238.webp",
@@ -1026,19 +1174,36 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-5-scaled-480bf7.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-4-scaled-05540e.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-3-scaled-35edb7.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-02-MERCEDES-BENZ-C63S-LOCATION-RENNES-SAINT-MALO-VOITURES-MARIAGES-8-scaled-695fc0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "19": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-AUDI-RS6-LOCATION-RENNES-4-3def88.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-AUDI-RS6-LOCATION-RENNES-5-4cd8fa.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Arrière de face",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-AUDI-RS6-LOCATION-RENNES-7-79c574.webp",
@@ -1049,13 +1214,19 @@
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-AUDI-RS6-LOCATION-RENNES-2-1-be51af.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2024-07-AUDI-RS6-LOCATION-RENNES-3-2621bf.webp",
+      "kind": "detail",
+      "label": "Gros plan avant gauche"
     }
   ],
   "20": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-2-scaled-fae9e0.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-8-scaled-09bc19.webp",
@@ -1065,19 +1236,41 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-3-scaled-e1f4bd.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-4-scaled-44704b.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-6-scaled-4cbeaa.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-08-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-11-scaled-d7b783.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-AUDI-RSQ8-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-PAS-CHER-FOURNISSEUR-7-scaled-ce5d04.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "21": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6822-3-scaled-b378fa.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6865-3-scaled-483d92.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6994-scaled-022fb0.webp",
@@ -1088,18 +1281,37 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6817-3-scaled-90b6bd.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6844-3-scaled-b91900.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A6884-3-scaled-c5fc35.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-12-0B7A7017-scaled-ad7a5e.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "22": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-2-scaled-80c8d8.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-7-scaled-a8bb6a.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-5-scaled-86891a.webp",
@@ -1110,13 +1322,26 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-4-scaled-e14d63.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-3-scaled-a5d738.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-01-MERCDESBENZ-CLASSEG63AMG-LOCATION-VOITURE-BRETAGNE-RENNES-8-1-scaled-0fa045.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "24": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-MERCEDES-BENZ-G63-LOCATION-BRETAGNE-RENNES-a12c65.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-MERCEDES-BENZ-G63-LOCATION-BRETAGNE-RENNES-3-0fc2cd.webp",
@@ -1127,18 +1352,30 @@
       "src": "https://breizhcarlocation.fr/assets/img/2024-07-MERCEDES-BENZ-G63-LOCATION-BRETAGNE-RENNES-2-25576c.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2024-07-MERCEDES-BENZ-G63-LOCATION-BRETAGNE-RENNES-4-7b7e31.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2024-07-MERCEDES-BENZ-G63-LOCATION-BRETAGNE-RENNES-5-887a34.webp",
+      "kind": "interior",
+      "label": "Sièges"
     }
   ],
   "25": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6035-scaled-c9728c.webp",
       "kind": "exterior",
-      "label": "Trois-quarts avant"
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6090-scaled-6879e7.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6080-scaled-cff2b0.webp",
@@ -1149,18 +1386,36 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6030-scaled-632de9.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6002-scaled-7e938f.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6086-scaled-89737a.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A6088-scaled-615f24.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "26": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5446-scaled-ec2848.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5567-scaled-99ff51.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5512-scaled-2af375.webp",
@@ -1171,18 +1426,36 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5453-scaled-282b02.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5454-scaled-916435.webp",
+      "kind": "exterior",
+      "label": "Vue de profil",
+      "view": "profile"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5522-scaled-5c1238.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-10-0B7A5529-scaled-ea95bb.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "27": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-1-dd401f.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-5-a06877.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-3-ce5729.webp",
@@ -1193,18 +1466,31 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-2-d9ce70.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-6-8fa99c.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-NOIR-7-0c6897.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "28": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5779-scaled-f459b9.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5862-scaled-e25590.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5892-scaled-e7a591.webp",
@@ -1215,18 +1501,37 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5907-scaled-2c9abd.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5886-scaled-b5acbb.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5895-scaled-e5815d.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-11-0B7A5842-scaled-f047f1.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
+  "29": [],
   "30": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-1-2-scaled-fb7d71.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-5-1-scaled-6e5683.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-3-scaled-9aa10e.webp",
@@ -1237,18 +1542,31 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-2-1-scaled-206a0f.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-6-1-scaled-06e034.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-06-LOCATION-CITADINE-RENNES-BRETAGNE-BMW-120I-7-1-scaled-86f436.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "32": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-c7e582.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-ea4c6a.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-035832.webp",
@@ -1259,13 +1577,29 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-e89779.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-c3a5b1.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-19736f.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-01-MERCEDES-BENZ%E2%80%94CLASSE-C-300e-LOCATION-VOITURE-RENNES-SAINT-MALO-NANTES-FORMATION-LO-52643a.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
     }
   ],
   "33": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-05-BUGGY-TEST-DRIVE-BAPTEME-DE-PILOTAGE-LOCATION-RENNES-1-scaled-39e6b8.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-05-BUGGY-TEST-DRIVE-BAPTEME-DE-PILOTAGE-LOCATION-RENNES-2-scaled-9a9261.webp",
@@ -1275,19 +1609,21 @@
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-05-BUGGY-TEST-DRIVE-BAPTEME-DE-PILOTAGE-LOCATION-RENNES-3-1-scaled-0e09ff.webp",
       "kind": "detail",
-      "label": "Détail"
+      "label": "Détail de carrosserie"
     }
   ],
   "35": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-3-scaled-d8b4ba.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-4-scaled-d44836.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-5-scaled-142a35.webp",
@@ -1298,13 +1634,30 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-2-scaled-50632f.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-7-scaled-6e57f9.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-LOCATION-HURACAN-LAMBORGHINI-RENNES-BRETAGNE-VOITURES-DE-SPORT-6-scaled-b5fac6.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-04-0B7A7438-scaled-e68cdc.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
     }
   ],
   "37": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS5-2026-LOCATION-VOITURE-RENNES-BRETAGNE-2-323e54.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS5-2026-LOCATION-VOITURE-RENNES-BRETAGNE-5-27f7fe.webp",
@@ -1315,13 +1668,24 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS5-2026-LOCATION-VOITURE-RENNES-BRETAGNE-3-6021bd.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS5-2026-LOCATION-VOITURE-RENNES-BRETAGNE-4-bbfb64.webp",
+      "kind": "detail",
+      "label": "Échappement"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS5-2026-LOCATION-VOITURE-RENNES-BRETAGNE-6-b6be29.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ],
   "38": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A3-LOCATION-VOITURE-RENNES-BRETAGNE-2-40d6aa.webp",
       "kind": "exterior",
-      "label": "Trois-quarts avant"
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A3-LOCATION-VOITURE-RENNES-BRETAGNE-5-bd9c1e.webp",
@@ -1332,18 +1696,26 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A3-LOCATION-VOITURE-RENNES-BRETAGNE-4-75f8b3.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A3-LOCATION-VOITURE-RENNES-BRETAGNE-3-3ef9fc.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
     }
   ],
   "39": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-NOIRE-LOCATION-VOITURE-RENNES-BRETAGNE-2-e86699.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-NOIRE-LOCATION-VOITURE-RENNES-BRETAGNE-3-38689e.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-NOIRE-LOCATION-VOITURE-RENNES-BRETAGNE-5-91aded.webp",
@@ -1354,52 +1726,79 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-NOIRE-LOCATION-VOITURE-RENNES-BRETAGNE-4-a3cc0b.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-NOIRE-LOCATION-VOITURE-RENNES-BRETAGNE-6-e424a0.webp",
+      "kind": "interior",
+      "label": "Sièges"
     }
   ],
   "40": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-BLANCHE-LOCATION-VOITURE-RENNES-BRETAGNE-2-8c374e.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-BLANCHE-LOCATION-VOITURE-RENNES-BRETAGNE-3-fde6be.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-BLANCHE-LOCATION-VOITURE-RENNES-BRETAGNE-5-571063.webp",
       "kind": "interior",
       "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-BLANCHE-LOCATION-VOITURE-RENNES-BRETAGNE-4-0d8d7f.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-RS3-BLANCHE-LOCATION-VOITURE-RENNES-BRETAGNE-6-8f2fa5.webp",
+      "kind": "interior",
+      "label": "Sièges"
     }
   ],
   "41": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A1-LOCATION-VOITURE-RENNES-BRETAGNE-2-d48d2c.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A1-LOCATION-VOITURE-RENNES-BRETAGNE-3-d4fdbc.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Trois-quarts arrière",
+      "view": "rear-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A1-LOCATION-VOITURE-RENNES-BRETAGNE-4-c6bcd8.webp",
       "kind": "interior",
       "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-AUDI-A1-LOCATION-VOITURE-RENNES-BRETAGNE-5-e573d1.webp",
+      "kind": "interior",
+      "label": "Sièges"
     }
   ],
   "42": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-MERCEDES-VIANO-LOCATION-VOITURE-RENNES-BRETAGNE-2-3be339.webp",
       "kind": "exterior",
-      "label": "Vue de face"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-MERCEDES-VIANO-LOCATION-VOITURE-RENNES-BRETAGNE-4-61ba27.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Trois-quarts arrière",
+      "view": "rear-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-MERCEDES-VIANO-LOCATION-VOITURE-RENNES-BRETAGNE-5-c08420.webp",
@@ -1410,150 +1809,26 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-11-MERCEDES-VIANO-LOCATION-VOITURE-RENNES-BRETAGNE-6-cdb158.webp",
       "kind": "detail",
       "label": "Jante"
-    }
-  ],
-  "07": [
+    },
     {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-4-scaled-a9d3e4.webp",
+      "src": "https://breizhcarlocation.fr/assets/img/2026-11-MERCEDES-VIANO-LOCATION-VOITURE-RENNES-BRETAGNE-3-b5fbf6.webp",
       "kind": "exterior",
-      "label": "Vue de face"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-8-scaled-113e8b.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-10-scaled-ce4ee1.webp",
-      "kind": "interior",
-      "label": "Poste de conduite"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-3-scaled-4efe90.webp",
-      "kind": "detail",
-      "label": "Jante"
-    }
-  ],
-  "01": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-3-c16d55.webp",
-      "kind": "exterior",
-      "label": "Trois-quarts avant"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-4-d19415.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-8-scaled-57b49f.webp",
-      "kind": "interior",
-      "label": "Sièges"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-7-scaled-337a92.webp",
-      "kind": "detail",
-      "label": "Jante"
-    }
-  ],
-  "05": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-989136.webp",
-      "kind": "exterior",
-      "label": "Vue de face"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-7c68e1.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-5f6519.webp",
-      "kind": "interior",
-      "label": "Poste de conduite"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-0f4896.webp",
-      "kind": "detail",
-      "label": "Détail"
-    }
-  ],
-  "03": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-4-scaled-1cd085.webp",
-      "kind": "exterior",
-      "label": "Vue de face"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-5-scaled-0010ed.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-10-scaled-9f79a0.webp",
-      "kind": "interior",
-      "label": "Poste de conduite"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-3-scaled-c2f523.webp",
-      "kind": "detail",
-      "label": "Détail"
-    }
-  ],
-  "02": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-1-scaled-130f38.webp",
-      "kind": "exterior",
-      "label": "Vue de face"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-6-scaled-4498c3.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-4-scaled-5308d0.webp",
-      "kind": "interior",
-      "label": "Poste de conduite"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9328-scaled-0b01a8.webp",
-      "kind": "detail",
-      "label": "Jante"
-    }
-  ],
-  "04": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-9-scaled-f37473.webp",
-      "kind": "exterior",
-      "label": "Vue de face"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-7-scaled-0d71bb.webp",
-      "kind": "exterior",
-      "label": "Vue arrière"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-3-scaled-1535ed.webp",
-      "kind": "interior",
-      "label": "Poste de conduite"
-    },
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-1-scaled-7ce2af.webp",
-      "kind": "detail",
-      "label": "Jante"
+      "label": "Vue de profil",
+      "view": "profile"
     }
   ],
   "00": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF-8-GTI-45-1-scaled-346313.webp",
       "kind": "exterior",
-      "label": "Trois-quarts avant"
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF-8-GTI-45-9-scaled-4f91ff.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue arrière",
+      "view": "rear"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-GOLF-8-GTI-45-8-scaled-8f0463.webp",
@@ -1564,13 +1839,299 @@
       "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF-8-GTI-45-2-scaled-58d3ac.webp",
       "kind": "detail",
       "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF8GTI-45-scaled-f1a000.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF-GTI-45-7-scaled-3705d5.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-03-LOCATION-RENNES-GOLF-8GTI-45-scaled-15b2d5.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    }
+  ],
+  "01": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-3-c16d55.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-4-d19415.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-8-scaled-57b49f.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-7-scaled-337a92.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-5-d6db22.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-VOITURE-RENNES-STMALO-BRETAGNE-CLA45-10-scaled-9b73ce.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    }
+  ],
+  "02": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-1-scaled-130f38.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-6-scaled-4498c3.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-4-scaled-5308d0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-0B7A9328-scaled-0b01a8.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-3-scaled-e07b25.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-5-scaled-71b430.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-MERCEDES-A45-AMG-LOCATION-VOITURE-RENNES-SAINTMALO-NANTES-BRETAGNE-9-scaled-e61c3e.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    }
+  ],
+  "03": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-4-scaled-1cd085.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-5-scaled-0010ed.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-10-scaled-9f79a0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-3-scaled-c2f523.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-7-scaled-0f2803.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-07-LOCATION%E2%80%94VOITURE-RENNES-STMALO-BRETAGNE-VOLKSWAGEN-GOLF%E2%80%948R-9-scaled-45f9b3.webp",
+      "kind": "detail",
+      "label": "Échappement"
+    }
+  ],
+  "04": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-9-scaled-f37473.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-7-scaled-0d71bb.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-3-scaled-1535ed.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-1-scaled-7ce2af.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-2-scaled-9cdd7e.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-4-scaled-7ce56d.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-S6-2026-LOCATION-VOITURE-RENNES-6-scaled-51f4e3.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    }
+  ],
+  "05": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-989136.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-7c68e1.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-5f6519.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-0f4896.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-335e95.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-25c647.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-05-LOCATION-VOITURE-RENNES-MERCEDES-A45S-AMG-2025-BRETGNE-FORMATION-AGENCE-DE-LOCATIO-2e0220.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    }
+  ],
+  "06": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-1-scaled-f12f49.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-9-scaled-d5521c.webp",
+      "kind": "exterior",
+      "label": "Vue arrière",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-4-scaled-5a97f0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-3-scaled-7ad274.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-7-scaled-4de11e.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-6-scaled-1b19d7.webp",
+      "kind": "exterior",
+      "label": "Vue de profil",
+      "view": "profile"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-5-scaled-7ee5ff.webp",
+      "kind": "interior",
+      "label": "Sièges"
+    }
+  ],
+  "07": [
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-4-scaled-a9d3e4.webp",
+      "kind": "exterior",
+      "label": "Vue de face",
+      "view": "front"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-8-scaled-113e8b.webp",
+      "kind": "exterior",
+      "label": "Trois-quarts arrière gauche",
+      "view": "rear-left"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-10-scaled-ce4ee1.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-3-scaled-4efe90.webp",
+      "kind": "detail",
+      "label": "Jante"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-2-scaled-14db49.webp",
+      "kind": "detail",
+      "label": "Gros plan avant droit"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-6-scaled-57b90f.webp",
+      "kind": "exterior",
+      "label": "Arrière de face",
+      "view": "rear"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2025-05-LOCATION-RENNES-STMALO-BRETAGNE-AUDI-RS3-5-scaled-00ada1.webp",
+      "kind": "detail",
+      "label": "Détail de carrosserie"
     }
   ],
   "09": [
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-3-scaled-2e1a2f.webp",
       "kind": "exterior",
-      "label": "Trois-quarts avant"
+      "label": "Trois-quarts avant",
+      "view": "front-quarter"
     },
     {
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-2-scaled-76908d.webp",
@@ -1581,32 +2142,186 @@
       "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-7-scaled-765f1a.webp",
       "kind": "detail",
       "label": "Jante"
-    }
-  ],
-  "06": [
-    {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-1-scaled-f12f49.webp",
-      "kind": "exterior",
-      "label": "Vue de face"
     },
     {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-9-scaled-d5521c.webp",
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-4-scaled-80ff7f.webp",
       "kind": "exterior",
-      "label": "Vue arrière"
+      "label": "Vue de face",
+      "view": "front"
     },
     {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-4-scaled-5a97f0.webp",
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-8-scaled-821a65.webp",
+      "kind": "exterior",
+      "label": "Vue de profil",
+      "view": "profile"
+    },
+    {
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-1-scaled-ce3b21.webp",
       "kind": "interior",
       "label": "Poste de conduite"
     },
     {
-      "src": "https://breizhcarlocation.fr/assets/img/2026-08-AGENCE-DE-LOCATION-VOITURE-DE-SPORT-RENNES-MERCEDES-A45S-AMG-3-scaled-7ad274.webp",
-      "kind": "detail",
-      "label": "Détail"
+      "src": "https://breizhcarlocation.fr/assets/img/2026-07-AUDI-RSQ3-LOCATION-VOITURE-BRETAGNE-FOURNISSEUR-AGENCE-DE-LOCATION-RENNES-6-scaled-0cf9a0.webp",
+      "kind": "interior",
+      "label": "Poste de conduite"
     }
   ]
 };
-  for(const car of fleet) car.gallery = galleries[car.id.slice(4)] || [];
+  const mainViews = {
+  "10": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "11": {
+    "label": "Vue arrière",
+    "view": "rear"
+  },
+  "12": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "13": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "14": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "15": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "16": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "17": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "18": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "19": {
+    "label": "Trois-quarts avant gauche",
+    "view": "front-left"
+  },
+  "20": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "21": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "22": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "24": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "25": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "26": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "27": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "28": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "29": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "30": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "32": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "33": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "35": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "37": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "38": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "39": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "40": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "41": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "42": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "00": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "01": {
+    "label": "Vue de face",
+    "view": "front"
+  },
+  "02": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "03": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "04": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "05": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "06": {
+    "label": "Trois-quarts avant",
+    "view": "front-quarter"
+  },
+  "07": {
+    "label": "Trois-quarts avant droit",
+    "view": "front-right"
+  },
+  "09": {
+    "label": "Vue arrière",
+    "view": "rear"
+  }
+};
+  for(const car of fleet){car.gallery=galleries[car.id.slice(4)]||[];car.mainView=mainViews[car.id.slice(4)];}
   if(typeof module==="object" && module.exports) module.exports=fleet;
   else root.DriveFleet=fleet;
 })(typeof globalThis!=="undefined"?globalThis:this);

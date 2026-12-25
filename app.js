@@ -613,6 +613,7 @@ function app(){
   state.route=route;
   const views={home,fleet,vehicle:()=>vehicle(id),compare,booking,client,admin:adminOverview,planning,live,analytics,finance,fleetAdmin};
   $('#loginGate').classList.add('hide');
+  if(typeof DriveExperience!=='undefined')DriveExperience.setStudioRows(DriveExperience.reference(cars));
   $('#app').innerHTML=views[route]();
   $$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
   if(route==='home'){initMap('franceMapHome');animateCounter()}

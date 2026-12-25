@@ -76,4 +76,4 @@ Automatisation des parcours sur ordinateur et mobile, tests HTTP isolés des fon
 
 ## Expérience immersive — lot 1 (aperçu)
 
-Prévisualisation autonome : `preview-immersive.html` (sans Supabase ni réservation réelle). Accueil cinématique, galerie multi-angles des photos de référence, mode sombre et interactions tactiles. Voir [docs/EXPERIENCE-IMMERSIVE.md](docs/EXPERIENCE-IMMERSIVE.md).
+Prévisualisation autonome : `preview-immersive.html` (sans Supabase ni réservation réelle). Accueil cinématique automatique, showroom photo interactif (268 photographies de référence réparties sur les 38 fiches, angles disponibles uniquement), mode sombre et interactions tactiles. Voir [docs/EXPERIENCE-IMMERSIVE.md](docs/EXPERIENCE-IMMERSIVE.md).
