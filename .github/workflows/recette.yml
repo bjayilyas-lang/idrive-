@@ -1,0 +1,39 @@
+name: Recette iDrive V5
+on:
+  pull_request:
+  push:
+    branches: [main, 'idrive-v5/**']
+permissions:
+  contents: read
+concurrency:
+  group: recette-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    name: Tests Node et contrats Stripe sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntaxe JavaScript
+        run: find . -path './.git' -prune -o \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -type f -print0 | xargs -0 -n 1 node --check
+      - name: Tests unitaires et HTTP simulés
+        run: node --test tests/*.test.js
+  browser:
+    name: Parcours mobile et ordinateur (Chromium, API simulée)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installer Playwright (version fixe)
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+      - name: Installer Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Tester les parcours sans Supabase ni Stripe réels
+        run: node tests/phase4-browser.cjs

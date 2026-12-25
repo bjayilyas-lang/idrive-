@@ -4,7 +4,7 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const money=c=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(c)/100);
   const ts=v=>{const d=new Date(v);return v&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(d):'—'};
-  function safeCheckout(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='checkout.stripe.com'&&!u.port&&!u.username&&!u.password&&u.pathname.startsWith('/c/pay/cs_test_')?u.href:null}catch{return null}}
+  function safeCheckout(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='checkout.stripe.com'&&!u.port&&!u.username&&!u.password&&/^\/c\/pay\/cs_test_[A-Za-z0-9]+$/.test(u.pathname)?u.href:null}catch{return null}}
   function cents(v){
     const n=typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;
     return Number.isSafeInteger(n)&&n>0?n:null;
