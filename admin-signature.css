@@ -311,3 +311,21 @@
 .adminSignature .signature-plan-meta b{font-size:10px;color:var(--studio-gold-text)}
 .adminSignature .studio-connected{flex-wrap:wrap;max-width:180px}
 .adminSignature .studio-sync{font-size:9px;color:var(--studio-sub);flex:0 0 100%;white-space:normal}
+/* Compact calendar: get to the client cards sooner, without diminishing readability. */
+.adminSignature .signature-planning-head{margin:12px 0 10px;align-items:center;gap:8px}
+.adminSignature .signature-planning-head h2{font-size:21px}
+.adminSignature .signature-planning-head p{max-width:none;font-size:13px;margin-top:3px}
+.adminSignature .signature-calendar{margin:10px 0;padding:13px}
+.adminSignature .signature-calendar-top{margin-bottom:10px;gap:8px}
+.adminSignature .signature-calendar-top h3{font-size:19px;margin-top:3px}
+.adminSignature .signature-calendar-controls .studio-button{padding:7px 10px}
+.adminSignature .signature-week-day{padding:10px 8px;gap:6px}
+.adminSignature .signature-week-day>strong{font-size:21px}
+.adminSignature .signature-week-date{font-size:12px;line-height:1.2}
+.adminSignature .signature-week-counts{gap:4px;font-size:10px}
+.adminSignature .signature-plan-filter{padding:10px;margin:10px 0}
+.adminSignature .signature-plan-dayhead{margin:16px 0 8px}
+.adminSignature .signature-plan-dayhead h2{font-size:25px;margin:3px 0}
+.adminSignature .signature-plan-lanes{margin:8px 0 12px}
+@media(min-width:1000px){.adminSignature .signature-week-counts{grid-template-columns:repeat(2,minmax(0,1fr));font-size:9px;gap:5px 3px}}
+@media(max-width:680px){.adminSignature .signature-calendar-top h3{font-size:17px}.adminSignature .signature-plan-dayhead h2{font-size:22px}}
