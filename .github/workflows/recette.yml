@@ -39,6 +39,7 @@ jobs:
         run: |
           node tests/phase4-browser.cjs
           node tests/business-browser.cjs
+          node tests/business-motion-browser.cjs
   fleet-database:
     name: PostgreSQL — accès flotte, dépenses et GPS
     runs-on: ubuntu-latest
