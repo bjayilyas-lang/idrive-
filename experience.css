@@ -100,3 +100,16 @@ html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .vcardFoot .ghost{b
 html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .x-card-brand{color:var(--x-muted)}
 html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .primary.grad{background:#d44315;color:white}
 @media print{.x-cinema-controls,.x-theme-toggle,.x-gallery-arrow,.x-thumbnails,.x-gallery-modes{display:none!important}}
+
+/* Finitions de la recette visuelle : légende au-dessus du dégradé et galerie sans débordement. */
+.x-cinematic .x-hero-media:after{display:none}
+.x-cinematic .x-hero-slide:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#101725 0%,rgba(16,23,37,.9) 12%,rgba(16,23,37,.42) 38%,transparent 67%),linear-gradient(0deg,#101725d4,transparent 36%)}
+.x-detail>div,.x-detail-summary,.x-detail-gallery,.x-spec-panel{min-width:0}
+.x-thumbnails{max-width:100%;min-width:0}
+html[data-idrive-theme=dark] body:is(.x-guest,:has(.x-view)) .brandmark{background:#26334a}
+@media(max-width:850px){.x-detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){
+ .x-cinematic .x-hero-slide:after{background:linear-gradient(0deg,#101725 0%,#10172555 28%,transparent 64%)}
+ .x-thumbnails{display:flex}
+ .x-thumbnails button{flex:0 0 max(94px,30%);min-width:0}
+}
