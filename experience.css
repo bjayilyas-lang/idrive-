@@ -7,3 +7,15 @@
 #homeSearch{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.x-sync{font-size:12px;color:var(--x-muted);display:flex;align-items:center;gap:12px;flex-wrap:wrap}.x-slot{border:0;width:100%;cursor:pointer;color:#fff}.x-slot:focus-visible{outline:2px solid #101725;outline-offset:1px}.vcardImg{border:0}.x-guest #chatPanel{display:none!important}@media(max-width:850px){#homeSearch{grid-template-columns:1fr 1fr}}@media(max-width:580px){#homeSearch{grid-template-columns:1fr}}
 
 .x-zoom[hidden]{display:none!important}.x-search-form input,.x-search-form select,.x-detail-summary input,.x-filter input,.x-filter select{min-width:0;width:100%}.x-nav a:focus-visible{outline:2px solid var(--x-orange);outline-offset:3px}
+
+/* Phase 5 : confiner le contenu large aux régions défilables du Studio. */
+.adminStudio .studio-tablewrap{position:relative;max-width:100%}
+.adminStudio .studio-select{position:relative;min-width:0}
+.adminStudio .studio-boardright{grid-template-columns:minmax(0,1fr)}
+@media(max-width:680px){
+ .adminStudio .studio-side{max-width:100%;min-width:0}
+ .adminStudio .studio-select{max-width:52%;min-width:0}
+ .adminStudio .studio-legend{min-width:0}
+ .adminStudio .studio-donutrow{flex-wrap:wrap}
+ .adminStudio .studio-top>div:first-child,.adminStudio .studio-intro>div{min-width:0;overflow-wrap:anywhere}
+}

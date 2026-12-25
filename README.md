@@ -69,3 +69,7 @@ Première recette de Checkout hébergé : acompte test de 30 % d'une réservatio
 ## Phase 4 — Expérience showroom et interface
 
 Accueil public, catalogue de référence sans connexion, recherche instantanée, filtres et comparaison, visionneuse photo, réservation connectée avec estimation de l’acompte et du solde, suivi client et outils de gestion. Voir [docs/PHASE4.md](docs/PHASE4.md). Stripe reste désactivé ; les règles de réservation et les politiques Supabase ne changent pas.
+
+## Phase 5.1 — Recette et préparation des paiements sandbox
+
+Automatisation des parcours sur ordinateur et mobile, tests HTTP isolés des fonctions Stripe et durcissement des contrôles du checkout et du webhook. Aucun secret ni accès réel nécessaire aux tests. Voir [docs/PHASE5.md](docs/PHASE5.md). Stripe reste désactivé jusqu'à la recette de l'intégration.

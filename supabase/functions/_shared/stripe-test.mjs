@@ -3,8 +3,8 @@ const enc=new TextEncoder();
 export const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const sessionId=v=>typeof v==='string'&&/^cs_test_[A-Za-z0-9]+$/.test(v);
 const intentId=v=>typeof v==='string'&&/^pi_[A-Za-z0-9]+$/.test(v);
-export function checkoutUrl(v){
-  try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='checkout.stripe.com'&&!u.port&&!u.username&&!u.password&&u.pathname.startsWith('/c/pay/cs_test_')?u.href:null}catch{return null}
+export function checkoutUrl(v,expected){
+  try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='checkout.stripe.com'&&!u.port&&!u.username&&!u.password&&(/^\/c\/pay\/cs_test_[A-Za-z0-9]+$/.test(u.pathname))&&(!expected||u.pathname==='/c/pay/'+expected)?u.href:null}catch{return null}
 }
 function origin(v){try{const u=new URL(v);return u.protocol==='https:'&&u.origin===v&&!u.port&&/^[a-zA-Z0-9.-]+$/.test(u.hostname)?u.origin:null}catch{return null}}
 export function sandboxConfig(env){
