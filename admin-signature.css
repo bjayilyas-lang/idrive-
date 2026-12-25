@@ -1,0 +1,331 @@
+/* Lot 2 | iDrive Signature Studio, scoped to authenticated administration. */
+.adminStudio.adminSignature{
+ --studio-bg:#101113;--studio-side:#141517;--studio-card:#191a1d;--studio-line:#303033;--studio-text:#f5f1eb;--studio-sub:#b4b1ac;--studio-accent:#d9b981;--studio-amber:#e4b770;--studio-cancel:#e39a9a;--studio-green:#82c4a4;
+ --studio-soft:#222326;--studio-gold-bg:#30291e;--studio-green-bg:#1e352c;--studio-red-bg:#41292c;--studio-amber-bg:#3e3021;--studio-gold-text:#e5c694;--studio-button-text:#1b1711;
+ --paper:var(--studio-card);--paper2:var(--studio-soft);--ink:var(--studio-text);--ink2:var(--studio-sub);--muted:var(--studio-sub);--line:var(--studio-line);--glass:var(--studio-card);--glassline:var(--studio-line);--orange:var(--studio-accent);--green:var(--studio-green);--red:var(--studio-cancel);--shadowsm:0 12px 35px #00000014;
+ background:var(--studio-bg);color:var(--studio-text);color-scheme:dark;font-family:var(--font,system-ui,sans-serif);
+}
+.adminStudio.adminSignature[data-studio-theme=light]{
+ --studio-bg:#f5f2ed;--studio-side:#fdfbf8;--studio-card:#fffdfa;--studio-line:#ded8ce;--studio-text:#24221d;--studio-sub:#6f675b;--studio-accent:#856331;--studio-amber:#8c5a14;--studio-cancel:#a43542;--studio-green:#24674d;--studio-soft:#f1ede5;--studio-gold-bg:#f2e7d3;--studio-green-bg:#e1f2e9;--studio-red-bg:#f8e6e9;--studio-amber-bg:#fff0d6;--studio-gold-text:#775421;--studio-button-text:#fff;--shadowsm:0 12px 35px #34291508;color-scheme:light
+}
+.adminSignature .studio-side{background:var(--studio-side);border-right:1px solid var(--studio-line);color:var(--studio-sub)}
+.adminSignature .studio-brand,.adminSignature .studio-mark span{color:var(--studio-text)}
+.adminSignature .studio-brand small{color:var(--studio-sub);letter-spacing:.11em;text-transform:uppercase;font-size:9px}
+.adminSignature .studio-mark{background:var(--studio-gold-bg);border:1px solid var(--studio-accent);color:var(--studio-gold-text);border-radius:14px}
+.adminSignature .studio-navitem{color:var(--studio-sub);min-height:44px}
+.adminSignature .studio-navitem:hover,.adminSignature .studio-navitem[aria-current=page]{background:var(--studio-soft);color:var(--studio-gold-text);box-shadow:none;border:1px solid var(--studio-line)}
+.adminSignature .studio-navitem[aria-current=page]{border-color:var(--studio-accent);background:var(--studio-gold-bg)}
+.adminSignature .studio-icon{font-size:17px}
+.adminSignature .studio-main{padding:24px clamp(14px,2.4vw,36px) 48px}
+.adminSignature .studio-top{border-color:var(--studio-line);flex-wrap:wrap;gap:12px}
+.adminSignature .studio-account{flex-wrap:wrap;gap:9px}
+.adminSignature .studio-avatar{background:var(--studio-gold-bg);color:var(--studio-gold-text);border:1px solid var(--studio-line)}
+.adminSignature .studio-connected,.adminSignature .studio-breadcrumb,.adminSignature .studio-user small{color:var(--studio-sub)}
+.adminSignature .studio-connected i,.adminSignature .studio-occupancylabels i{background:var(--studio-green)}
+.adminSignature .studio-notice:not(:empty),.adminSignature .studio-preview-banner{background:var(--studio-gold-bg);border:1px solid var(--studio-line);color:var(--studio-gold-text);padding:11px 14px;border-radius:12px;font-size:12px;margin:12px 0}
+.adminSignature .signature-welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;flex-wrap:wrap;margin:23px 0 17px}
+.adminSignature .signature-kicker{font-size:9px;font-weight:800;letter-spacing:.18em;color:var(--studio-gold-text)}
+.adminSignature .signature-welcome h2{font-size:clamp(24px,3vw,40px);font-weight:760;letter-spacing:-.05em;line-height:1.15;margin:7px 0}
+.adminSignature .signature-welcome p{color:var(--studio-sub);font-size:12px}
+.adminSignature .studio-panel,.adminSignature .glass{background:var(--studio-card);color:var(--studio-text);border:1px solid var(--studio-line);border-radius:18px;box-shadow:var(--shadowsm)}
+.adminSignature .studio-panel{padding:clamp(13px,1.4vw,20px)}
+.adminSignature .studio-panelhead{flex-wrap:wrap;align-items:center;margin-bottom:15px}
+.adminSignature .studio-panelhead h2,.adminSignature .studio-showroom h2{color:var(--studio-text);font-size:15px;font-weight:750}
+.adminSignature .studio-panelhead p{font-size:11px;line-height:1.5}
+.adminSignature .studio-kpis{gap:12px;margin:14px 0}
+.adminSignature .studio-kpi{min-height:126px}
+.adminSignature .studio-kpi.accent{background:radial-gradient(ellipse at 100% 0,#c7a86c24,transparent 90%),var(--studio-card);color:var(--studio-text);border:1px solid var(--studio-accent)}
+.adminSignature .studio-kpihead,.adminSignature .studio-kpi.accent .studio-kpihead,.adminSignature .studio-kpi.accent small{color:var(--studio-sub)}
+.adminSignature .studio-kpiicon,.adminSignature .studio-kpi.accent .studio-kpiicon{color:var(--studio-gold-text);background:var(--studio-gold-bg)}
+.adminSignature .studio-kpi strong{font-size:clamp(21px,2.35vw,35px);overflow-wrap:anywhere;letter-spacing:-.05em}
+.adminSignature .studio-primary,.adminSignature .primary,.adminSignature .primary.grad{background:var(--studio-accent);color:var(--studio-button-text);border:1px solid var(--studio-accent);border-radius:12px;box-shadow:none;font-weight:750}
+.adminSignature .studio-primary:hover,.adminSignature .primary:hover{filter:brightness(1.09);background:var(--studio-accent);color:var(--studio-button-text)}
+.adminSignature .studio-button,.adminSignature .ghost{background:var(--studio-soft);color:var(--studio-text);border:1px solid var(--studio-line);border-radius:10px}
+.adminSignature .studio-button:hover,.adminSignature .ghost:hover{background:var(--studio-gold-bg);color:var(--studio-gold-text);border-color:var(--studio-accent)}
+.adminSignature button:focus-visible,.adminSignature input:focus-visible,.adminSignature select:focus-visible{outline:2px solid var(--studio-accent);outline-offset:3px}
+.adminSignature .studio-select{max-width:100%;min-width:0}
+.adminSignature .studio-select select,.adminSignature .field input,.adminSignature .field select,.adminSignature textarea{background:var(--studio-soft);color:var(--studio-text);border-color:var(--studio-line);color-scheme:inherit;max-width:100%;border-radius:10px}
+.adminSignature .studio-status,.adminSignature .statusPill{background:var(--studio-soft);color:var(--studio-sub);border:1px solid var(--studio-line)}
+.adminSignature .studio-status.confirmed,.adminSignature .statusPill.ok{background:var(--studio-green-bg);color:var(--studio-green);border-color:transparent}
+.adminSignature .studio-status.pending,.adminSignature .statusPill.pend{background:var(--studio-amber-bg);color:var(--studio-amber);border-color:transparent}
+.adminSignature .studio-status.cancelled,.adminSignature .statusPill.cancel{background:var(--studio-red-bg);color:var(--studio-cancel);border-color:transparent}
+.adminSignature .studio-period{background:var(--studio-soft);border-color:var(--studio-line)}
+.adminSignature .studio-period button{color:var(--studio-sub)}
+.adminSignature .studio-period button[aria-pressed=true]{background:var(--studio-gold-bg);color:var(--studio-gold-text);border:1px solid var(--studio-accent)}
+.adminSignature .signature-top-grid,.adminSignature .signature-work-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:stretch}
+.adminSignature .signature-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.adminSignature .studio-photo{height:clamp(210px,25vw,390px);background:#121315;border:1px solid var(--studio-line);border-radius:14px}
+.adminSignature .studio-photo .vehicle-photo{object-fit:contain;background:#121315}
+.adminSignature .studio-photo-chip{position:absolute;bottom:12px;left:12px;border:1px solid #ffffff36;background:#121315c9;color:#fff4de;padding:7px 10px;border-radius:24px;font-size:9px;letter-spacing:.12em;pointer-events:none}
+.adminSignature .studio-specs>div{background:var(--studio-soft);border-color:var(--studio-line)}
+.adminSignature .studio-vehicle-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.adminSignature .studio-chart{height:120px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--studio-line) calc(25% - 1px),var(--studio-line) 25%)}
+.adminSignature .studio-bar,.adminSignature .studio-progress i{background:linear-gradient(180deg,var(--studio-accent),var(--studio-gold-text));box-shadow:none}
+.adminSignature .studio-barcol span{color:var(--studio-sub)}
+.adminSignature .studio-donut{background:conic-gradient(var(--studio-green) 0 var(--confirmed),var(--studio-amber) var(--confirmed) var(--pending),var(--studio-cancel) var(--pending) 100%)}
+.adminSignature .studio-donut.empty,.adminSignature .studio-progress{background:var(--studio-soft);border-color:var(--studio-line)}
+.adminSignature .studio-donut>div{background:var(--studio-card)}
+.adminSignature .studio-legend i{background:var(--studio-green)}
+.adminSignature .studio-legend .pending{background:var(--studio-amber)}
+.adminSignature .studio-legend .cancelled{background:var(--studio-cancel)}
+.adminSignature .studio-occupancyval{color:var(--studio-gold-text)}
+.adminSignature .studio-recent th{color:var(--studio-sub);background:var(--studio-soft)}
+.adminSignature .studio-recent td{border-color:var(--studio-line)}
+.adminSignature .studio-empty{background:var(--studio-soft);border-color:var(--studio-line)}
+.adminSignature .signature-searchbar{display:flex;align-items:center;gap:10px;padding:8px 13px;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-card)}
+.adminSignature .signature-searchbar>span:first-child{font-size:25px;color:var(--studio-gold-text)}
+.adminSignature .signature-searchbar>span:last-child{font-size:10px;color:var(--studio-sub);white-space:nowrap}
+.adminSignature .signature-searchbar input{width:100%;min-width:0;flex:1;background:transparent;border:0;color:var(--studio-text);padding:8px;font:inherit;font-size:13px}
+.adminSignature .signature-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.adminSignature .signature-search-results button,.adminSignature .studio-search-results button,.adminSignature .signature-action,.adminSignature .signature-event{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--studio-soft);color:var(--studio-text);border:1px solid var(--studio-line);padding:12px;border-radius:12px;width:100%;min-width:0;cursor:pointer}
+.adminSignature .studio-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+.adminSignature .studio-search-results button:hover,.adminSignature .signature-action:hover,.adminSignature .signature-event:hover{border-color:var(--studio-accent)}
+.adminSignature .studio-search-results small,.adminSignature .signature-action small,.adminSignature .signature-event small,.adminSignature .signature-queue-row small{display:block;color:var(--studio-sub);font-size:11px;margin-top:3px;line-height:1.45}
+.adminSignature .studio-search-empty{color:var(--studio-sub);padding:12px}
+.adminSignature .signature-actions{display:flex;flex-direction:column;gap:10px}
+.adminSignature .signature-actions .studio-panelhead{margin-bottom:4px}
+.adminSignature .signature-action>span:nth-child(2){flex:1;min-width:0}
+.adminSignature .signature-action-count{height:42px;width:42px;flex-shrink:0;display:grid;place-items:center;background:var(--studio-gold-bg);color:var(--studio-gold-text);border-radius:12px;font-size:20px;font-weight:750}
+.adminSignature .signature-action b,.adminSignature .signature-event b{font-size:13px}
+.adminSignature .signature-payment{margin-top:auto;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--studio-gold-bg);border:1px solid var(--studio-line);border-radius:14px}
+.adminSignature .signature-payment span,.adminSignature .signature-payment small{display:block;font-size:11px;color:var(--studio-sub)}
+.adminSignature .signature-payment strong{font-size:clamp(22px,2.7vw,34px);display:block;margin:7px 0;color:var(--studio-gold-text);letter-spacing:-.045em}
+.adminSignature .signature-payment .signature-warning{color:var(--studio-amber)}
+.adminSignature .signature-agenda-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.adminSignature .signature-day{display:grid;gap:6px;text-align:center;padding:10px 3px;background:var(--studio-soft);border:1px solid var(--studio-line);color:var(--studio-text);border-radius:10px;cursor:pointer;min-width:0}
+.adminSignature .signature-day.today,.adminSignature .signature-day:hover{border-color:var(--studio-accent);background:var(--studio-gold-bg)}
+.adminSignature .signature-day span,.adminSignature .signature-day small{font-size:9px;color:var(--studio-sub)}
+.adminSignature .signature-day strong,.adminSignature .signature-day b{font-size:20px}
+.adminSignature .signature-agenda-events{display:grid;gap:6px}
+.adminSignature .signature-event>span:nth-child(2){flex:1;min-width:0}
+.adminSignature .signature-event>span:last-child{font-size:11px;white-space:nowrap}
+.adminSignature .signature-event-type{font-size:10px;padding:5px 8px;border-radius:7px;color:var(--studio-green);background:var(--studio-green-bg)}
+.adminSignature .signature-event-type.return{color:var(--studio-gold-text);background:var(--studio-gold-bg)}
+.adminSignature .signature-queue-row{display:flex;align-items:center;gap:9px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--studio-line);font-size:12px;flex-wrap:wrap}
+.adminSignature .signature-queue-row>span{min-width:0;flex:1}
+.adminSignature .signature-queue-row:last-child{border-bottom:0}
+.adminSignature .signature-res-tools,.adminSignature .signature-planning-legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.adminSignature .signature-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.adminSignature .signature-column{min-width:0;background:var(--studio-soft);border:1px solid var(--studio-line);border-radius:16px;padding:11px}
+.adminSignature .signature-column h3{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:0 0 12px}
+.adminSignature .signature-column .connectedRes{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:12px;margin-bottom:9px;overflow-wrap:anywhere}
+.adminSignature .signature-column .reservationActions{text-align:left}
+.adminSignature .signature-column .connectedResActions{justify-content:flex-start;flex-wrap:wrap}
+.adminSignature .timeline .head,.adminSignature .timeline .tlCar,.adminSignature .timeline .tlSlot{background:var(--studio-soft);color:var(--studio-sub);border-color:var(--studio-line)}
+.adminSignature .timeline .tlBar.signature-slot.pending{background:var(--studio-amber-bg)!important;color:var(--studio-amber)}
+.adminSignature .timeline .tlBar.signature-slot.confirmed{background:var(--studio-green-bg)!important;color:var(--studio-green)}
+.adminSignature .studio-main .sectionHead p,.adminSignature .studio-main .connectedRes p,.adminSignature .studio-main .connectedRes small{color:var(--studio-sub)}
+.adminSignature .studio-main .printDocument{color:#24221d;background:#fff;color-scheme:light}
+@media(min-width:1450px){.adminSignature .signature-chart-grid{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.adminSignature .signature-top-grid,.adminSignature .signature-work-grid{grid-template-columns:minmax(0,1fr)}.adminSignature .signature-board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.adminSignature .studio-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.adminSignature .studio-account .studio-connected,.adminSignature .studio-user{display:none}.adminSignature .signature-chart-grid,.adminSignature .studio-search-results{grid-template-columns:minmax(0,1fr)}.adminSignature .signature-searchbar>span:last-child{display:none}.adminSignature .studio-photo{height:220px}.adminSignature .studio-side{border-color:var(--studio-line)}.adminSignature .signature-day{padding:8px 2px}.adminSignature .signature-day span,.adminSignature .signature-day small{font-size:8px}.adminSignature .signature-event{padding:8px;gap:6px}.adminSignature .signature-event b{font-size:11px}.adminSignature .signature-event>span:last-child{font-size:10px}.adminSignature .studio-panelhead{gap:8px}.adminSignature .studio-vehicle-actions .studio-button{font-size:11px}}
+@media print{.adminSignature .studio-preview-banner{display:none}.adminSignature .studio-main .printDocument{background:white!important;color:#111!important}}
+.adminSignature .signature-agenda-legend{display:flex;flex-wrap:wrap;gap:8px 12px;color:var(--studio-sub);font-size:10px;margin:0 0 12px}
+.adminSignature .signature-day i,.adminSignature .signature-agenda-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;background:var(--studio-green)}
+.adminSignature .signature-day i.return,.adminSignature .signature-agenda-legend i.return{background:var(--studio-accent)}
+.adminSignature .signature-fleet-cities{margin-top:16px;border-top:1px solid var(--studio-line);padding-top:12px}
+.adminSignature .signature-fleet-cities h3{font-size:12px;margin:0 0 8px}
+.adminSignature .signature-fleet-cities>div{display:flex;justify-content:space-between;font-size:12px;color:var(--studio-sub);padding:4px 0}
+@media(min-width:1450px){.adminSignature .signature-chart-grid{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}}
+/* Lot 2 refinement — colorful, usable operations, photo-first administration. */
+.adminStudio.adminSignature{
+ --studio-green:#62d3a3;--studio-cancel:#ff8995;--studio-amber:#f3be6c;--studio-blue:#86b8ff;
+ --studio-blue-bg:#1e3049;--studio-green-bg:#15362b;--studio-red-bg:#412327;--studio-amber-bg:#392d1a
+}
+.adminStudio.adminSignature[data-studio-theme=light]{
+ --studio-green:#18744d;--studio-cancel:#b72f46;--studio-amber:#925700;--studio-blue:#285eaa;
+ --studio-blue-bg:#e1ebff;--studio-green-bg:#e1f3ea;--studio-red-bg:#fbe5e8;--studio-amber-bg:#fff0d6
+}
+.adminSignature .positive{color:var(--studio-green)}
+.adminSignature .negative{color:var(--studio-cancel)}
+.adminSignature .signature-amber{color:var(--studio-amber)}
+.adminSignature .signature-performance-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:stretch}
+.adminSignature .signature-performance-side{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.adminSignature .signature-analytics{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.adminSignature .signature-trends{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:16px}
+.adminSignature .signature-trend{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:12px 10px;background:var(--studio-soft);border:1px solid var(--studio-line);border-radius:12px}
+.adminSignature .signature-trend>span{font-size:11px;color:var(--studio-sub);line-height:1.35;min-height:29px}
+.adminSignature .signature-trend>strong{font-size:clamp(16px,1.8vw,25px);letter-spacing:-.05em;line-height:1.2;overflow-wrap:anywhere}
+.adminSignature .signature-delta{font-size:11px;font-weight:800;border-radius:20px;padding:5px 7px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.adminSignature .signature-delta.positive{background:var(--studio-green-bg);color:var(--studio-green)}
+.adminSignature .signature-delta.negative{background:var(--studio-red-bg);color:var(--studio-cancel)}
+.adminSignature .signature-delta.neutral{background:var(--studio-card);color:var(--studio-sub)}
+.adminSignature .signature-trend-prior{color:var(--studio-sub);font-size:10px;overflow-wrap:anywhere}
+.adminSignature .signature-chart-legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:10px;color:var(--studio-sub);margin:7px 0 12px}
+.adminSignature .signature-chart-legend span{display:flex;gap:5px;align-items:center}
+.adminSignature .signature-chart-legend i{width:8px;height:8px;border-radius:3px}
+.adminSignature .signature-chart-stack .confirmed,.adminSignature .signature-chart-legend .confirmed{background:var(--studio-green)}
+.adminSignature .signature-chart-stack .pending,.adminSignature .signature-chart-legend .pending{background:var(--studio-amber)}
+.adminSignature .signature-chart-stack .cancelled,.adminSignature .signature-chart-legend .cancelled{background:var(--studio-cancel)}
+.adminSignature .signature-chart-stack .other,.adminSignature .signature-chart-legend .other{background:var(--studio-blue)}
+.adminSignature .signature-chart{display:flex;gap:clamp(1px,.6vw,9px);height:145px;min-width:0;align-items:stretch;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--studio-line) calc(25% - 1px),var(--studio-line) 25%);border-radius:8px;padding:6px 1px 0}
+.adminSignature .signature-chart-day{flex:1 1 0;min-width:0;border:1px solid transparent;color:var(--studio-sub);background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px;cursor:pointer;border-radius:7px;font-size:9px}
+.adminSignature .signature-chart-day:hover,.adminSignature .signature-chart-day.selected{background:var(--studio-gold-bg);border-color:var(--studio-accent);color:var(--studio-text)}
+.adminSignature .signature-chart-track{flex:1 1 auto;width:100%;display:flex;align-items:flex-end;min-height:0}
+.adminSignature .signature-chart-stack{display:flex;flex-direction:column-reverse;width:100%;overflow:hidden;border-radius:5px 5px 2px 2px;min-width:0}
+.adminSignature .signature-chart-stack i{display:block;width:100%;min-height:0}
+.adminSignature .signature-chart-day span{width:100%;min-height:11px;text-align:center;line-height:1;overflow:hidden}
+.adminSignature .signature-chart-detail{margin-top:12px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--studio-line);background:var(--studio-soft);border-radius:12px;font-size:11px}
+.adminSignature .signature-chart-detail>div{min-width:80px}
+.adminSignature .signature-chart-detail select{background:var(--studio-card);border:1px solid var(--studio-line);color:var(--studio-text);padding:4px 7px;border-radius:7px;font-weight:700;font-size:12px}
+.adminSignature .signature-chart-detail small{display:block;color:var(--studio-sub);font-weight:400;font-size:10px;margin-top:3px}
+.adminSignature .signature-chart-detail>strong{font-size:14px}
+.adminSignature .studio-legend button{width:100%;display:flex;gap:8px;align-items:center;color:var(--studio-text);background:var(--studio-soft);border:1px solid var(--studio-line);padding:8px;border-radius:9px;cursor:pointer;font-size:11px;text-align:left}
+.adminSignature .studio-legend button b{margin-left:auto}
+.adminSignature .studio-legend button:hover{border-color:var(--studio-accent)}
+.adminSignature .studio-legend button i{flex-shrink:0}
+.adminSignature .studio-kpi:nth-child(2) .studio-kpiicon{color:var(--studio-green);background:var(--studio-green-bg)}
+.adminSignature .studio-kpi:nth-child(3) .studio-kpiicon{color:var(--studio-amber);background:var(--studio-amber-bg)}
+.adminSignature .studio-kpi:nth-child(4) .studio-kpiicon{color:var(--studio-blue);background:var(--studio-blue-bg)}
+.adminSignature .studio-kpi:nth-child(2)>strong{color:var(--studio-green)}
+.adminSignature .studio-kpi:nth-child(3)>strong{color:var(--studio-amber)}
+.adminSignature .signature-entered{animation:signature-arrive .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes signature-arrive{from{transform:translateY(12px);opacity:.55}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.adminSignature .signature-entered{animation:none}.adminSignature *{scroll-behavior:auto!important}}
+/* Reservation cards: the same exact vehicle ID, no substitute stock imagery. */
+.adminSignature .signature-reservation .reservationIdentity{display:flex;align-items:center;gap:14px;min-width:min(290px,100%);flex:1 1 320px}
+.adminSignature .signature-reservation-photo{width:132px;height:86px;flex:0 0 132px;overflow:hidden;border:1px solid var(--studio-line);border-radius:12px;background:#151617}
+.adminSignature .signature-reservation-photo .vehicle-media,.adminSignature .signature-plan-photo .vehicle-media{width:100%;height:100%;background:#151617}
+.adminSignature .signature-reservation-photo .vehicle-photo,.adminSignature .signature-plan-photo .vehicle-photo{width:100%;height:100%;object-fit:contain}
+.adminSignature .signature-reservation-info{min-width:0;overflow-wrap:anywhere}
+.adminSignature .signature-column .signature-reservation .reservationIdentity{display:flex;flex-direction:column;align-items:stretch;min-width:0;flex:0 0 auto;gap:10px}
+.adminSignature .signature-column .signature-reservation-photo{width:100%;height:132px;flex:0 0 auto}
+.adminSignature .signature-reservation .reservationActions{max-width:100%;min-width:0}
+ /* Day-at-a-glance calendar — no 38-row horizontal grid. */
+.adminSignature .signature-calendar{margin:16px 0}
+.adminSignature .signature-calendar-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;margin-bottom:15px}
+.adminSignature .signature-calendar-top h3{margin:5px 0 0;font-size:clamp(17px,2.1vw,24px);letter-spacing:-.04em}
+.adminSignature .signature-calendar-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.adminSignature .signature-calendar-controls input{border:1px solid var(--studio-line);background:var(--studio-soft);color:var(--studio-text);border-radius:10px;padding:8px;font:inherit;font-size:12px;max-width:100%;color-scheme:inherit}
+.adminSignature .signature-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.adminSignature .signature-week-day{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;background:var(--studio-soft);color:var(--studio-text);border:1px solid var(--studio-line);padding:12px 9px;border-radius:13px;cursor:pointer;transition:background .16s,border .16s}
+.adminSignature .signature-week-day:hover,.adminSignature .signature-week-day.selected{background:var(--studio-gold-bg);border-color:var(--studio-accent)}
+.adminSignature .signature-week-day.today .signature-week-date{color:var(--studio-gold-text);font-weight:800}
+.adminSignature .signature-week-date{text-transform:capitalize;font-size:12px;line-height:1.3}
+.adminSignature .signature-week-day>strong{font-size:24px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.adminSignature .signature-week-day>strong small{font-size:9px;font-weight:400;color:var(--studio-sub);letter-spacing:normal}
+.adminSignature .signature-week-counts{display:grid;gap:5px;font-size:10px;line-height:1.2}
+.adminSignature .signature-depart{color:var(--studio-green)}
+.adminSignature .signature-return{color:var(--studio-blue)}
+.adminSignature .signature-ongoing{color:var(--studio-text)}
+.adminSignature .signature-pending{color:var(--studio-amber)}
+.adminSignature .signature-plan-filter{display:flex;align-items:flex-end;gap:10px;padding:13px;margin:14px 0;flex-wrap:wrap}
+.adminSignature .signature-plan-filter .field{flex:1 1 140px;min-width:0}
+.adminSignature .signature-plan-filter button{padding:10px 14px;white-space:nowrap}
+.adminSignature .signature-plan-dayhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:25px 0 12px}
+.adminSignature .signature-plan-dayhead h2{font-size:clamp(22px,3vw,31px);text-transform:capitalize;letter-spacing:-.045em;margin:4px 0}
+.adminSignature .signature-plan-dayhead p{font-size:12px;color:var(--studio-sub)}
+.adminSignature .signature-day-totals{display:flex;gap:7px;flex-wrap:wrap}
+.adminSignature .signature-day-totals span{font-size:11px;border:1px solid var(--studio-line);border-radius:999px;background:var(--studio-card);padding:8px 11px}
+.adminSignature .signature-plan-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.adminSignature .signature-plan-lane{background:var(--studio-card);border:1px solid var(--studio-line);border-radius:17px;min-width:0;overflow:hidden;--lane-color:var(--studio-green);--lane-bg:var(--studio-green-bg)}
+.adminSignature .signature-plan-lane.return{--lane-color:var(--studio-blue);--lane-bg:var(--studio-blue-bg)}
+.adminSignature .signature-plan-lane.ongoing{--lane-color:var(--studio-gold-text);--lane-bg:var(--studio-gold-bg)}
+.adminSignature .signature-plan-lane.pending{--lane-color:var(--studio-amber);--lane-bg:var(--studio-amber-bg)}
+.adminSignature .signature-plan-lane>header{display:flex;align-items:center;gap:9px;padding:13px 15px;border-bottom:1px solid var(--studio-line);background:var(--lane-bg);color:var(--lane-color)}
+.adminSignature .signature-plan-lane>header h3{font-size:14px;flex:1}
+.adminSignature .signature-plan-lane>header b{font-size:18px}
+.adminSignature .signature-plan-lane-dot{width:9px;height:9px;border-radius:50%;background:var(--lane-color)}
+.adminSignature .signature-plan-lane-body{display:grid;align-content:start;gap:8px;padding:10px;min-height:110px}
+.adminSignature .signature-plan-booking{display:flex;align-items:center;gap:11px;width:100%;padding:9px;text-align:left;color:var(--studio-text);background:var(--studio-soft);border:1px solid var(--studio-line);border-radius:12px;cursor:pointer;min-width:0}
+.adminSignature .signature-plan-booking:hover{border-color:var(--lane-color)}
+.adminSignature .signature-plan-photo{width:98px;height:70px;flex:0 0 98px;background:#151617;border:1px solid var(--studio-line);border-radius:9px;overflow:hidden}
+.adminSignature .signature-plan-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.adminSignature .signature-plan-info strong{display:block;font-size:14px;font-weight:800}
+.adminSignature .signature-plan-info>span:not(.studio-status){display:block;font-size:12px;line-height:1.45;margin:3px 0}
+.adminSignature .signature-plan-info>small{display:block;font-size:10px;color:var(--studio-sub);margin-bottom:5px}
+.adminSignature .signature-plan-info .studio-status{font-size:9px;display:inline-flex;padding:4px 7px}
+.adminSignature .signature-plan-arrow{font-size:15px;color:var(--lane-color);flex-shrink:0}
+.adminSignature .signature-plan-empty{font-size:12px;color:var(--studio-sub);padding:18px 10px;text-align:center}
+.adminSignature .signature-plan-availability{margin-top:15px}
+.adminSignature .signature-plan-availability summary{display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:space-between;cursor:pointer;font-size:14px;font-weight:750}
+.adminSignature .signature-plan-availability summary::after{content:'＋';color:var(--studio-gold-text)}
+.adminSignature .signature-plan-availability[open] summary::after{content:'−'}
+.adminSignature .signature-plan-availability summary small{display:block;font-weight:400;font-size:10px;color:var(--studio-sub);margin:3px 0}
+.adminSignature .signature-plan-availability summary b{color:var(--studio-green);font-size:12px}
+.adminSignature .signature-availability-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.adminSignature .signature-availability-item{display:flex;gap:9px;align-items:center;min-width:0;background:var(--studio-soft);padding:8px;border-radius:10px}
+.adminSignature .signature-availability-item .signature-plan-photo{width:65px;height:46px;flex:0 0 65px}
+.adminSignature .signature-availability-item b{display:block;font-size:11px;margin-bottom:5px;overflow-wrap:anywhere}
+.adminSignature .signature-availability-item .studio-status{font-size:9px;white-space:normal;display:inline-flex}
+ /* Garage gallery: photographic fleet cards and filter tiles. */
+.adminSignature .signature-fleet-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.adminSignature .signature-fleet-filter{display:grid;gap:7px;text-align:left;background:var(--studio-card);border:1px solid var(--studio-line);color:var(--studio-sub);border-radius:14px;padding:13px;cursor:pointer;min-width:0}
+.adminSignature .signature-fleet-filter strong{font-size:24px;color:var(--studio-text);letter-spacing:-.04em}
+.adminSignature .signature-fleet-filter span{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.adminSignature .signature-fleet-filter.available strong{color:var(--studio-green)}
+.adminSignature .signature-fleet-filter.occupied strong{color:var(--studio-blue)}
+.adminSignature .signature-fleet-filter.pending strong{color:var(--studio-amber)}
+.adminSignature .signature-fleet-filter.inactive strong{color:var(--studio-cancel)}
+.adminSignature .signature-fleet-filter[aria-pressed=true],.adminSignature .signature-fleet-filter:hover{background:var(--studio-gold-bg);border-color:var(--studio-accent)}
+.adminSignature .signature-fleet-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
+.adminSignature .signature-fleet-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.adminSignature .signature-fleet-image{aspect-ratio:16/10;position:relative;overflow:hidden;background:#151617;border-bottom:1px solid var(--studio-line)}
+.adminSignature .signature-fleet-image .vehicle-media{width:100%;height:100%;background:#151617;border-radius:0}
+.adminSignature .signature-fleet-image .vehicle-photo{width:100%;height:100%;object-fit:cover}
+.adminSignature .signature-fleet-image .studio-status{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px)}
+.adminSignature .studio-status.occupied{background:var(--studio-blue-bg);color:var(--studio-blue);border-color:transparent}
+.adminSignature .signature-fleet-body{padding:14px;display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}
+.adminSignature .signature-fleet-title{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.adminSignature .signature-fleet-title h3{font-size:16px;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere}
+.adminSignature .signature-fleet-title p{color:var(--studio-sub);font-size:11px;margin-top:4px}
+.adminSignature .signature-fleet-title>strong{font-size:12px;color:var(--studio-gold-text);white-space:normal}
+.adminSignature .signature-fleet-specs{display:flex;gap:5px;flex-wrap:wrap}
+.adminSignature .signature-fleet-specs span{padding:5px 7px;border-radius:7px;background:var(--studio-soft);color:var(--studio-sub);font-size:10px}
+.adminSignature .signature-fleet-next{display:grid;gap:4px;background:var(--studio-soft);padding:10px;border-radius:10px;margin-top:auto}
+.adminSignature .signature-fleet-next small{font-size:10px;color:var(--studio-sub)}
+.adminSignature .signature-fleet-next b{font-size:12px}
+.adminSignature .signature-fleet-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.adminSignature .signature-fleet-card-actions button{flex:1;min-width:0;padding:8px 7px;font-size:11px}
+.adminSignature .signature-fleet-editor{scroll-margin-top:85px}
+@media(min-width:1500px){.adminSignature .signature-fleet-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1180px){
+ .adminSignature .signature-performance-grid{grid-template-columns:minmax(0,1fr)}
+ .adminSignature .signature-performance-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSignature .signature-fleet-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSignature .signature-fleet-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .adminSignature .signature-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .adminSignature .signature-availability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .adminSignature .signature-performance-side,.adminSignature .signature-plan-lanes,.adminSignature .signature-fleet-gallery,.adminSignature .signature-availability-grid{grid-template-columns:minmax(0,1fr)}
+ .adminSignature .signature-trends{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSignature .signature-trend>span{min-height:0}
+ .adminSignature .signature-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSignature .signature-week-day{padding:10px}
+ .adminSignature .signature-week-counts{grid-template-columns:repeat(2,minmax(0,1fr));font-size:9px}
+ .adminSignature .signature-fleet-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSignature .signature-reservation .reservationIdentity{min-width:0;flex:1 1 100%;gap:9px;align-items:flex-start}
+ .adminSignature .signature-reservation-photo{width:88px;height:68px;flex-basis:88px}
+ .adminSignature .signature-column .signature-reservation-photo{width:100%;height:130px;flex-basis:auto}
+ .adminSignature .signature-plan-photo{width:77px;height:60px;flex-basis:77px}
+ .adminSignature .signature-chart-day{padding:1px}
+ .adminSignature .signature-chart-detail{gap:9px;font-size:10px}
+ .adminSignature .signature-trend-prior{font-size:9px}
+ .adminSignature .signature-plan-filter .field{flex:1 1 100%}
+}
+.adminSignature .signature-number-changed{animation:signature-number-highlight .72s ease-out}
+@keyframes signature-number-highlight{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 18px var(--studio-accent)}100%{text-shadow:0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.adminSignature .signature-number-changed{animation:none}}
+.adminSignature .signature-plan-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.adminSignature .signature-plan-meta b{font-size:10px;color:var(--studio-gold-text)}
+.adminSignature .studio-connected{flex-wrap:wrap;max-width:180px}
+.adminSignature .studio-sync{font-size:9px;color:var(--studio-sub);flex:0 0 100%;white-space:normal}
+/* Compact calendar: get to the client cards sooner, without diminishing readability. */
+.adminSignature .signature-planning-head{margin:12px 0 10px;align-items:center;gap:8px}
+.adminSignature .signature-planning-head h2{font-size:21px}
+.adminSignature .signature-planning-head p{max-width:none;font-size:13px;margin-top:3px}
+.adminSignature .signature-calendar{margin:10px 0;padding:13px}
+.adminSignature .signature-calendar-top{margin-bottom:10px;gap:8px}
+.adminSignature .signature-calendar-top h3{font-size:19px;margin-top:3px}
+.adminSignature .signature-calendar-controls .studio-button{padding:7px 10px}
+.adminSignature .signature-week-day{padding:10px 8px;gap:6px}
+.adminSignature .signature-week-day>strong{font-size:21px}
+.adminSignature .signature-week-date{font-size:12px;line-height:1.2}
+.adminSignature .signature-week-counts{gap:4px;font-size:10px}
+.adminSignature .signature-plan-filter{padding:10px;margin:10px 0}
+.adminSignature .signature-plan-dayhead{margin:16px 0 8px}
+.adminSignature .signature-plan-dayhead h2{font-size:25px;margin:3px 0}
+.adminSignature .signature-plan-lanes{margin:8px 0 12px}
+@media(min-width:1000px){.adminSignature .signature-week-counts{grid-template-columns:repeat(2,minmax(0,1fr));font-size:9px;gap:5px 3px}}
+@media(max-width:680px){.adminSignature .signature-calendar-top h3{font-size:17px}.adminSignature .signature-plan-dayhead h2{font-size:22px}}
