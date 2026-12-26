@@ -32,7 +32,7 @@
   function startConnectedIDrive(api){
     const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments,C=root.DriveClient,X=root.DriveExperience;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
-    const match=root.DriveMatch?.create(),journey=root.DriveJourneyExperience?.create(),liveJourney=root.DriveLiveJourney?.create(),exclusive=root.DriveExclusive?.create(),journeySeeded=new Set();
+    const match=root.DriveMatch?.create(),journey=root.DriveJourneyExperience?.create(),liveJourney=root.DriveLiveJourney?.create(),exclusive=root.DriveExclusive?.create(),command=root.DriveCommand?.create(),journeySeeded=new Set();
     let initialTheme='dark';try{if(localStorage.getItem('idrive-admin-signature-theme')==='light')initialTheme='light'}catch{}
     const I=root.DriveFleetIntel,M=root.DriveFleetMap,B=root.DriveBusiness,S=root.DriveChecking;let stopFleetMap=null;
     const s={scState:S?.state(),bcState:B?.state(),bcBook:B?.empty(),bcError:'Chargement du journal…',fiTab:'overview',fiPeriod:30,fiVehicle:'',fiBin:-1,fiForm:'',fiComplete:'',fiOps:{maintenance:[],expenses:[]},fiError:'Chargement du registre…',fiAttempt:null,clientTab:'overview',clientTripFilter:'all',studioTheme:initialTheme,studioChartDay:'',reservationView:'list',planningDay:parisToday(),planningStatus:'',planningVehicle:'',fleetAdminState:'',fleetAdminBrand:'',me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
@@ -42,7 +42,7 @@
     let guest=null,guestIntent=null,filterSeq=0,lastSync='',planningQuery='',fleetAdminQuery='';
     if(X&&root.DriveFleet)guest=X.guestController({rows:X.reference(root.DriveFleet,true),photo:carArt,credit:root.DriveMedia.credit,today:parisToday,addDays:core.addDays,onLogin:intent=>{guestIntent=intent;s.authMode='login';history.replaceState(null,'','#login');renderAuth()}});
     function openGuest(){if(!guest||s.recovery)return false;const route=(location.hash||'#home').slice(1).split('/')[0]||'home';if(!['home','fleet','vehicle','compare',...(match?['match']:[]),...(journey?['journeyExperience']:[])].includes(route)){history.replaceState(null,'','#login');return false}guest.start();return true}
-    const studioRoutes=['admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking',...(exclusive?['exclusiveAdmin']:[]),'quotes','quoteDocument','reservationDocument','payments'];
+    const studioRoutes=['admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking',...(exclusive?['exclusiveAdmin']:[]),...(command?['commandCenter']:[]),'quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
       const ordered=[...s.data.vehicles].sort((a,b)=>Number(b.is_active)-Number(a.is_active)||String(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'fr'));
@@ -55,7 +55,7 @@
     const ownQuotes=()=>s.me?.role==='client'?s.manualQuotes.filter(q=>q.customer_id===s.me.id):[];
     const ownLedger=()=>s.me?.role==='client'?s.testPayments.filter(p=>ownRows().some(r=>r.id===p.reservation_id)&&p.customer_id===s.me.id):[];
     const clientTrip=id=>ownRows().find(r=>r.id===id);
-    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare',...(match?['match']:[]),...(journey?['journeyExperience']:[]),'admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking',...(exclusive?['exclusiveAdmin']:[]),'quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare',...(match?['match']:[]),...(journey?['journeyExperience']:[]),'booking','client',...(liveJourney?['liveJourney']:[]),...(exclusive?['exclusive']:[]),'quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
+    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare',...(match?['match']:[]),...(journey?['journeyExperience']:[]),'admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking',...(exclusive?['exclusiveAdmin']:[]),...(command?['commandCenter']:[]),'quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare',...(match?['match']:[]),...(journey?['journeyExperience']:[]),'booking','client',...(liveJourney?['liveJourney']:[]),...(exclusive?['exclusive']:[]),'quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
     const errorText=e=>e?.code==='23P01'?'Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.':
       e?.code==='42501'?'Cette opération n’est pas autorisée pour votre compte.':
       e?.code==='P3301'?'Cette proposition a changé ou n’est plus disponible. Actualisez les devis.':
@@ -65,7 +65,7 @@
       'L’opération n’a pas pu être confirmée. Vérifiez la connexion et réessayez.';
     function clearSession(){
       stopFleetMap?.();stopFleetMap=null;s.scState=S?.state();s.bcState=B?.state();s.bcBook=B?.empty();s.bcError='Chargement du journal…';s.fiTab='overview';s.fiPeriod=30;s.fiVehicle='';s.fiBin=-1;s.fiForm='';s.fiComplete='';s.fiOps={maintenance:[],expenses:[]};s.fiError='Chargement du registre…';s.fiAttempt=null;
-      guestIntent=null;guest?.stop();match?.reset();journey?.reset();liveJourney?.reset();exclusive?.reset();journeySeeded.clear();studioAnimatedCounts.clear();lastSync='';planningQuery='';fleetAdminQuery='';s.filter={query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.studioVehicle='';s.studioPeriod=7;s.clientTab='overview';s.clientTripFilter='all';s.studioChartDay='';s.reservationView='list';s.week=parisToday();s.planningDay=s.week;s.planningStatus='';s.planningVehicle='';s.fleetAdminState='';s.fleetAdminBrand='';s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
+      guestIntent=null;guest?.stop();match?.reset();journey?.reset();liveJourney?.reset();exclusive?.reset();command?.reset();journeySeeded.clear();studioAnimatedCounts.clear();lastSync='';planningQuery='';fleetAdminQuery='';s.filter={query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.studioVehicle='';s.studioPeriod=7;s.clientTab='overview';s.clientTripFilter='all';s.studioChartDay='';s.reservationView='list';s.week=parisToday();s.planningDay=s.week;s.planningStatus='';s.planningVehicle='';s.fleetAdminState='';s.fleetAdminBrand='';s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
       $('#app').innerHTML='';$('#chatPanel').innerHTML='';
     }
     function toast(message){s.notice=message;const el=$('#connectedNotice');if(el)el.textContent=message}
@@ -112,7 +112,7 @@
       }
     }
     function renderAuth(){
-      stopFleetMap?.();stopFleetMap=null;
+      stopFleetMap?.();stopFleetMap=null;command?.stop();
       $('#loader').classList.add('hide');$('#loginGate').classList.remove('hide');$('#app').innerHTML='';
       const signUp=s.authMode==='signup',reset=s.authMode==='reset',recovery=s.recovery;const demoClient=api.preview===true&&api.demoClientTest===true;
       $('#loginGate').innerHTML=`<div class="loginCard">
@@ -361,18 +361,18 @@
       document.querySelectorAll('.adminSignature .studio-panel').forEach(el=>studioObserver.observe(el));
     }
     function render(){
-      stopFleetMap?.();stopFleetMap=null;liveJourney?.stop();exclusive?.stop();
+      stopFleetMap?.();stopFleetMap=null;liveJourney?.stop();exclusive?.stop();command?.stop();
       if(!s.me||s.recovery){renderAuth();return}
       X?.setStudioRows(activeCars());
       let {route,id}=currentRoute();
       if(!routeAllowed(route)){route=isAdmin()?'admin':'home';id='';history.replaceState(null,'','#'+route)}
       if((['vehicle','booking','quoteRequest'].includes(route))&&(!id||!getCar(id))){route='fleet';id='';history.replaceState(null,'','#fleet')}
-      if(['fleetLive','smartChecking'].includes(route)&&location.hash!=='#'+route){id='';history.replaceState(null,'','#'+route)}
+      if(['fleetLive','smartChecking','commandCenter'].includes(route)&&location.hash!=='#'+route){id='';history.replaceState(null,'','#'+route)}
       if(route==='fleetIntel'&&location.hash==='#analytics')history.replaceState(null,'','#fleetIntel');
       if(route==='booking'&&(s.route!==route||s.routeId!==id))newDraft(id);
       const previousJourneyRequest=s.route==='liveJourney'?s.routeId:'';
       s.route=route;s.routeId=id;
-      const views={home,fleet,match:()=>match?.page(activeCars(),{photo:carArt,mode:'connected'})||'<p>Module indisponible.</p>',journeyExperience:()=>journey?.page(activeCars(),{photo:carArt,mode:'connected',today:parisToday,admin:isAdmin(),open:(v,dates)=>{if(s.route!=='journeyExperience'||!getCar(v.id)?.is_active)return;s.filter.start=dates.start;s.filter.end=dates.end;s.availability=null;s.draft=null;navigate(isAdmin()?'vehicle':v.on_request?'quoteRequest':'booking',v.id)}})||'<p>Module indisponible.</p>',vehicle:()=>vehicle(id),booking:()=>booking(id),compare,client,liveJourney:()=>'<div class="live-journey" aria-label="iDrive Live Journey"></div>',exclusive:()=>'<div class="exclusive-club" aria-label="iDrive Exclusif"></div>',exclusiveAdmin:()=>'<div class="exclusive-club" aria-label="Administration iDrive Exclusif"></div>',admin,reservations,planning,fleetAdmin,
+      const views={home,fleet,match:()=>match?.page(activeCars(),{photo:carArt,mode:'connected'})||'<p>Module indisponible.</p>',journeyExperience:()=>journey?.page(activeCars(),{photo:carArt,mode:'connected',today:parisToday,admin:isAdmin(),open:(v,dates)=>{if(s.route!=='journeyExperience'||!getCar(v.id)?.is_active)return;s.filter.start=dates.start;s.filter.end=dates.end;s.availability=null;s.draft=null;navigate(isAdmin()?'vehicle':v.on_request?'quoteRequest':'booking',v.id)}})||'<p>Module indisponible.</p>',vehicle:()=>vehicle(id),booking:()=>booking(id),compare,client,liveJourney:()=>'<div class="live-journey" aria-label="iDrive Live Journey"></div>',exclusive:()=>'<div class="exclusive-club" aria-label="iDrive Exclusif"></div>',exclusiveAdmin:()=>'<div class="exclusive-club" aria-label="Administration iDrive Exclusif"></div>',commandCenter:()=>'<div class="command-center" aria-label="iDrive Command Center"></div>',admin,reservations,planning,fleetAdmin,
         fleetIntel:()=>I?I.page(s.data,s.fiOps,{today:parisToday(),length:s.fiPeriod,tab:s.fiTab,vehicleId:s.fiVehicle,bin:s.fiBin,form:s.fiForm,completeId:s.fiComplete,error:s.fiError,photo:carArt}):'<p>Module indisponible.</p>',
         fleetLive:()=>M?M.page(api.preview===true):'<p>Module indisponible.</p>',
         business:()=>B?B.page():'<p>Business Center indisponible.</p>',
@@ -408,6 +408,11 @@
         checkingState.loading=false;
         S.mount(document.querySelector('.smartChecking'),{data:s.data,s:checkingState,preview:api.preview===true,photo:carArt,isCurrent:authorized,
           api:{list:checked(()=>api.checkingList()),read:checked(id=>api.checkingRead(id)),save:checked(p=>api.checkingSave(p))}});
+      }
+      if(route==='commandCenter'&&isAdmin()&&command){
+        const uid=s.me.id,authorized=()=>s.me?.id===uid&&isAdmin()&&s.route==='commandCenter'&&location.hash==='#commandCenter';
+        const load=async key=>{const method={gps:'fleetPositions',checking:'checkingList',club:typeof api.commandClubRequests==='function'?'commandClubRequests':'exclusiveData'}[key];if(!authorized()||!method||typeof api[method]!=='function')throw Error('Source indisponible');const result=await api[method](...(method==='exclusiveData'?[true]:[]));if(!authorized())throw Error('Accès expiré');return result};
+        command.start($('.command-center'),{data:s.data,today:parisToday(),sync:lastSync,preview:api.preview===true,book:s.bcBook,businessError:s.bcError,ops:s.fiOps,fleetError:s.fiError,quotes:s.manualQuotes,quoteError:s.manualError,photo:carArt,isCurrent:authorized,load});
       }
       if(route==='fleetLive'&&isAdmin()&&M){const uid=s.me.id;stopFleetMap=M.mount(document.querySelector('.fleetLive'),{data:s.data,today:parisToday,fetchPositions:()=>api.fleetPositions(),photo:carArt,preview:api.preview===true,isCurrent:()=>s.me?.id===uid&&isAdmin()&&s.route==='fleetLive'&&location.hash==='#fleetLive'});}
     }
@@ -663,6 +668,7 @@
         await mutate(async()=>{await api.review(d.id,d.review);s.reservationDetail=null},'Statut mis à jour.');return;
       }
       if(isAdmin()){
+        if(s.route==='commandCenter'&&I&&['ccFleet','ccMaintenance'].includes(d.action)&&getCar(d.id)){s.fiVehicle=d.id;s.fiTab='vehicle';s.fiBin=-1;s.fiForm='';s.fiComplete='';navigate('fleetIntel');return}
         if(I){
           if((d.action==='fiVehicle'&&['fleetIntel','fleetAdmin'].includes(s.route)||d.action==='fiGpsVehicle'&&s.route==='fleetLive')&&getCar(d.id)){s.fiVehicle=d.id;s.fiTab='vehicle';s.fiBin=-1;s.fiForm='';s.fiComplete='';navigate('fleetIntel');return}
           if(s.route==='fleetIntel'){
@@ -685,7 +691,7 @@
         if(d.action==='planningReset'&&s.route==='planning'){planningQuery='';s.planningStatus='';s.planningVehicle='';render();return}
         if(d.action==='fleetAdminState'&&s.route==='fleetAdmin'&&['','available','occupied','pending','quote','inactive'].includes(d.id)){s.fleetAdminState=d.id;render();return}
         if(d.action==='fleetAdminReset'&&s.route==='fleetAdmin'){fleetAdminQuery='';s.fleetAdminState='';s.fleetAdminBrand='';render();return}
-        if(d.action==='dashboardReservation'&&['admin','planning'].includes(s.route)&&s.data.reservations.some(r=>r.id===d.id)){s.reservationFilter={query:d.id,status:''};navigate('reservations');return}
+        if(d.action==='dashboardReservation'&&['admin','planning','commandCenter'].includes(s.route)&&s.data.reservations.some(r=>r.id===d.id)){s.reservationFilter={query:d.id,status:''};navigate('reservations');return}
         if(s.route==='admin'){
           if(d.action==='studioFilterStatus'&&Object.hasOwn(statuses,d.id)){s.reservationFilter={query:'',status:d.id};navigate('reservations');return}
           if(d.action==='studioPeriod'&&[7,14,30].includes(Number(d.id))){s.studioPeriod=Number(d.id);s.studioChartDay='';render();return}
@@ -706,7 +712,7 @@
       if(event==='SIGNED_OUT'){clearSession();s.recovery=false;s.authMode='login';renderAuth();return}
       if((event==='SIGNED_IN'||event==='USER_UPDATED')&&hasSession&&!s.recovery&&!s.authBusy)setTimeout(()=>void refresh(),0);
     });
-    if(typeof window.setInterval==='function'&&typeof document.visibilityState==='string')window.setInterval(()=>{if(s.me&&(isAdmin()?['admin','reservations','planning','fleetAdmin','fleetIntel','business'].includes(s.route):['client','liveJourney'].includes(s.route))&&!(s.route==='liveJourney'&&liveJourney?.editing())&&!s.busy&&!s.editVehicle&&!s.fiForm&&!s.bcState?.form&&!s.bcState?.busy&&!s.reservationDetail&&document.visibilityState==='visible'&&!document.activeElement?.matches?.(s.route==='liveJourney'?'input,select,textarea':'input,select,textarea,button')&&!document.querySelector?.('dialog[open]'))void refresh({clearOnError:false})},30000);
+    if(typeof window.setInterval==='function'&&typeof document.visibilityState==='string')window.setInterval(()=>{if(s.me&&(isAdmin()?['admin','reservations','planning','fleetAdmin','fleetIntel','business','commandCenter'].includes(s.route):['client','liveJourney'].includes(s.route))&&!(s.route==='liveJourney'&&liveJourney?.editing())&&!s.busy&&!s.editVehicle&&!s.fiForm&&!s.bcState?.form&&!s.bcState?.busy&&!s.reservationDetail&&document.visibilityState==='visible'&&!document.activeElement?.matches?.(s.route==='liveJourney'?'input,select,textarea':'input,select,textarea,button')&&!document.querySelector?.('dialog[open]'))void refresh({clearOnError:false})},30000);
     $('#chatOpen').hidden=true;$('#chatPanel').hidden=true;$('#loader').classList.add('hide');
     document.body.classList.add('connectedMode');
     return refresh();
