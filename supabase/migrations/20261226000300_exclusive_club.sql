@@ -38,9 +38,9 @@ create table public.club_requests (
 );
 create index club_requests_customer on public.club_requests(customer_id,created_at);
 create unique index club_request_open_offer on public.club_requests(customer_id,offer_id) where status='pending' and offer_id is not null;
-alter table public.club_points enable rec level security;
-alter table public.club_offers enable rec level security;
-alter table public.club_requests enable rec level security;
+alter table public.club_points enable row level security;
+alter table public.club_offers enable row level security;
+alter table public.club_requests enable row level security;
 revoke all on public.club_points,public.club_offers,public.club_requests from public,anon,authenticated;
 grant select on public.club_points,public.club_offers,public.club_requests to authenticated;
 create policy club_points_read on public.club_points for select to authenticated using(customer_id=(select auth.uid()) or (select idrive_private.is_admin()));
