@@ -10,7 +10,7 @@
  const samples=[['RS3',0,3,'confirmed',-4],['RS6',1,4,'pending',0],['Huracán',2,5,'confirmed',-2],['A 45',-2,1,'confirmed',-6],['M4',3,6,'pending',-1],['Polo',5,9,'pending',-2],['RS3',4,7,'cancelled',-2],['Golf',6,9,'confirmed',-3],['Huracán',-12,-5,'confirmed',-13],['RS6',-11,-7,'confirmed',-12],['RS6',-2,1,'confirmed',-6],['Huracán',-2,2,'confirmed',-7],['M4',-1,2,'confirmed',-5],['RS3',-23,-19,'confirmed',-28],['RS6',-29,-25,'confirmed',-32],['M4',-16,-12,'confirmed',-20],['A 45',-25,-21,'confirmed',-32],['Polo',-14,-10,'confirmed',-18],['RS3',-70,-63,'confirmed',-75],['RS6',-62,-58,'confirmed',-65]];
  let reservations=samples.map(([q,start,end,status,created],i)=>{
   const v=pick(q),id='DEMO-'+String(i+1).padStart(3,'0');
-  return {id,vehicle_id:v.id,customer_id:'demo-customer-'+i,start_date:day(start),end_date:day(end),daily_rate_cents:v.daily_rate_cents,option_daily_cents:0,total_cents:v.daily_rate_cents*(end-start),created_at:day(created)+'T10:00:00Z',status,options:[],vehicle:v,customer:{display_name:names[i]}};
+  return {id,vehicle_id:v.id,customer_id:'demo-customer-'+i,start_date:day(start),end_date:day(end),daily_rate_cents:v.daily_rate_cents,option_daily_cents:0,total_cents:v.daily_rate_cents*(end-start),created_at:day(created)+'T10:00:00Z',status,options:[],vehicle:v,customer:{display_name:names[i]||'Client Démo '+String.fromCharCode(65+i)}};
  });
  const testPayments=reservations.filter(r=>r.status==='confirmed').slice(0,3).map((r,i)=>({id:'demo-pay-'+i,reservation_id:r.id,percentage:30,reservation_total_cents:r.total_cents,amount_cents:DrivePayments.depositBreakdown(r.total_cents).deposit,status:i===2?'open':'paid',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString()}));
  // Every record and coordinate below is fictional. Photos match reference catalogue entries.
@@ -45,13 +45,24 @@
  const getPositions=()=>{const t=Date.now(),step=(t-startMs)/1000;return samplePositions.flatMap(([q,lat,lon,accuracy,speed],i)=>{const v=pick(q),r=reservations.find(r=>r.vehicle_id===v.id&&r.status==='confirmed'&&r.start_date<=today&&r.end_date>today);if(!r)return [];const stale=i===2,sec=stale?0:step;return [{vehicle_id:v.id,reservation_id:r.id,latitude:lat+(speed>0?.002*Math.sin(sec/42+i):0),longitude:lon+(speed>0?.003*Math.cos(sec/44+i):0),accuracy_m:accuracy,speed_kmh:speed,observed_at:new Date(stale?startMs-180000:t-3500).toISOString()}]})};
  const clone=x=>JSON.parse(JSON.stringify(x));
  let me={id:'demo-admin',name:'Administrateur Démo',email:'admin@example.invalid',role:'admin'};
- const api={...businessApi,preview:true,stripeTestEnabled:false,identity:async()=>me,data:async()=>clone({vehicles,reservations,favorites:[]}),manualQuotes:async()=>[],fleetOperations:async()=>{if(!me)throw Error('Non connecté');return clone({maintenance,expenses})},fleetPositions:async()=>{if(!me)throw Error('Non connecté');return clone({rentals:DriveFleetIntel.activeRentals({vehicles,reservations},today),positions:getPositions()})},
+ // Private, in-memory simulation: synthetic photo cards are explicitly not real evidence.
+ const scRecords=window.DriveChecking?DriveChecking.demoRecords(reservations):[];
+ const checkingApi={
+  checkingList:async()=>{if(!me)throw Error('Non connecté');return clone(scRecords.map(DriveChecking.summary))},
+  checkingRead:async id=>{if(!me)throw Error('Non connecté');const r=scRecords.find(r=>r.id===id);if(!r)throw Error('Dossier inconnu');return clone(r)},
+  checkingSave:async p=>{if(!me)throw Object.assign(Error('Accès refusé'),{code:'42501'});const old=scRecords.find(x=>x.id===p.id);if(old){if(JSON.stringify(p)!==JSON.stringify(Object.fromEntries(Object.keys(p).map(k=>[k,old[k]]))))throw Object.assign(Error('Contrôle déjà enregistré'),{code:'22023'});return old.id}
+   const r=reservations.find(r=>r.id===p.reservation_id&&r.status==='confirmed'),pair=DriveChecking.pair(scRecords,p.reservation_id);
+   if(!r||DriveChecking.validate(p,pair.departure))throw Object.assign(Error('Inspection invalide'),{code:'22023'});
+   if(pair[p.stage])throw Object.assign(Error('Inspection déjà signée'),{code:'23505'});
+   scRecords.push(clone({...p,vehicle_id:r.vehicle_id,created_by:me.id,created_at:new Date().toISOString(),damage_count:p.damages.length}));return p.id}
+ };
+ const api={...businessApi,...checkingApi,preview:true,stripeTestEnabled:false,identity:async()=>me,data:async()=>clone({vehicles,reservations,favorites:[]}),manualQuotes:async()=>[],fleetOperations:async()=>{if(!me)throw Error('Non connecté');return clone({maintenance,expenses})},fleetPositions:async()=>{if(!me)throw Error('Non connecté');return clone({rentals:DriveFleetIntel.activeRentals({vehicles,reservations},today),positions:getPositions()})},
  recordFleetMaintenance:async p=>{if(!me||!vehicles.some(v=>v.id===p.vehicle_id)||!DriveFleetIntel.validService(p,today))throw Error('Saisie invalide');const old=maintenance.find(r=>r.id===p.id);if(old)return clone(old);const r={...p,completed_on:null,odometer_km:null,created_at:new Date().toISOString()};maintenance.push(r);return clone(r)},
  completeFleetMaintenance:async p=>{if(!me||!DriveFleetIntel.validCompletion(p,today))throw Error('Saisie invalide');const r=maintenance.find(r=>r.id===p.id);if(!r)throw Error('Entretien inconnu');if(r.completed_on&&(r.completed_on!==p.completed_on||r.odometer_km!==p.odometer_km))throw Error('Déjà clôturé');Object.assign(r,p);return clone(r)},
  recordFleetExpense:async p=>{if(!me||!vehicles.some(v=>v.id===p.vehicle_id)||!DriveFleetIntel.validExpense(p,today))throw Error('Saisie invalide');const old=expenses.find(r=>r.id===p.id);if(old)return clone(old);const r={...p,created_at:new Date().toISOString()};expenses.push(r);return clone(r)},testPayments:async()=>clone(testPayments),onAuthChange(){},reservationEvents:async()=>[],availability:async()=>cars.map(v=>v.id),
  review:async(id,status)=>{const r=reservations.find(x=>x.id===id);if(!me||!r||!['confirmed','cancelled'].includes(status))throw Error('Action non simulée');r.status=status},
  saveVehicle:async(fields,id)=>{if(!me)throw Error('Action non simulée');if(id)vehicles=vehicles.map(v=>v.id===id?{...v,...fields}:v);else vehicles.push({...fields,id:'demo-vehicle-'+Date.now()})},
  signOut:async()=>{me=null},signIn:async()=>{throw Error('Aperçu isolé : rechargez la page pour revenir à la démonstration')},setFavorite:async()=>{throw Error('Action non simulée')}};
- if(!location.hash||location.hash==='#login')history.replaceState(null,'',location.pathname.includes('preview-business')?'#business':location.pathname.includes('preview-fleet')?'#fleetIntel':'#admin');
+ if(!location.hash||location.hash==='#login')history.replaceState(null,'',location.pathname.includes('preview-checking')?'#smartChecking':location.pathname.includes('preview-business')?'#business':location.pathname.includes('preview-fleet')?'#fleetIntel':'#admin');
  startConnectedIDrive(api);
 })();

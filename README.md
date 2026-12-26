@@ -101,3 +101,6 @@ contractuelles et rapport mensuel exportable. `preview-client-test.html` offre u
 compte public **isolé** et une simulation de réservation/acompte sans paiement.
 Ni Stripe live, ni facturation fiscale, ni migration de production activée.
 Voir [docs/BUSINESS-CENTER.md](docs/BUSINESS-CENTER.md).
+
+## Phase 7.2 — Smart Checking
+Aperçu isolé `/preview-checking` : inspections départ/retour guidées, six photos, dommages annotés, relevés, signature manuscrite, historique et PDF natif. Migration additive Supabase admin-only à valider en recette. Voir [docs/SMART-CHECKING.md](docs/SMART-CHECKING.md).

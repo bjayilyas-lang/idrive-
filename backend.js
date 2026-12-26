@@ -71,6 +71,9 @@
     return {
       identity,data,
       stripeTestEnabled:config.stripeTestEnabled===true,
+      async checkingList(){return pages(()=>client.from('vehicle_inspections').select('id,reservation_id,vehicle_id,stage,odometer_km,fuel_pct,damage_count,created_at,signer_name'))},
+      async checkingRead(id){return unwrap(await client.from('vehicle_inspections').select('*').eq('id',id).single())},
+      async checkingSave(p){return rpc('record_vehicle_inspection',{p_id:p.id,p_reservation_id:p.reservation_id,p_stage:p.stage,p_odometer_km:p.odometer_km,p_fuel_pct:p.fuel_pct,p_photos:p.photos,p_damages:p.damages,p_notes:p.notes,p_signer_name:p.signer_name,p_signature:p.signature,p_acknowledged:p.acknowledged})},
       async businessOperations(){
         const [entries,invoices,goals]=await Promise.all([
           pages(()=>client.from('business_cash_entries').select('id,kind,reservation_id,original_id,category,amount_cents,movement_on,reference,description,method,created_at')),
