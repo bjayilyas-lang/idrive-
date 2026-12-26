@@ -71,6 +71,19 @@
     return {
       identity,data,
       stripeTestEnabled:config.stripeTestEnabled===true,
+      async exclusiveData(admin=false){
+        const [points,offers,requests,profiles]=await Promise.all([
+          pages(()=>client.from('club_points').select('id,customer_id,delta,reason,created_at')),
+          pages(()=>client.from('club_offers').select('id,kind,title,description,min_tier,vehicle_id,event_on,published,version,updated_at')),
+          pages(()=>client.from('club_requests').select('id,customer_id,kind,offer_id,title,details,status,reply,created_at,updated_at')),
+          admin?pages(()=>client.from('profiles').select('id,display_name,role').eq('role','client')):Promise.resolve([])
+        ]);
+        return {points,offers,requests,profiles};
+      },
+      clubRecordPoints:p=>rpc('club_record_points',{p_id:p.id,p_customer_id:p.customer_id,p_delta:p.delta,p_reason:p.reason}),
+      clubSaveOffer:p=>rpc('club_save_offer',{p_id:p.id,p_kind:p.kind,p_title:p.title,p_description:p.description,p_min_tier:p.min_tier,p_vehicle_id:p.vehicle_id,p_event_on:p.event_on,p_published:p.published,p_expected:p.expected}),
+      clubCreateRequest:p=>rpc('club_create_request',{p_id:p.id,p_offer_id:p.offer_id,p_title:p.title,p_details:p.details}),
+      clubResolveRequest:p=>rpc('club_resolve_request',{p_id:p.id,p_status:p.status,p_reply:p.reply}),
       async checkingList(){return pages(()=>client.from('vehicle_inspections').select('id,reservation_id,vehicle_id,stage,odometer_km,fuel_pct,damage_count,created_at,signer_name'))},
       async checkingRead(id){return unwrap(await client.from('vehicle_inspections').select('*').eq('id',id).single())},
       async checkingSave(p){return rpc('record_vehicle_inspection',{p_id:p.id,p_reservation_id:p.reservation_id,p_stage:p.stage,p_odometer_km:p.odometer_km,p_fuel_pct:p.fuel_pct,p_photos:p.photos,p_damages:p.damages,p_notes:p.notes,p_signer_name:p.signer_name,p_signature:p.signature,p_acknowledged:p.acknowledged})},
