@@ -38,6 +38,7 @@ jobs:
       - name: Tester les parcours sans Supabase ni Stripe réels
         run: |
           node tests/phase4-browser.cjs
+          node tests/universe-browser.cjs
           node tests/business-browser.cjs
           node tests/business-motion-browser.cjs
           node tests/smart-checking-browser.cjs

@@ -70,7 +70,7 @@ const known=(value,unit='')=>value==null?'À confirmer':value+unit;
 /* ---------- NAV / LAYOUT ---------- */
 function nav(){
 const isAdmin=state.user==='admin';
-return `<header class="topbar"><a class="brand clickable" href="#home"><span class="brandmark"><span></span></span>DRIVE<span style="color:var(--orange)">/</span>RENT</a>
+return `<header class="topbar"><a class="brand clickable" href="#home"><span class="brandmark"><span></span></span><span class="iu-wordmark">iDrive</span></a>
 <nav class="nav">
 <button class="clickable" data-route="home">Accueil</button>
 <button class="clickable" data-route="fleet">Flotte</button>
@@ -92,7 +92,7 @@ ${typeof DriveExperience!=='undefined'?DriveExperience.themeButton():''}
 function home(){
 const featured=cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).slice(0,6);
 return `${nav()}<div class="shell x-view">
-${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.reference(cars),{photo:DriveMedia.photo,action:'<button class="primary grad" data-route="fleet">Explorer la flotte</button>',detail:v=>`<button class="x-icon" data-route="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,secondary:'<button class="ghost" data-route="compare">Comparer les modèles</button>',reference:true,search:`<div class="x-search-form"><div class="field"><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div><div class="field"><label for="hsStart">Départ</label><input id="hsStart" type="date" min="${dateKey()}" value="${state.start||dateKey()}"></div><div class="field"><label for="hsEnd">Retour</label><input id="hsEnd" type="date" min="${addDays(dateKey(),1)}" value="${state.end||addDays(dateKey(),3)}"></div><button class="primary grad" id="hsGo">Rechercher →</button></div>`})+DriveExperience.studioFeature(DriveExperience.reference(cars),DriveMedia.photo):`<section class="hero">
+${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.reference(cars),{photo:DriveMedia.photo,action:'<button class="primary grad" data-route="fleet">Explorer la flotte</button>',detail:v=>`<button class="x-icon" data-route="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,secondary:'<button class="ghost" data-route="compare">Comparer les modèles</button>',reference:true,search:`<div class="x-search-form"><div class="field"><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div><div class="field"><label for="hsStart">Départ</label><input id="hsStart" type="date" min="${dateKey()}" value="${state.start||dateKey()}"></div><div class="field"><label for="hsEnd">Retour</label><input id="hsEnd" type="date" min="${addDays(dateKey(),1)}" value="${state.end||addDays(dateKey(),3)}"></div><button class="primary grad" id="hsGo">Rechercher →</button></div>`})+DriveExperience.studioFeature(DriveExperience.reference(cars),DriveMedia.photo,'demo'):`<section class="hero">
 <div class="glass heroMain"><div class="blob blob1"></div><div class="blob blob2"></div>
 <div class="eyebrow"><span class="dot pulse"></span> ${cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).length} modèles disponibles aujourd'hui</div>
 <h1>La location auto, <em>enfin</em> intelligente</h1>
