@@ -70,7 +70,7 @@ const known=(value,unit='')=>value==null?'À confirmer':value+unit;
 /* ---------- NAV / LAYOUT ---------- */
 function nav(){
 const isAdmin=state.user==='admin';
-return `<header class="topbar"><a class="brand clickable" href="#home"><span class="brandmark"><span></span></span>DRIVE<span style="color:var(--orange)">/</span>RENT</a>
+return `<header class="topbar"><a class="brand clickable" href="#home"><span class="brandmark"><span></span></span><span class="iu-wordmark">iDrive</span></a>
 <nav class="nav">
 <button class="clickable" data-route="home">Accueil</button>
 <button class="clickable" data-route="fleet">Flotte</button>

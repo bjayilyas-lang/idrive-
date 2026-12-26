@@ -104,3 +104,6 @@ Voir [docs/BUSINESS-CENTER.md](docs/BUSINESS-CENTER.md).
 
 ## Phase 7.2 — Smart Checking
 Aperçu isolé `/preview-checking` : inspections départ/retour guidées, six photos, dommages annotés, relevés, signature manuscrite, historique et PDF natif. Migration additive Supabase admin-only à valider en recette. Voir [docs/SMART-CHECKING.md](docs/SMART-CHECKING.md).
+
+### Immersive Universe
+Aperçu isolé : `/preview-universe#home`. Scènes photographiques automatiques, éclairage adapté au modèle, studio multi-angles intégré, galerie et catalogue harmonisés. Voir [la documentation de recette](docs/IMMERSIVE-UNIVERSE.md).

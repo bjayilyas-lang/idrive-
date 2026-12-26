@@ -23,3 +23,11 @@ test('all fleet images are associated with one vehicle, 37 multi-angle galleries
  const all=galleries.flat();assert.equal(all.length,268);assert.equal(new Set(all.map(f=>f.src)).size,all.length);
  const cinema=X.spotlight(cars);assert.equal(cinema.length,4);assert.match(cinema[0].model,/RS3.*bleu/);assert.equal(new Set(cinema.map(v=>v.id)).size,4);
 });
+test('Immersive Universe ambience is closed, no synthetic photo or unsafe palette injection',()=>{
+ const rs=cars.find(v=>/RS3.*bleu/.test(v.model)),hur=cars.find(v=>/Hurac.*blanc/.test(v.model));
+ assert.equal(X.atmosphere(rs),'ice');assert.equal(X.atmosphere(hur),'silver');assert.equal(X.atmosphere({model:'<script>unsafe</script>'}),'amber');
+ const hero=X.hero(cars,{photo:()=>'',action:'',detail:()=>''});
+ assert.match(hero,/data-iu-accent="ice"/);assert.match(hero,/data-x-cinema-index="3"/);assert.match(hero,/Immersive Universe/);assert.doesNotMatch(hero,/canvas|<script>/);
+ const studio=X.studioFeature(cars,()=> '');assert.match(studio,/data-iu-vehicle/);assert.match(X.studioPanel(rs,()=>'',fleet),/data-iu-angle="7"/);assert.match(studio,/sans modèle 3D générique/);
+ const polo=cars.find(v=>/Polo/.test(v.model));const only=X.studioPanel(polo,()=> '');assert.match(only,/data-iu-angle="0"/);assert.doesNotMatch(only,/data-iu-step/);
+});
