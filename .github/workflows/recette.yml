@@ -41,6 +41,7 @@ jobs:
           node tests/universe-browser.cjs
           node tests/match-browser.cjs
           node tests/journey-experience-browser.cjs
+          node tests/live-journey-browser.cjs
           node tests/business-browser.cjs
           node tests/business-motion-browser.cjs
           node tests/smart-checking-browser.cjs

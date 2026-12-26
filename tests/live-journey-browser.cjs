@@ -1,0 +1,29 @@
+/* Isolated fixture: actual GUI, no Supabase, no real payments, no GPS. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css'},pixel=Buffer.from(require('./checking-fixture.cjs').slice(23),'base64');
+async function run(browser,width){
+ const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',acceptDownloads:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(15000);
+ await page.route('**/*',async r=>{const u=new URL(r.request().url()),ext=path.extname(u.pathname),p=path.join(root,u.pathname.slice(1));if(u.origin==='https://idrive.test'&&types[ext]&&fs.existsSync(p)&&fs.statSync(p).isFile())return r.fulfill({contentType:types[ext],body:fs.readFileSync(p)});if(/\.(webp|jpe?g|png)$/i.test(u.pathname))return r.fulfill({contentType:'image/jpeg',body:pixel});return r.abort()});
+ const fit=async(label)=>{const d=await page.evaluate(()=>({w:innerWidth,sw:document.documentElement.scrollWidth,bad:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+3&&e.getBoundingClientRect().width>0).slice(0,8).map(e=>e.className)}));assert.ok(d.sw<=d.w+2,label+' '+JSON.stringify(d))};
+ try{
+  await page.goto('https://idrive.test/preview-live-journey.html#liveJourney');const lj=page.locator('.live-journey');await lj.getByRole('heading',{name:'Live Journey.'}).waitFor();await fit('start');
+  const action=(a,v)=>lj.locator('[data-lj-action="'+a+'"]'+(v?'[data-value="'+v+'"]':''));
+  assert.match(await lj.locator('.lj-hero h2').innerText(),/RS6/);assert.match(await lj.locator('.lj-hero-stat').innerText(),/J2 \/ 3/);assert.equal(await lj.locator('.lj-ring b').innerText(),'33%');await lj.locator('.lj-event-list').waitFor();
+  assert.match(await lj.locator('.lj-event-list').innerText(),/Confirmation par iDrive/);assert.equal(await lj.locator('.lj-memory').count(),2);
+  await action('check','inspect').click();assert.equal(await lj.locator('.lj-check-count').innerText(),'4/6');
+  await action('new').click();await lj.locator('[data-lj-field="title"]').fill('Souvenir test <script>');await lj.locator('[data-lj-field="note"]').fill('Une belle route');await lj.locator('[data-lj-field="kind"]').selectOption('photo');
+  await lj.locator('[data-lj-photo]').setInputFiles({name:'photo.jpg',mimeType:'image/jpeg',buffer:pixel});await lj.locator('.lj-form-photo img').waitFor();await fit('form/photo');
+  await lj.getByRole('button',{name:'Enregistrer le souvenir'}).click();await lj.getByRole('heading',{name:'Souvenir test <script>'}).waitFor();assert.equal(await lj.locator('.lj-memory').count(),3);assert.equal(await lj.locator('.lj-memory-photo img').count(),1);
+  await action('filter','photo').click();assert.equal(await lj.locator('.lj-memory').count(),1);await lj.locator('.lj-memory').getByRole('button',{name:'Modifier'}).click();await lj.locator('[data-lj-field="title"]').fill('Souvenir modifié');await lj.getByRole('button',{name:'Enregistrer le souvenir'}).click();await lj.getByRole('heading',{name:'Souvenir modifié'}).waitFor();
+  const [dl]=await Promise.all([page.waitForEvent('download'),action('export').click()]);const content=fs.readFileSync(await dl.path(),'utf8');assert.match(content,/Souvenir modifié/);assert.match(content,/data:image\/jpeg;base64,/);assert.match(content,/non contractuel/);
+  await action('select','DEMO-002').click();assert.match(await lj.locator('.lj-hero h2').innerText(),/M4/);assert.equal(await action('new').isDisabled(),true);assert.equal(await lj.locator('.lj-memory').count(),0);
+  await action('select','DEMO-004').click();assert.match(await lj.locator('.lj-hero-stat').innerText(),/Annulée/);assert.equal(await action('check','licence').isDisabled(),true);
+  await action('select','DEMO-001').click();assert.equal(await lj.locator('.lj-memory').count(),3);assert.equal(await lj.locator('.lj-check-count').innerText(),'4/6');
+  const mem=lj.locator('.lj-memory').filter({hasText:'Souvenir modifié'});await mem.getByRole('button',{name:'Supprimer',exact:true}).click();await mem.getByRole('button',{name:'Supprimer définitivement'}).click();assert.equal(await lj.locator('.lj-memory').count(),2);
+  await action('clear').click();await action('cancel-clear').click();assert.equal(await lj.locator('.lj-memory').count(),2);
+  await action('clear').click();await action('confirm-clear').click();assert.equal(await lj.locator('.lj-memory').count(),0);assert.equal(await lj.locator('.lj-check-count').innerText(),'0/6');
+  await lj.getByRole('button',{name:'Mon espace →'}).click();await page.locator('.clientSignature').waitFor();await page.getByRole('button',{name:'Ouvrir mon Live Journey ↗'}).click();await lj.getByRole('heading',{name:'Live Journey.'}).waitFor();assert.equal(await lj.locator('.lj-memory').count(),0);await fit('empty journal');
+  await page.goto('https://idrive.test/preview-live-journey.html#liveJourney/NOT-MY-BOOKING');await lj.getByRole('heading',{name:'Choisissez une réservation'}).waitFor();assert.equal(await lj.locator('.lj-hero').count(),0);await fit('unknown id');assert.deepEqual(errors,[]);console.log(width+'px Live Journey progression, history, checklist, photo upload, export, update, suppression, isolation OK')
+ }catch(e){console.error(width,errors,await page.locator('body').innerText().then(x=>x.slice(0,3500)));throw e}finally{await page.close()}
+}
+(async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{for(const width of [1440,768,390,320])await run(browser,width)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -113,3 +113,6 @@ Configurateur de préférences, classement explicable, plafond journalier et pla
 
 ### iDrive Experience
 Créez un projet de week-end, road trip, mariage ou événement depuis `#journeyExperience`. Programme et budget indicatifs, sélection de véhicules, carnet téléchargeable/imprimable, dates transférées vers le parcours existant. Voir [la documentation Experience](docs/EXPERIENCE.md) et l'aperçu isolé `/preview-experience#journeyExperience`.
+
+### iDrive Live Journey
+Cockpit de location dans l'espace client, suivi des dates et du statut, historique officiel, checklist et carnet photo exportable. Aperçu isolé : `/preview-live-journey#liveJourney`. Le carnet reste local à l'appareil (mémoire temporaire en démo) ; aucun GPS réel. Voir [la documentation de recette](docs/LIVE_JOURNEY.md).
