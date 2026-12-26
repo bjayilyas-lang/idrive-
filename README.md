@@ -116,3 +116,6 @@ Créez un projet de week-end, road trip, mariage ou événement depuis `#journey
 
 ### iDrive Live Journey
 Cockpit de location dans l'espace client, suivi des dates et du statut, historique officiel, checklist et carnet photo exportable. Aperçu isolé : `/preview-live-journey#liveJourney`. Le carnet reste local à l'appareil (mémoire temporaire en démo) ; aucun GPS réel. Voir [la documentation de recette](docs/LIVE_JOURNEY.md).
+
+### iDrive Exclusif
+Private Club, carte digitale, points validés, sélection privée, événements et conciergerie. Aperçus isolés : `/preview-exclusive#exclusive` (client) et `/preview-exclusive-admin#exclusiveAdmin` (administration). Migration additive requise pour le registre connecté, aucune réduction ou réservation automatique. Voir [la documentation de recette](docs/EXCLUSIVE.md).

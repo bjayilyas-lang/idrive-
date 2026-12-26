@@ -38,7 +38,7 @@ jobs:
       - name: Tester les parcours sans Supabase ni Stripe réels
         run: |
           failed=0
-          for script in phase4 universe match journey-experience live-journey business business-motion smart-checking; do
+          for script in phase4 universe match journey-experience live-journey exclusive business business-motion smart-checking; do
             node "tests/${script}-browser.cjs" || failed=1
           done
           exit "$failed"
@@ -76,3 +76,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/fleet_intelligence_assertions.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/business_center_assertions.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/smart_checking_assertions.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/exclusive_assertions.sql
