@@ -185,7 +185,7 @@ if(typeof document!=='undefined'){
   else if(t.hasAttribute('data-x-gallery-step'))gallerySelect(group,Number(group.dataset.index)+Number(t.dataset.xGalleryStep));
   else {const frames=[...group.querySelectorAll('[data-x-frame]')];const index=frames.findIndex(f=>f.dataset.kind===t.dataset.xGalleryKind);if(index>=0)gallerySelect(group,index)}
  });
- document.addEventListener('keydown',e=>{const group=e.target.closest?.('[data-x-gallery]');if(group&&e.target.classList.contains('x-gallery')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();gallerySelect(group,Number(group.dataset.index)+(e.key==='ArrowRight'?1:-1))}});
+ document.addEventListener('keydown',e=>{const group=e.target.closest?.('[data-x-gallery]');if(group&&e.target.closest?.('.x-gallery')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();gallerySelect(group,Number(group.dataset.index)+(e.key==='ArrowRight'?1:-1))}});
  let start=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target.closest('.x-gallery-photo'))start={x:e.clientX,y:e.clientY,id:e.pointerId,group:e.target.closest('[data-x-gallery]')}});document.addEventListener('pointercancel',()=>start=null);document.addEventListener('pointerup',e=>{if(start?.id===e.pointerId&&start.group?.isConnected){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)gallerySelect(start.group,Number(start.group.dataset.index)+(dx<0?1:-1))}start=null});
  document.addEventListener('error',e=>{if(e.target.matches?.('.x-gallery-photo img.vehicle-photo')){const zoom=e.target.closest('.x-gallery')?.querySelector('[data-x-zoom]');if(zoom)zoom.hidden=true}},true);
 }
