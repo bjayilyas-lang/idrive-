@@ -33,15 +33,15 @@
     const $=s=>document.querySelector(s),core=root.DriveCore,backend=root.DriveBackend,manual=root.DriveManualQuotes,payments=root.DrivePayments,C=root.DriveClient,X=root.DriveExperience;
     const empty=()=>({vehicles:[],reservations:[],favorites:[]});
     let initialTheme='dark';try{if(localStorage.getItem('idrive-admin-signature-theme')==='light')initialTheme='light'}catch{}
-    const I=root.DriveFleetIntel,M=root.DriveFleetMap,B=root.DriveBusiness;let stopFleetMap=null;
-    const s={bcState:B?.state(),bcBook:B?.empty(),bcError:'Chargement du journal…',fiTab:'overview',fiPeriod:30,fiVehicle:'',fiBin:-1,fiForm:'',fiComplete:'',fiOps:{maintenance:[],expenses:[]},fiError:'Chargement du registre…',fiAttempt:null,clientTab:'overview',clientTripFilter:'all',studioTheme:initialTheme,studioChartDay:'',reservationView:'list',planningDay:parisToday(),planningStatus:'',planningVehicle:'',fleetAdminState:'',fleetAdminBrand:'',me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
+    const I=root.DriveFleetIntel,M=root.DriveFleetMap,B=root.DriveBusiness,S=root.DriveChecking;let stopFleetMap=null;
+    const s={scState:S?.state(),bcState:B?.state(),bcBook:B?.empty(),bcError:'Chargement du journal…',fiTab:'overview',fiPeriod:30,fiVehicle:'',fiBin:-1,fiForm:'',fiComplete:'',fiOps:{maintenance:[],expenses:[]},fiError:'Chargement du registre…',fiAttempt:null,clientTab:'overview',clientTripFilter:'all',studioTheme:initialTheme,studioChartDay:'',reservationView:'list',planningDay:parisToday(),planningStatus:'',planningVehicle:'',fleetAdminState:'',fleetAdminBrand:'',me:null,data:empty(),route:'home',routeId:'',authMode:'login',authNotice:'',authBusy:false,notice:'',busy:false,
       filter:{query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false},
       availability:null,compare:[],draft:null,week:parisToday(),editVehicle:null,generation:0,recovery:false,reservationFilter:{query:'',status:''},reservationDetail:null,studioVehicle:'',studioPeriod:7,manualQuotes:[],manualError:'Chargement des devis…',manualFilter:'',manualAttempts:new Map(),testPayments:[],paymentError:'Chargement des paiements…'};
     const studioAnimatedCounts=new Map();
     let guest=null,guestIntent=null,filterSeq=0,lastSync='',planningQuery='',fleetAdminQuery='';
     if(X&&root.DriveFleet)guest=X.guestController({rows:X.reference(root.DriveFleet,true),photo:carArt,credit:root.DriveMedia.credit,today:parisToday,addDays:core.addDays,onLogin:intent=>{guestIntent=intent;s.authMode='login';history.replaceState(null,'','#login');renderAuth()}});
     function openGuest(){if(!guest||s.recovery)return false;const route=(location.hash||'#home').slice(1).split('/')[0]||'home';if(!['home','fleet','vehicle','compare'].includes(route)){history.replaceState(null,'','#login');return false}guest.start();return true}
-    const studioRoutes=['admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','quotes','quoteDocument','reservationDocument','payments'];
+    const studioRoutes=['admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking','quotes','quoteDocument','reservationDocument','payments'];
     const getCar=id=>s.data.vehicles.find(v=>v.id===id);
     function selectedStudioCar(){
       const ordered=[...s.data.vehicles].sort((a,b)=>Number(b.is_active)-Number(a.is_active)||String(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'fr'));
@@ -54,7 +54,7 @@
     const ownQuotes=()=>s.me?.role==='client'?s.manualQuotes.filter(q=>q.customer_id===s.me.id):[];
     const ownLedger=()=>s.me?.role==='client'?s.testPayments.filter(p=>ownRows().some(r=>r.id===p.reservation_id)&&p.customer_id===s.me.id):[];
     const clientTrip=id=>ownRows().find(r=>r.id===id);
-    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
+    const routeAllowed=route=>s.me&&(isAdmin()?['home','fleet','vehicle','compare','admin','reservations','planning','fleetAdmin','fleetIntel','fleetLive','business','smartChecking','quotes','quoteDocument','reservationDocument','payments'].includes(route):['home','fleet','vehicle','compare','booking','client','quoteRequest','quotes','quoteDocument','reservationDocument','payments'].includes(route));
     const errorText=e=>e?.code==='23P01'?'Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.':
       e?.code==='42501'?'Cette opération n’est pas autorisée pour votre compte.':
       e?.code==='P3301'?'Cette proposition a changé ou n’est plus disponible. Actualisez les devis.':
@@ -63,7 +63,7 @@
       e?.code==='22023'?'Les dates, options ou disponibilités ne sont plus valides. Vérifiez votre demande.':
       'L’opération n’a pas pu être confirmée. Vérifiez la connexion et réessayez.';
     function clearSession(){
-      stopFleetMap?.();stopFleetMap=null;s.bcState=B?.state();s.bcBook=B?.empty();s.bcError='Chargement du journal…';s.fiTab='overview';s.fiPeriod=30;s.fiVehicle='';s.fiBin=-1;s.fiForm='';s.fiComplete='';s.fiOps={maintenance:[],expenses:[]};s.fiError='Chargement du registre…';s.fiAttempt=null;
+      stopFleetMap?.();stopFleetMap=null;s.scState=S?.state();s.bcState=B?.state();s.bcBook=B?.empty();s.bcError='Chargement du journal…';s.fiTab='overview';s.fiPeriod=30;s.fiVehicle='';s.fiBin=-1;s.fiForm='';s.fiComplete='';s.fiOps={maintenance:[],expenses:[]};s.fiError='Chargement du registre…';s.fiAttempt=null;
       guestIntent=null;guest?.stop();studioAnimatedCounts.clear();lastSync='';planningQuery='';fleetAdminQuery='';s.filter={query:'',city:'',start:parisToday(),end:core.addDays(parisToday(),3),onlyAvailable:false,favorites:false};s.studioVehicle='';s.studioPeriod=7;s.clientTab='overview';s.clientTripFilter='all';s.studioChartDay='';s.reservationView='list';s.week=parisToday();s.planningDay=s.week;s.planningStatus='';s.planningVehicle='';s.fleetAdminState='';s.fleetAdminBrand='';s.manualQuotes=[];s.manualError='Chargement des devis…';s.manualFilter='';s.manualAttempts.clear();s.testPayments=[];s.paymentError='Chargement des paiements…';s.generation++;s.me=null;s.data=empty();s.compare=[];s.draft=null;s.availability=null;s.editVehicle=null;s.notice='';s.busy=false;s.reservationFilter={query:'',status:''};s.reservationDetail=null;
       $('#app').innerHTML='';$('#chatPanel').innerHTML='';
     }
@@ -278,7 +278,7 @@
       const actions=r.status==='pending'?(admin?`<button class="primary clickable" data-review="confirmed" data-id="${esc(r.id)}">Valider</button>`:'')+
         `<button class="ghost clickable" data-review="cancelled" data-id="${esc(r.id)}">Annuler</button>`:admin&&r.status==='confirmed'?`<button class="ghost clickable" data-review="cancelled" data-id="${esc(r.id)}">Annuler</button>`:'';
       const expanded=s.reservationDetail?.id===r.id,car=getCar(r.vehicle_id)||r.vehicle||{},name=r.vehicle||car;
-      return `<div class="glass connectedRes ${admin?'signature-reservation':''}"><div class="reservationIdentity">${admin?`<div class="signature-reservation-photo">${carArt(car)}</div>`:''}<div class="signature-reservation-info"><b>${esc(name.brand||'Véhicule')} ${esc(name.model||'')}</b><p>${esc(r.start_date)} → ${esc(r.end_date)} · ${esc(name.city||'')}</p><small>${admin?esc(r.customer?.display_name||'Client')+' · ':''}Réf. ${esc(r.id)}</small><small>Enregistrée le ${esc(formatTimestamp(r.created_at))}</small>${!admin&&X?X.timeline(r.status):''}</div></div><div class="reservationActions"><span class="statusPill ${r.status==='confirmed'?'ok':r.status==='cancelled'?'cancel':'pend'}">${esc(statuses[r.status]||'Inconnu')}</span><div class="kpiVal" style="font-size:20px;margin-top:8px">${money(r.total_cents)}</div><div class="connectedResActions"><button class="ghost clickable" data-action="resDetail" data-id="${esc(r.id)}" aria-expanded="${expanded}">${expanded?'Masquer le suivi':'Détails & suivi'}</button><button class="ghost clickable" data-go="reservationDocument" data-id="${esc(r.id)}">Récapitulatif</button>${actions}</div></div>${reservationHistory(r)}</div>`;
+      return `<div class="glass connectedRes ${admin?'signature-reservation':''}"><div class="reservationIdentity">${admin?`<div class="signature-reservation-photo">${carArt(car)}</div>`:''}<div class="signature-reservation-info"><b>${esc(name.brand||'Véhicule')} ${esc(name.model||'')}</b><p>${esc(r.start_date)} → ${esc(r.end_date)} · ${esc(name.city||'')}</p><small>${admin?esc(r.customer?.display_name||'Client')+' · ':''}Réf. ${esc(r.id)}</small><small>Enregistrée le ${esc(formatTimestamp(r.created_at))}</small>${!admin&&X?X.timeline(r.status):''}</div></div><div class="reservationActions"><span class="statusPill ${r.status==='confirmed'?'ok':r.status==='cancelled'?'cancel':'pend'}">${esc(statuses[r.status]||'Inconnu')}</span><div class="kpiVal" style="font-size:20px;margin-top:8px">${money(r.total_cents)}</div><div class="connectedResActions"><button class="ghost clickable" data-action="resDetail" data-id="${esc(r.id)}" aria-expanded="${expanded}">${expanded?'Masquer le suivi':'Détails & suivi'}</button><button class="ghost clickable" data-go="reservationDocument" data-id="${esc(r.id)}">Récapitulatif</button>${admin&&S&&r.status==='confirmed'?`<button class="ghost clickable" data-action="checkingReservation" data-id="${esc(r.id)}">État des lieux</button>`:''}${actions}</div></div>${reservationHistory(r)}</div>`;
     }
     function reservationList(admin=false){
       const source=admin?s.data.reservations:ownRows(),scope=admin||!C?source:C.filterTrips(source,parisToday(),s.clientTripFilter),list=reservationFilter(scope,s.reservationFilter,admin),f=s.reservationFilter;
@@ -366,7 +366,7 @@
       let {route,id}=currentRoute();
       if(!routeAllowed(route)){route=isAdmin()?'admin':'home';id='';history.replaceState(null,'','#'+route)}
       if((['vehicle','booking','quoteRequest'].includes(route))&&(!id||!getCar(id))){route='fleet';id='';history.replaceState(null,'','#fleet')}
-      if(route==='fleetLive'&&location.hash!=='#fleetLive'){id='';history.replaceState(null,'','#fleetLive')}
+      if(['fleetLive','smartChecking'].includes(route)&&location.hash!=='#'+route){id='';history.replaceState(null,'','#'+route)}
       if(route==='fleetIntel'&&location.hash==='#analytics')history.replaceState(null,'','#fleetIntel');
       if(route==='booking'&&(s.route!==route||s.routeId!==id))newDraft(id);
       s.route=route;s.routeId=id;
@@ -374,6 +374,7 @@
         fleetIntel:()=>I?I.page(s.data,s.fiOps,{today:parisToday(),length:s.fiPeriod,tab:s.fiTab,vehicleId:s.fiVehicle,bin:s.fiBin,form:s.fiForm,completeId:s.fiComplete,error:s.fiError,photo:carArt}):'<p>Module indisponible.</p>',
         fleetLive:()=>M?M.page(api.preview===true):'<p>Module indisponible.</p>',
         business:()=>B?B.page():'<p>Business Center indisponible.</p>',
+        smartChecking:()=>S?S.page():'<p>Smart Checking indisponible.</p>',
         payments:()=>((api.preview===true&&api.demoClientTest===true&&!isAdmin())?`<section class="glass payment-notice"><strong>LABORATOIRE CLIENT · Simulation locale</strong><p>Simulez la validation d'une réservation, puis l'acompte de 30 %. Aucun appel à Stripe, aucune carte bancaire, aucun mouvement réel.</p><div class="c-panel">${ownRows().filter(r=>r.status==='pending'||r.status==='confirmed').map(r=>`<div class="c-wallet-link"><span><strong>${esc(r.vehicle?.brand||'')} ${esc(r.vehicle?.model||'')}</strong><small>${esc(r.id)} · ${esc(statuses[r.status])} · ${money(r.total_cents)}</small></span>${r.status==='pending'?`<button class="c-secondary" data-action="clientDemoConfirm" data-id="${esc(r.id)}">Simuler la confirmation</button>`:ownLedger().some(p=>p.reservation_id===r.id&&p.status==='paid')?'<strong>Acompte fictif enregistré</strong>':`<button class="c-primary" data-action="clientDemoDeposit" data-id="${esc(r.id)}">Simuler l’acompte 30 %</button>`}</div>`).join('')}</div></section>`:'')+payments.list(isAdmin()?s.data.reservations:ownRows(),isAdmin()?s.testPayments:ownLedger(),{admin:isAdmin(),enabled:api.stripeTestEnabled===true,error:s.paymentError,today:parisToday()}),
         quotes:()=>manual.list(isAdmin()?s.manualQuotes:ownQuotes(),{admin:isAdmin(),today:parisToday(),error:s.manualError,filter:s.manualFilter}),
         quoteRequest:()=>manual.requestForm(getCar(id),{today:parisToday(),start:s.filter.start,end:s.filter.end,error:s.manualError,attempt:s.manualAttempts.get(id)}),
@@ -383,6 +384,15 @@
       if(route==='business'&&isAdmin()&&B){const uid=s.me.id;B.mount(document.querySelector('.businessCenter'),{data:s.data,book:s.bcBook,fleet:s.fiOps,fleetError:s.fiError,error:s.bcError,today:parisToday(),s:s.bcState,preview:api.preview===true,photo:carArt,
         save:async(mode,p)=>{if(!isAdmin()||s.me.id!==uid||s.route!=='business'||s.bcError)throw Object.assign(Error('Accès refusé'),{code:'42501'});const fn={cash:'recordBusinessCash',invoice:'recordBusinessInvoice',goal:'setBusinessGoal'}[mode];if(!fn)throw Error('Opération inconnue');return api[fn](p)},
         reload:async()=>{if(s.me?.id===uid&&isAdmin())await refresh({clearOnError:false})}});}
+      if(route==='smartChecking'&&isAdmin()&&S){
+        const uid=s.me.id,checkingState=s.scState;
+        const authorized=()=>s.me?.id===uid&&isAdmin()&&s.route==='smartChecking'&&location.hash==='#smartChecking'&&s.scState===checkingState;
+        const checked=fn=>async(...args)=>{if(!authorized())throw Object.assign(Error('Accès refusé'),{code:'42501'});return fn(...args)};
+        // A newly mounted route verifies its server index; drafts stay in memory only for this session.
+        checkingState.loading=false;
+        S.mount(document.querySelector('.smartChecking'),{data:s.data,s:checkingState,preview:api.preview===true,photo:carArt,isCurrent:authorized,
+          api:{list:checked(()=>api.checkingList()),read:checked(id=>api.checkingRead(id)),save:checked(p=>api.checkingSave(p))}});
+      }
       if(route==='fleetLive'&&isAdmin()&&M){const uid=s.me.id;stopFleetMap=M.mount(document.querySelector('.fleetLive'),{data:s.data,today:parisToday,fetchPositions:()=>api.fleetPositions(),photo:carArt,preview:api.preview===true,isCurrent:()=>s.me?.id===uid&&isAdmin()&&s.route==='fleetLive'&&location.hash==='#fleetLive'});}
     }
     async function filterSubmit(form){
@@ -600,6 +610,12 @@
         catch{if(gen===s.generation){clearSession();s.authNotice='Déconnexion non confirmée. Réessayez la connexion ou fermez le navigateur.';renderAuth()}}return;
       }
       if(s.busy)return;
+      if(d.action==='checkingReservation'&&isAdmin()&&S&&s.data.reservations.some(r=>r.id===d.id&&r.status==='confirmed')){
+        const sc=s.scState;if(sc.busy||sc.pending){toast('Une inspection est en cours de vérification. Revenez dans Smart Checking.');return}
+        if(sc.draft&&sc.draft.reservation_id!==d.id&&!window.confirm('Abandonner la saisie non enregistrée ?'))return;
+        if(!sc.draft||sc.draft.reservation_id!==d.id){sc.draft=null;sc.prior=null;sc.record=null;sc.comparison=null;sc.tab='dossiers';sc.query=d.id;sc.filter='all';sc.loaded=false;sc.message=''}
+        navigate('smartChecking');return;
+      }
       if(d.go){if(d.go==='booking'&&s.route==='vehicle'){const start=$('#fdStart')?.value,end=$('#fdEnd')?.value;if(start&&end&&core.rentalDays(start,end)>0&&core.rentalDays(start,end)<=365&&start>=parisToday()){s.filter.start=start;s.filter.end=end}}if(d.go==='client'&&!isAdmin()){s.clientTab=s.route==='booking'?'trips':'overview';s.clientTripFilter='all';s.reservationFilter={query:'',status:''};s.reservationDetail=null}if(d.go==='quotes')s.manualFilter='';if(d.cat!==undefined){s.filter.cat=d.cat;s.filter.query=''}if(d.go==='reservations'&&isAdmin()){s.reservationFilter={query:'',status:''};s.reservationDetail=null}navigate(d.go,d.id||'');return}
       if(['clientDemoConfirm','clientDemoDeposit'].includes(d.action)&&api.preview===true&&api.demoClientTest===true&&s.me?.role==='client'&&s.route==='payments'&&clientTrip(d.id)){await mutate(()=>api.simulateClientPurchase(d.id,d.action==='clientDemoConfirm'?'confirm':'deposit'),'Simulation enregistrée. Aucun paiement réel.');return}
       if(d.action==='testCheckout'){await startTestCheckout(d.id);return}

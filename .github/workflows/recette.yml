@@ -40,6 +40,7 @@ jobs:
           node tests/phase4-browser.cjs
           node tests/business-browser.cjs
           node tests/business-motion-browser.cjs
+          node tests/smart-checking-browser.cjs
   fleet-database:
     name: PostgreSQL — accès flotte, dépenses et GPS
     runs-on: ubuntu-latest
@@ -73,3 +74,4 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f tests/sql/fleet_intelligence_assertions.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/business_center_assertions.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/smart_checking_assertions.sql
