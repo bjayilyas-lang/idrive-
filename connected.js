@@ -152,7 +152,7 @@
     function nav(){
       const items=isAdmin()?[['home','Accueil'],['fleet','Flotte'],...(match?[['match','Match']]:[]),...(journey?[['journeyExperience','Experience']]:[]),['compare','Comparer'],['admin','Admin'],['planning','Planning'],['fleetAdmin','Gestion flotte']]:
         [['home','Accueil'],['fleet','Flotte'],...(match?[['match','Match']]:[]),...(journey?[['journeyExperience','Experience']]:[]),['compare','Comparer'+(s.compare.length?' ('+s.compare.length+')':'')],['client','Mon espace'],...(liveJourney?[['liveJourney','Live Journey']]:[]),['quotes','Mes devis'],['payments','Paiements test']];
-      return `<header class="topbar"><a href="#${isAdmin()?'admin':'home'}" class="brand clickable"><span class="brandmark"><span></span></span><span class="iu-wordmark">iDrive</span></a>
+      return `<header class="topbar${!isAdmin()&&liveJourney?' lj-client-topbar':''}"><a href="#${isAdmin()?'admin':'home'}" class="brand clickable"><span class="brandmark"><span></span></span><span class="iu-wordmark">iDrive</span></a>
       <nav class="nav">${items.map(([r,label])=>`<button class="clickable ${s.route===r?'active':''}" data-go="${r}" ${s.route===r?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
       <div class="actions">${X?X.themeButton():''}<button class="ghost clickable" data-action="refresh">Actualiser</button><button class="ghost clickable" data-action="logout">Déconnexion</button>
       <button class="ghost clickable" id="connectedMenu" data-action="menu" aria-label="Menu" aria-expanded="false" aria-controls="connectedMobile">☰</button></div></header>
