@@ -110,3 +110,6 @@ Aperçu isolé : `/preview-universe#home`. Scènes photographiques automatiques,
 
 ### iDrive Match
 Configurateur de préférences, classement explicable, plafond journalier et places stricts, comparaison et navigation vers les fiches. Aperçu isolé : `/preview-match#match`. Voir [la documentation de recette](docs/MATCH.md).
+
+### iDrive Experience
+Créez un projet de week-end, road trip, mariage ou événement depuis `#journeyExperience`. Programme et budget indicatifs, sélection de véhicules, carnet téléchargeable/imprimable, dates transférées vers le parcours existant. Voir [la documentation Experience](docs/EXPERIENCE.md) et l'aperçu isolé `/preview-experience#journeyExperience`.
