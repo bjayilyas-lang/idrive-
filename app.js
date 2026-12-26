@@ -67,6 +67,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 function carImg(c,cls=''){return `<div class="${cls} vehicle-photo-wrap">${DriveMedia.photo(c)}</div>`}
 const priceLabel=c=>c.onRequest?'Sur devis':c.price+'€ / jour';
 const known=(value,unit='')=>value==null?'À confirmer':value+unit;
+const matchController=typeof DriveMatch!=='undefined'?DriveMatch.create():null;
 /* ---------- NAV / LAYOUT ---------- */
 function nav(){
 const isAdmin=state.user==='admin';
@@ -74,6 +75,7 @@ return `<header class="topbar"><a class="brand clickable" href="#home"><span cla
 <nav class="nav">
 <button class="clickable" data-route="home">Accueil</button>
 <button class="clickable" data-route="fleet">Flotte</button>
+${matchController?'<button class="clickable" data-route="match">Match</button>':''}
 ${isAdmin?'':'<button class="clickable" data-route="booking">Réserver</button>'}
 <button class="clickable" data-route="compare">Comparer</button>
 ${isAdmin?'<button class="clickable" data-route="admin">Admin</button>':'<button class="clickable" data-route="client">Mon espace</button>'}
@@ -92,7 +94,7 @@ ${typeof DriveExperience!=='undefined'?DriveExperience.themeButton():''}
 function home(){
 const featured=cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).slice(0,6);
 return `${nav()}<div class="shell x-view">
-${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.reference(cars),{photo:DriveMedia.photo,action:'<button class="primary grad" data-route="fleet">Explorer la flotte</button>',detail:v=>`<button class="x-icon" data-route="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,secondary:'<button class="ghost" data-route="compare">Comparer les modèles</button>',reference:true,search:`<div class="x-search-form"><div class="field"><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div><div class="field"><label for="hsStart">Départ</label><input id="hsStart" type="date" min="${dateKey()}" value="${state.start||dateKey()}"></div><div class="field"><label for="hsEnd">Retour</label><input id="hsEnd" type="date" min="${addDays(dateKey(),1)}" value="${state.end||addDays(dateKey(),3)}"></div><button class="primary grad" id="hsGo">Rechercher →</button></div>`})+DriveExperience.studioFeature(DriveExperience.reference(cars),DriveMedia.photo,'demo'):`<section class="hero">
+${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.reference(cars),{photo:DriveMedia.photo,action:'<button class="primary grad" data-route="fleet">Explorer la flotte</button>',detail:v=>`<button class="x-icon" data-route="vehicle" data-id="${esc(v.id)}">Découvrir ↗</button>`,secondary:'<button class="ghost" data-route="compare">Comparer les modèles</button>',reference:true,search:`<div class="x-search-form"><div class="field"><label for="hsCity">Ville</label><select id="hsCity"><option value="">Toutes</option>${cities.map(c=>`<option ${c[0]===state.city?'selected':''}>${c[0]}</option>`).join('')}</select></div><div class="field"><label for="hsStart">Départ</label><input id="hsStart" type="date" min="${dateKey()}" value="${state.start||dateKey()}"></div><div class="field"><label for="hsEnd">Retour</label><input id="hsEnd" type="date" min="${addDays(dateKey(),1)}" value="${state.end||addDays(dateKey(),3)}"></div><button class="primary grad" id="hsGo">Rechercher →</button></div>`})+(matchController?DriveMatch.teaser(DriveExperience.reference(cars),DriveMedia.photo,'demo'):'')+DriveExperience.studioFeature(DriveExperience.reference(cars),DriveMedia.photo,'demo'):`<section class="hero">
 <div class="glass heroMain"><div class="blob blob1"></div><div class="blob blob2"></div>
 <div class="eyebrow"><span class="dot pulse"></span> ${cars.filter(c=>availableOn(c,dateKey(),addDays(dateKey(),1))).length} modèles disponibles aujourd'hui</div>
 <h1>La location auto, <em>enfin</em> intelligente</h1>
@@ -546,7 +548,7 @@ return "Bonne question ! Explorez la Flotte pour comparer les modèles, ou dites
 /* ---------- COMMAND PALETTE ---------- */
 function openCommand(){if(!state.user)return;$('#command').classList.add('show');$('#command').innerHTML=`<div class="cmdBox"><input id="cmdInput" placeholder="Rechercher un véhicule, une page…" autofocus><div class="cmdList" id="cmdList"></div></div>`;
 renderCmdList('');$('#cmdInput').oninput=e=>renderCmdList(e.target.value);$('#cmdInput').focus();}
-function renderCmdList(q){const routes=[['home','Accueil'],['fleet','Flotte'],['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin'],['finance','Budget & finances'],['analytics','Analytics'],['planning','Planning'],['live','Carte de la flotte']];
+function renderCmdList(q){const routes=[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin'],['finance','Budget & finances'],['analytics','Analytics'],['planning','Planning'],['live','Carte de la flotte']];
 const rMatch=routes.filter(r=>routeAllowed(state.user,r[0])&&r[1].toLowerCase().includes(q.toLowerCase()));
 const cMatch=q.length>1?cars.filter(c=>(c.brand+c.name).toLowerCase().includes(q.toLowerCase())).slice(0,6):[];
 $('#cmdList').innerHTML=rMatch.map(r=>`<button class="clickable" data-cmdroute="${r[0]}">↳ ${r[1]}</button>`).join('')+cMatch.map(c=>`<button class="clickable" data-cmdcar="${c.id}">🚗 ${c.brand} ${c.name} — ${priceLabel(c)}</button>`).join('')}
@@ -601,7 +603,7 @@ function app(){
   let {route,id}=currentRoute();
   if(!state.user){$('#chatPanel').classList.remove('show');if(demoGuest&&route!=='login'){demoGuest.start();return}demoGuest?.stop();$('#app').innerHTML='';$('#loginGate').classList.remove('hide');if(!$('#loginUser'))renderLogin();return}
   const fallback=state.user==='admin'?'admin':'home';
-  const routes=['home','fleet','vehicle','compare','booking','client','admin','planning','live','analytics','finance','fleetAdmin'];
+  const routes=['home','fleet','vehicle','compare',...(matchController?['match']:[]),'booking','client','admin','planning','live','analytics','finance','fleetAdmin'];
   if(!routes.includes(route)||!routeAllowed(state.user,route)){route=fallback;id=undefined;history.replaceState(null,'','#'+route)}
   if((route==='vehicle'||route==='booking')&&id&&!validCar(id)){route='fleet';id=undefined;history.replaceState(null,'','#fleet');toast('Modèle introuvable.')}
   const key=route+(id?'/'+id:'');
@@ -611,7 +613,7 @@ function app(){
     state.routeKey=key;
   }
   state.route=route;
-  const views={home,fleet,vehicle:()=>vehicle(id),compare,booking,client,admin:adminOverview,planning,live,analytics,finance,fleetAdmin};
+  const views={home,fleet,match:()=>nav()+'<main class="shell x-view">'+matchController.page(DriveExperience.reference(cars),{photo:DriveMedia.photo,mode:'demo'})+'</main>',vehicle:()=>vehicle(id),compare,booking,client,admin:adminOverview,planning,live,analytics,finance,fleetAdmin};
   $('#loginGate').classList.add('hide');
   if(typeof DriveExperience!=='undefined')DriveExperience.setStudioRows(DriveExperience.reference(cars));
   $('#app').innerHTML=views[route]();
@@ -623,7 +625,7 @@ function app(){
   if(route==='analytics')startAnalytics();
   window.scrollTo(0,0);
 }
-function logout(){writeJSON(session,'dr-v5-role','');state.user='';state.routeKey='';state.draft=null;state.confirmation=null;state.selectedColor=null;closeModal();closeCommand();$('#chatPanel').classList.remove('show');$('#chatPanel').innerHTML='';$('#loginGate').classList.remove('hide');history.replaceState(null,'','#login');renderLogin();app()}
+function logout(){matchController?.reset();writeJSON(session,'dr-v5-role','');state.user='';state.routeKey='';state.draft=null;state.confirmation=null;state.selectedColor=null;closeModal();closeCommand();$('#chatPanel').classList.remove('show');$('#chatPanel').innerHTML='';$('#loginGate').classList.remove('hide');history.replaceState(null,'','#login');renderLogin();app()}
 
 /* ---------- GLOBAL EVENT WIRING ---------- */
 function toggleFav(id){if(!validCar(id))return;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);const persisted=write('dr-v5-fleet-v2-favorites',[...state.favorites]);toast(persisted?(state.favorites.has(id)?'Ajouté aux favoris':'Retiré des favoris'):'Favoris modifiés pour cette session seulement')}
@@ -664,7 +666,7 @@ if(e.target.id==='bPrev'){bookingPrevious();return}
 if(e.target.id==='hsGo'){const start=$('#hsStart').value,end=$('#hsEnd').value;if(!rentalDays(start,end)||start<dateKey()){toast('Choisissez une période valide.');return}Object.assign(state,{city:$('#hsCity').value,start,end,cat:'Tous',fuel:'Tous',fleetFilter:'',favoritesOnly:false});navigate('fleet');return}
 if(e.target.id==='heroAi'){openChat();return}
 
-if(e.target.id==='mobileNav'){openModal(`<h3 style="margin-bottom:16px">Menu</h3>${[['home','Accueil'],['fleet','Flotte'],['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin']].filter(r=>routeAllowed(state.user,r[0])).map(r=>`<button class="clickable ghost" data-route="${r[0]}" style="display:block;width:100%;margin-bottom:8px;padding:12px">${r[1]}</button>`).join('')}<button class="clickable ghost" id="mobileLogout" style="display:block;width:100%;margin-top:6px;padding:12px;color:var(--red)">Déconnexion</button>`);return}
+if(e.target.id==='mobileNav'){openModal(`<h3 style="margin-bottom:16px">Menu</h3>${[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin']].filter(r=>routeAllowed(state.user,r[0])).map(r=>`<button class="clickable ghost" data-route="${r[0]}" style="display:block;width:100%;margin-bottom:8px;padding:12px">${r[1]}</button>`).join('')}<button class="clickable ghost" id="mobileLogout" style="display:block;width:100%;margin-top:6px;padding:12px;color:var(--red)">Déconnexion</button>`);return}
 if(e.target.id==='mobileLogout'||e.target.id==='logoutBtn'){logout();return}
 if(e.target.id==='cmdBtn'){openCommand();return}
 if(e.target===$('#command')){closeCommand();return}
