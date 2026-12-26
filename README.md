@@ -107,3 +107,6 @@ Aperçu isolé `/preview-checking` : inspections départ/retour guidées, six ph
 
 ### Immersive Universe
 Aperçu isolé : `/preview-universe#home`. Scènes photographiques automatiques, éclairage adapté au modèle, studio multi-angles intégré, galerie et catalogue harmonisés. Voir [la documentation de recette](docs/IMMERSIVE-UNIVERSE.md).
+
+### iDrive Match
+Configurateur de préférences, classement explicable, plafond journalier et places stricts, comparaison et navigation vers les fiches. Aperçu isolé : `/preview-match#match`. Voir [la documentation de recette](docs/MATCH.md).
