@@ -37,14 +37,11 @@ jobs:
         run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Tester les parcours sans Supabase ni Stripe réels
         run: |
-          node tests/phase4-browser.cjs
-          node tests/universe-browser.cjs
-          node tests/match-browser.cjs
-          node tests/journey-experience-browser.cjs
-          node tests/live-journey-browser.cjs
-          node tests/business-browser.cjs
-          node tests/business-motion-browser.cjs
-          node tests/smart-checking-browser.cjs
+          failed=0
+          for script in phase4 universe match journey-experience live-journey business business-motion smart-checking; do
+            node "tests/${script}-browser.cjs" || failed=1
+          done
+          exit "$failed"
   fleet-database:
     name: PostgreSQL — accès flotte, dépenses et GPS
     runs-on: ubuntu-latest
