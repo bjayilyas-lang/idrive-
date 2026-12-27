@@ -35,3 +35,24 @@ html[data-idrive-theme=light] .ng-wrap,.adminStudio[data-studio-theme=light] .ng
 @media(prefers-reduced-motion:reduce){.ng-wrap *,.ng-wrap *::before,.ng-wrap *::after{animation:none!important;transition:none!important}}
 
 .ng-pass-code{overflow-wrap:anywhere;display:block;font-size:12px;padding:12px;margin:8px 0;border:1px solid var(--ng-line);border-radius:8px;user-select:all}.ng-wrap details summary{cursor:pointer;font-size:13px;margin:12px 0}
+
+/* The added Services link must not force a tablet storefront wider than the viewport. */
+@media(max-width:950px){
+ body.x-guest .ps-nav.x-nav{height:auto;min-height:74px;padding:10px clamp(14px,3vw,30px);flex-wrap:wrap;row-gap:5px}
+ body.x-guest .ps-nav.x-nav nav{order:3;flex:0 0 100%;min-width:0;justify-content:space-between;overflow-x:auto;gap:15px;scrollbar-width:thin}
+ body.x-guest .ps-nav.x-nav nav a{white-space:nowrap;flex-shrink:0;padding:8px 0}
+}
+@media(max-width:560px){body.x-guest .ps-nav.x-nav nav{justify-content:flex-start;gap:17px}}
+/* Keep the command surface visible above the fold; photographic heroes stay cinematic. */
+.adminStudio .ng-wrap .ng-hero:not(.ng-hero-photo){min-height:0;border-radius:20px;margin-bottom:16px}
+.adminStudio .ng-wrap .ng-hero:not(.ng-hero-photo) .ng-hero-copy{padding:clamp(20px,3vw,34px);max-width:100%}
+.adminStudio .ng-wrap .ng-hero:not(.ng-hero-photo) h1{font-size:clamp(29px,3.8vw,52px);line-height:1.04;max-width:100%}
+.adminStudio .ng-wrap .ng-hero:not(.ng-hero-photo) p{max-width:720px;margin:9px 0 0;font-size:13px}
+.adminStudio .ng-wrap .ng-hero:not(.ng-hero-photo) .ng-kicker{margin-bottom:8px}
+.ng-kpis>div>strong{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ .ng-wrap .ng-await{opacity:.35;transform:translateY(12px);animation:none!important}
+ .ng-wrap .ng-await:focus-within{opacity:1;transform:none}
+ .ng-wrap .ng-in:not([data-ng-count]){animation:ng-arrive .55s cubic-bezier(.2,.8,.2,1) both}
+ .ng-wrap .ng-await .ng-chart i,.ng-wrap .ng-await .ng-progress i{animation-play-state:paused}
+}
