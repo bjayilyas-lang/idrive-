@@ -70,6 +70,16 @@
     const rpc=async (name,params)=>unwrap(await client.rpc(name,params));
     return {
       identity,data,
+      conciergeEnabled:config.conciergeEnabled===true,
+      async conciergeInterpret(prompt){if(config.conciergeEnabled!==true)throw Error('IA distante non activée');return unwrap(await client.functions.invoke('idrive-concierge',{body:{prompt,consent:true}}));},
+      async pricingRules(){return pages(()=>client.from('pricing_rules').select('id,vehicle_id,start_on,end_on,min_days,adjustment_pct,active,created_at'));},
+      approvePricing:p=>rpc('approve_pricing_rule',{p_id:p.id,p_vehicle_id:p.vehicle_id,p_start_on:p.start_on,p_end_on:p.end_on,p_min_days:p.min_days,p_adjustment_pct:p.adjustment_pct,p_expected_rate:p.expected_rate}),
+      disablePricing:id=>rpc('disable_pricing_rule',{p_id:id}),
+      async deliveries(){return pages(()=>client.from('delivery_requests').select('id,reservation_id,customer_id,kind,address,scheduled_on,slot,distance_km,fee_cents,status,created_at,updated_at'));},
+      requestDelivery:p=>rpc('request_delivery',{p_id:p.id,p_reservation_id:p.reservation_id,p_kind:p.kind,p_address:p.address,p_slot:p.slot,p_distance:p.distance_km}),
+      advanceDelivery:p=>rpc('advance_delivery',{p_id:p.id,p_action:p.action,p_distance:p.distance_km??null,p_expected_fee:p.expected_fee??null}),
+      issuePass:id=>rpc('issue_digital_pass',{p_reservation_id:id}),
+      verifyPass:token=>rpc('verify_digital_pass',{p_token:token}),
       stripeTestEnabled:config.stripeTestEnabled===true,
       async commandClubRequests(){return {requests:await pages(()=>client.from('club_requests').select('id,title,status,created_at'))}},
       async exclusiveData(admin=false){

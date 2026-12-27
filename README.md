@@ -127,3 +127,6 @@ Cockpit admin centralisé : périodes 7/30/90 jours, flux déclarés, état flot
 ### Premium Signature
 
 La refonte éditoriale publique est documentée dans [docs/PREMIUM_SIGNATURE.md](docs/PREMIUM_SIGNATURE.md). Aperçu isolé : `/preview-premium`.
+
+### iDrive Next Generation
+Aperçu isolé des six modules à `/preview-next-generation#innovation` : Concierge, Digital Pass, Dynamic Pricing, Stories, Delivery et Intelligence. Sélecteur de rôle client/admin ; aucune transaction réelle. La migration et la fonction IA facultative sont documentées dans [docs/NEXT_GENERATION.md](docs/NEXT_GENERATION.md).
