@@ -10,7 +10,7 @@ function create({me,vehicles,reservations,today,rate,logic=root.DriveV6Core}){co
  async v6Unwatch(id){assert(client());const i=watches.findIndex(w=>w.id===id&&own(w));assert(i>=0);watches.splice(i,1)},
  async v6Requests(){assert(me());return clone(requests.filter(r=>admin()||own(r)))},
  async v6Create(p){assert(client());const norm=C.request(p,vehicles(),reservations(),today(),me().id);assert(norm&&C.requestAvailable(norm,reservations()));const existing=requests.find(r=>r.id===p.id);if(existing){assert(own(existing)&&Object.keys(norm).every(k=>JSON.stringify(existing[k])===JSON.stringify(norm[k])));return clone(existing)}assert(requests.filter(r=>own(r)&&['requested','offered','accepted'].includes(r.status)).length<30);
- const row={...norm,customer_id:me().id,estimate_cents:C.estimate(norm,vehicles(),reservations(),rate),offer_cents:null,meeting_url:null,status:'requested',created_at:new Date().toISOString()};requests.push(row);return clone(row)},
+ const row={...norm,customer_id:me().id,customer:{display_name:me().name||me().display_name||'Client démo'},estimate_cents:C.estimate(norm,vehicles(),reservations(),rate),offer_cents:null,meeting_url:null,status:'requested',created_at:new Date().toISOString()};requests.push(row);return clone(row)},
  async v6Advance(p){const r=requests.find(x=>x.id===p.id);assert(r&&(admin()||own(r)));const d=p.action;
   if(d==='cancelled'&&['requested','offered','accepted'].includes(r.status))r.status=d;
   else if(d==='declined'&&admin()&&['requested','offered'].includes(r.status))r.status=d;

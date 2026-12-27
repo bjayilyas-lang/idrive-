@@ -24,7 +24,7 @@ async function run(browser,width){
   for(const r of ['convoy','flex','blackBox','privateViewing']){await go(r);await action('accept').click();await msg('Dossier actualisé');assert.match(await page.locator('.v6-service-row').innerText(),/Accord reçu/)}
   assert.match(await page.locator('.v6-service-row').innerText(),/aucune réunion réelle/);
   await page.evaluate(()=>location.hash='#v6Desk');await page.waitForFunction(()=>location.hash!=='#v6Desk');assert.equal(await page.locator('[data-v6-route=v6Desk]').count(),0);
-  await page.locator('#ngPreviewAdmin').click();await wait('v6Desk');await action('complete').first().click();await msg('Dossier actualisé');assert.equal(await page.locator('.v6-service-row').filter({hasText:'Dossier traité'}).count(),1);
+  await page.locator('#ngPreviewAdmin').click();await wait('v6Desk');await action('complete').first().click();await msg('Dossier actualisé');assert.equal(await page.locator('.v6-service-row .v6-request-main .v6-pill').filter({hasText:/^Dossier traité$/}).count(),1);
   assert.deepEqual(errors,[]);console.log(width+'px V6 seven modules, local exports and role-scoped proposals OK');
  }catch(e){console.error(width,errors,await page.locator('body').innerText().then(x=>x.slice(0,3500)));throw e}finally{await page.close()}
 }

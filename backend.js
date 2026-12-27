@@ -84,7 +84,7 @@
       v6Watches:()=>rpc('v6_watch_status',{}),
       v6Watch:p=>rpc('v6_watch',{p_id:p.id,p_vehicle:p.vehicle_id,p_start:p.start_on,p_end:p.end_on}),
       v6Unwatch:id=>rpc('v6_unwatch',{p_id:id}),
-      async v6Requests(){return pages(()=>client.from('v6_requests').select('id,customer_id,kind,vehicle_ids,reservation_id,start_on,end_on,slot,variant,units,estimate_cents,offer_cents,meeting_url,status,created_at,updated_at'));},
+      async v6Requests(){return pages(()=>client.from('v6_requests').select('id,customer_id,kind,vehicle_ids,reservation_id,start_on,end_on,slot,variant,units,estimate_cents,offer_cents,meeting_url,status,created_at,updated_at,customer:profiles(display_name)'));},
       v6Create:p=>rpc('v6_create_request',{p_id:p.id,p_kind:p.kind,p_ids:p.vehicle_ids,p_reservation:p.reservation_id??null,p_start:p.start_on??null,p_end:p.end_on??null,p_slot:p.slot??null,p_variant:p.variant??null,p_units:p.units??null}),
       v6Advance:p=>rpc('v6_advance_request',{p_id:p.id,p_action:p.action,p_amount:p.amount??null,p_meeting:p.meeting||null}),
       stripeTestEnabled:config.stripeTestEnabled===true,
