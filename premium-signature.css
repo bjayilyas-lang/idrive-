@@ -274,3 +274,7 @@ html[data-idrive-theme] body:has(.ps-shell) .ps-shell :is(.x-chiprow,.catChips) 
 @media(prefers-reduced-motion:reduce){
  .ps-shell :is(.x-card,.vcard,.x-card-photo img,.vcardImg img){transition:none!important;transform:none!important}
 }
+/* Explicit inline sizing prevents an aspect-ratio tile from expanding its grid
+   track when labels or the reference image have a larger intrinsic width. */
+.ps-shell .x-categories{min-width:0;width:100%;grid-auto-flow:row;grid-auto-columns:minmax(0,1fr)}
+.ps-shell .x-categories>.x-category{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;align-self:start;justify-self:stretch;padding:0}
