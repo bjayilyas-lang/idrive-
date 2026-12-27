@@ -14,7 +14,7 @@ async function setup(browser,width,role,motion='reduce'){
  await page.route('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',r=>r.fulfill({contentType:'text/css',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(require.resolve('leaflet/dist/leaflet.css'))}));
  await page.route('https://data.geopf.fr/wmts?**',r=>r.fulfill({contentType:'image/png',body:icon}));
  await page.goto('https://idrive.test/');
- for(const f of ['styles.css','theme.css','experience.css','universe.css','match.css','journey-experience.css','admin-signature.css','client-signature.css','live-journey.css','fleet-intelligence.css','exclusive.css','command-center.css'])await page.addStyleTag({content:fs.readFileSync(path.join(root,f),'utf8')});
+ for(const f of ['styles.css','theme.css','experience.css','universe.css','match.css','journey-experience.css','admin-signature.css','client-signature.css','live-journey.css','fleet-intelligence.css','exclusive.css','command-center.css','premium-signature.css'])await page.addStyleTag({content:fs.readFileSync(path.join(root,f),'utf8')});
  for(const f of ['core.js','backend.js','vehicle-media.js','admin-dashboard.js','fleet-intelligence.js','fleet-map.js','manual-quotes.js','payments.js','client-signature.js','live-journey.js','exclusive.js','command-center.js','fleet-data.js','photo-showroom.js','match.js','journey-experience.js','experience.js','connected.js'])await page.addScriptTag({path:path.join(root,f)});
  await page.evaluate(async role=>{
   window.calls=[];let me=['admin','fleet-admin'].includes(role)?{id:'admin-test',name:'Admin test',email:'admin@example.invalid',role:'admin'}:null,res=[];

@@ -123,3 +123,7 @@ Private Club, carte digitale, points validés, sélection privée, événements 
 ## iDrive Command Center
 
 Cockpit admin centralisé : périodes 7/30/90 jours, flux déclarés, état flotte, planning, priorités et raccourcis. [Documentation](docs/COMMAND_CENTER.md). Aperçu isolé : `/preview-command#commandCenter`.
+
+### Premium Signature
+
+La refonte éditoriale publique est documentée dans [docs/PREMIUM_SIGNATURE.md](docs/PREMIUM_SIGNATURE.md). Aperçu isolé : `/preview-premium`.
