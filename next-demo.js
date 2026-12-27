@@ -14,7 +14,9 @@ function create({me,vehicles,reservations,today,logic=root.DriveNext}){
  api.advanceDelivery=async p=>{const d=deliveries.find(x=>x.id===p.id),r=get(d?.reservation_id);assert(d&&r&&(admin()||own(r)));if(p.action==='cancelled'&&['requested','offered','accepted'].includes(d.status))d.status=p.action;else{assert(r.status==='confirmed');if(admin()&&p.action==='offered'&&d.status==='requested'&&logic.deliveryFee(p.distance_km)!==null){d.distance_km=p.distance_km;d.fee_cents=logic.deliveryFee(p.distance_km);d.status=p.action}else if(own(r)&&p.action==='accepted'&&d.status==='offered'&&p.expected_fee===d.fee_cents)d.status=p.action;else if(admin()&&(p.action==='en_route'&&d.status==='accepted'&&d.scheduled_on===today()||p.action==='completed'&&d.status==='en_route'))d.status=p.action;else assert(false)}d.updated_at=new Date().toISOString();return clone(d)};
  api.issuePass=async id=>{const r=get(id);assert(own(r)&&logic.passEligible(r,today()));const token=root.crypto.randomUUID().replace(/-/g,'')+root.crypto.randomUUID().replace(/-/g,''),expires_at=new Date(Date.now()+600000).toISOString();tokens.set(id,{token,expires_at});return [{token,expires_at}]};
  api.verifyPass=async token=>{assert(admin());const x=[...tokens].find(([id,p])=>p.token===token&&Date.parse(p.expires_at)>Date.now()&&logic.passEligible(get(id),today()));if(!x)return [];const r=get(x[0]);return [{reservation_id:r.id,vehicle_id:r.vehicle_id,start_date:r.start_date,end_date:r.end_date,expires_at:x[1].expires_at}]};
- return {api,rate:(v,start,end)=>logic.selectedRate(v,rules,start,end),clear:()=>{rules.length=0;deliveries.length=0;tokens.clear()}};
+ const rate=(v,start,end)=>logic.selectedRate(v,rules,start,end);
+ const v6=root.DriveV6Demo?.create({me,vehicles,reservations,today,rate});if(v6)Object.assign(api,v6.api);
+ return {api,rate,clear:()=>{rules.length=0;deliveries.length=0;tokens.clear();v6?.clear()}};
 }
 return {create};
 });
