@@ -63,6 +63,6 @@
  review:async(id,status)=>{const r=reservations.find(x=>x.id===id);if(!me||!r||!['confirmed','cancelled'].includes(status))throw Error('Action non simulée');r.status=status},
  saveVehicle:async(fields,id)=>{if(!me)throw Error('Action non simulée');if(id)vehicles=vehicles.map(v=>v.id===id?{...v,...fields}:v);else vehicles.push({...fields,id:'demo-vehicle-'+Date.now()})},
  signOut:async()=>{me=null},signIn:async()=>{throw Error('Aperçu isolé : rechargez la page pour revenir à la démonstration')},setFavorite:async()=>{throw Error('Action non simulée')}};
- if(!location.hash||location.hash==='#login')history.replaceState(null,'',location.pathname.includes('preview-exclusive-admin')?'#exclusiveAdmin':location.pathname.includes('preview-checking')?'#smartChecking':location.pathname.includes('preview-business')?'#business':location.pathname.includes('preview-fleet')?'#fleetIntel':'#admin');
+ if(!location.hash||location.hash==='#login')history.replaceState(null,'',location.pathname.includes('preview-command')?'#commandCenter':location.pathname.includes('preview-exclusive-admin')?'#exclusiveAdmin':location.pathname.includes('preview-checking')?'#smartChecking':location.pathname.includes('preview-business')?'#business':location.pathname.includes('preview-fleet')?'#fleetIntel':'#admin');
  startConnectedIDrive(api);
 })();

@@ -119,3 +119,7 @@ Cockpit de location dans l'espace client, suivi des dates et du statut, historiq
 
 ### iDrive Exclusif
 Private Club, carte digitale, points validés, sélection privée, événements et conciergerie. Aperçus isolés : `/preview-exclusive#exclusive` (client) et `/preview-exclusive-admin#exclusiveAdmin` (administration). Migration additive requise pour le registre connecté, aucune réduction ou réservation automatique. Voir [la documentation de recette](docs/EXCLUSIVE.md).
+
+## iDrive Command Center
+
+Cockpit admin centralisé : périodes 7/30/90 jours, flux déclarés, état flotte, planning, priorités et raccourcis. [Documentation](docs/COMMAND_CENTER.md). Aperçu isolé : `/preview-command#commandCenter`.

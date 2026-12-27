@@ -71,6 +71,7 @@
     return {
       identity,data,
       stripeTestEnabled:config.stripeTestEnabled===true,
+      async commandClubRequests(){return {requests:await pages(()=>client.from('club_requests').select('id,title,status,created_at'))}},
       async exclusiveData(admin=false){
         const [points,offers,requests,profiles]=await Promise.all([
           pages(()=>client.from('club_points').select('id,customer_id,delta,reason,created_at')),
