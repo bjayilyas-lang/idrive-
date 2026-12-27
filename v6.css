@@ -32,3 +32,7 @@ html[data-idrive-theme=light] .v6-wrap,.adminStudio[data-studio-theme=light] .v6
 
 .v6-gift-card.revealed .v6-gift-envelope{animation:v6-open .7s ease both}@keyframes v6-open{from{transform:translateY(0);opacity:1}to{transform:translateY(-105%);opacity:0}}
 html[data-v6-motion=off] .v6-gift-card.revealed .v6-gift-envelope{animation:none}@media(prefers-reduced-motion:reduce){.v6-gift-card.revealed .v6-gift-envelope{animation:none}}
+/* Very narrow screens: let the complete first column scroll away rather than
+   covering the date buttons. Keep focus/click targets below the sticky nav. */
+.v6-wrap :is(button,input,select,textarea,a){scroll-margin-top:96px;scroll-margin-bottom:24px}
+@media(max-width:420px){.v6-radar-scroll th:first-child{position:static;min-width:134px}.v6-radar-scroll{scroll-padding-inline:6px}.v6-hero h1,.v6-card h2{overflow-wrap:anywhere}}
