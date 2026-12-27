@@ -8,3 +8,7 @@ entrypoint = "./functions/idrive-test-checkout/index.mjs"
 # Stripe sends no Supabase JWT; signature is verified by the handler.
 verify_jwt = false
 entrypoint = "./functions/idrive-test-stripe-webhook/index.mjs"
+
+[functions.idrive-concierge]
+verify_jwt = true
+entrypoint = "./functions/idrive-concierge/index.mjs"

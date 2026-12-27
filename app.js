@@ -1,5 +1,5 @@
 /* ---------- DATA ---------- */
-const {OPTION_PRICES, ADMIN_ROUTES, dateKey, parseDay, addDays, rentalDays, quote, hasConflict, canBook, readJSON, writeJSON, routeAllowed, balance}=DriveCore;
+const {OPTION_PRICES, ADMIN_ROUTES, dateKey, parseDay, addDays, rentalDays, quote:baseQuote, hasConflict, canBook, readJSON, writeJSON, routeAllowed, balance}=DriveCore;
 const cars=DriveFleet.map(c=>({...c}));
 const cities=[['Rennes',48.1173,-1.6778,cars.length]];
 const sampleRows=[
@@ -69,6 +69,12 @@ const priceLabel=c=>c.onRequest?'Sur devis':c.price+'€ / jour';
 const known=(value,unit='')=>value==null?'À confirmer':value+unit;
 const matchController=typeof DriveMatch!=='undefined'?DriveMatch.create():null;
 const journeyController=typeof DriveJourneyExperience!=='undefined'?DriveJourneyExperience.create():null;
+const nextController=typeof DriveNext!=='undefined'?DriveNext.create():null;
+const nextRows=()=>DriveExperience.reference(cars).map(v=>({...v,is_active:findCar(v.id)?.available!==false}));
+const nextReservations=()=>reservations.map(r=>({id:r.id,vehicle_id:r.carId,customer_id:r.owner||'other-demo',start_date:r.start,end_date:r.end,status:{'Confirmée':'confirmed','En attente':'pending','Annulée':'cancelled'}[r.status],daily_rate_cents:r.daily_rate_cents??Math.round((findCar(r.carId)?.price||0)*100),total_cents:Math.round(r.total*100),vehicle:nextRows().find(v=>v.id===r.carId)}));
+const nextDemo=nextController&&DriveNextDemo.create({me:()=>state.user?{id:state.user==='client'?'demo-client':'demo-admin',role:state.user}:null,vehicles:nextRows,reservations:nextReservations,today:dateKey});
+function quote(c,start,end,options){const v=c&&nextDemo&&nextRows().find(v=>v.id===c.id),rate=v&&nextDemo?nextDemo.rate(v,start,end)/100:c?.price;return baseQuote(c?{...c,price:rate}:c,start,end,options)}
+
 /* ---------- NAV / LAYOUT ---------- */
 function nav(){
 const isAdmin=state.user==='admin';
@@ -78,6 +84,7 @@ return `<header class="topbar"><a class="brand clickable" href="#home"><span cla
 <button class="clickable" data-route="fleet">Flotte</button>
 ${matchController?'<button class="clickable" data-route="match">Match</button>':''}
 ${journeyController?'<button class="clickable" data-route="journeyExperience">Experience</button>':''}
+${nextController?'<button class="clickable" data-route="innovation">Services</button>':''}
 ${isAdmin?'':'<button class="clickable" data-route="booking">Réserver</button>'}
 <button class="clickable" data-route="compare">Comparer</button>
 ${isAdmin?'<button class="clickable" data-route="admin">Admin</button>':'<button class="clickable" data-route="client">Mon espace</button>'}
@@ -307,7 +314,7 @@ function bookingSummary(){
   if(!c||!q)return '<h3>Votre réservation</h3><p>Choisissez un véhicule et une période valides.</p>';
   return `<div style="--car-color:${d.color||c.color};height:90px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><div style="width:75%;height:90px">${DriveMedia.photo(c)}</div></div>
   <h3 style="font-size:19px;text-align:center;margin-bottom:14px">${c.brand} ${c.name}</h3>
-  <div class="sumLine"><span>${c.price}€ × ${q.days} jour(s)</span><span>${fmtE(q.rental)}</span></div>
+  <div class="sumLine"><span>${fmtE(q.rental/q.days)} × ${q.days} jour(s)</span><span>${fmtE(q.rental)}</span></div>
   <div class="sumLine"><span>Options & assurance</span><span>${fmtE(q.options)}</span></div>
   <div class="sumLine"><span>Caution indicative (hors total)</span><span>${c.deposit==null?'À confirmer':fmtE(c.deposit)}</span></div>
   <div class="sumLine total"><span>Total estimé</span><span>${fmtE(q.total)}</span></div>
@@ -328,7 +335,7 @@ function bookingNext(){
   if(state.bookingStep===3){
     if(!d.first||!d.last||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||!/^\+?[0-9 .()-]{7,20}$/.test(d.phone)||d.phone.replace(/\D/g,'').length<7){bookingError('Renseignez le prénom, le nom, un email et un téléphone fictifs valides.');return}
     const q=quote(c,d.start,d.end,d.options);
-    const r={id:uniqueId('DR',reservations),owner:'demo-client',client:d.first+' '+d.last,carId:c.id,car:c.brand+' '+c.name,city:d.city,start:d.start,end:d.end,status:'Confirmée',total:q.total,options:{...d.options}};
+    const r={id:uniqueId('DR',reservations),owner:'demo-client',client:d.first+' '+d.last,carId:c.id,car:c.brand+' '+c.name,city:d.city,start:d.start,end:d.end,status:'Confirmée',daily_rate_cents:Math.round(q.rental/q.days*100),total:q.total,options:{...d.options}};
     if(!saveReservations([r,...reservations]))return;
     state.confirmation=r;d.first=d.last=d.email=d.phone='';
   }
@@ -550,7 +557,7 @@ return "Bonne question ! Explorez la Flotte pour comparer les modèles, ou dites
 /* ---------- COMMAND PALETTE ---------- */
 function openCommand(){if(!state.user)return;$('#command').classList.add('show');$('#command').innerHTML=`<div class="cmdBox"><input id="cmdInput" placeholder="Rechercher un véhicule, une page…" autofocus><div class="cmdList" id="cmdList"></div></div>`;
 renderCmdList('');$('#cmdInput').oninput=e=>renderCmdList(e.target.value);$('#cmdInput').focus();}
-function renderCmdList(q){const routes=[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),...(journeyController?[['journeyExperience','Experience']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin'],['finance','Budget & finances'],['analytics','Analytics'],['planning','Planning'],['live','Carte de la flotte']];
+function renderCmdList(q){const routes=[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),...(journeyController?[['journeyExperience','Experience']]:[]),...(nextController?[['innovation','Services']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin'],['finance','Budget & finances'],['analytics','Analytics'],['planning','Planning'],['live','Carte de la flotte']];
 const rMatch=routes.filter(r=>routeAllowed(state.user,r[0])&&r[1].toLowerCase().includes(q.toLowerCase()));
 const cMatch=q.length>1?cars.filter(c=>(c.brand+c.name).toLowerCase().includes(q.toLowerCase())).slice(0,6):[];
 $('#cmdList').innerHTML=rMatch.map(r=>`<button class="clickable" data-cmdroute="${r[0]}">↳ ${r[1]}</button>`).join('')+cMatch.map(c=>`<button class="clickable" data-cmdcar="${c.id}">🚗 ${c.brand} ${c.name} — ${priceLabel(c)}</button>`).join('')}
@@ -601,11 +608,11 @@ function navigate(route,id){
   if(location.hash===hash){if(route==='booking'){state.draft=null;state.routeKey=''}app()}else location.hash=hash;
 }
 function app(){
-  state.maps.forEach(m=>m.remove());state.maps=[];
+  nextController?.stop();state.maps.forEach(m=>m.remove());state.maps=[];
   let {route,id}=currentRoute();
   if(!state.user){$('#chatPanel').classList.remove('show');if(demoGuest&&route!=='login'){demoGuest.start();return}demoGuest?.stop();$('#app').innerHTML='';$('#loginGate').classList.remove('hide');if(!$('#loginUser'))renderLogin();return}
   const fallback=state.user==='admin'?'admin':'home';
-  const routes=['home','fleet','vehicle','compare',...(matchController?['match']:[]),...(journeyController?['journeyExperience']:[]),'booking','client','admin','planning','live','analytics','finance','fleetAdmin'];
+  const routes=['home','fleet','vehicle','compare',...(matchController?['match']:[]),...(journeyController?['journeyExperience']:[]),...(nextController?DriveNext.allRoutes:[]),'booking','client','admin','planning','live','analytics','finance','fleetAdmin'];
   if(!routes.includes(route)||!routeAllowed(state.user,route)){route=fallback;id=undefined;history.replaceState(null,'','#'+route)}
   if((route==='vehicle'||route==='booking')&&id&&!validCar(id)){route='fleet';id=undefined;history.replaceState(null,'','#fleet');toast('Modèle introuvable.')}
   const key=route+(id?'/'+id:'');
@@ -618,7 +625,9 @@ function app(){
   const views={home,fleet,match:()=>nav()+'<main class="shell x-view">'+matchController.page(DriveExperience.reference(cars),{photo:DriveMedia.photo,mode:'demo'})+'</main>',journeyExperience:()=>nav()+'<main class="shell x-view">'+journeyController.page(DriveExperience.reference(cars),{photo:DriveMedia.photo,mode:'demo',today:dateKey,admin:state.user==='admin',open:(v,dates)=>{state.start=dates.start;state.end=dates.end;navigate(state.user==='client'&&!v.on_request?'booking':'vehicle',v.id)}})+'</main>',vehicle:()=>vehicle(id),compare,booking,client,admin:adminOverview,planning,live,analytics,finance,fleetAdmin};
   $('#loginGate').classList.add('hide');
   if(typeof DriveExperience!=='undefined')DriveExperience.setStudioRows(DriveExperience.reference(cars));
-  $('#app').innerHTML=views[route]();
+  $('#app').innerHTML=nextController&&DriveNext.allRoutes.includes(route)?nav()+'<main class="shell x-view ps-shell"><div class="ng-preview-switch">MODE DÉMO · Données fictives, aucune transmission réelle</div><div class="ng-mount"></div></main>':views[route]();
+  if(nextController&&DriveNext.allRoutes.includes(route)){const role=state.user;nextController.mount($('.ng-mount'),{route,role,mode:'demo',preview:true,rows:nextRows(),reservations:nextReservations().filter(r=>role==='admin'||r.customer_id==='demo-client'),expenses:[],expensesKnown:false,photo:DriveMedia.photo,today:dateKey,current:()=>state.user===role&&state.route===route&&location.hash==='#'+route,api:nextDemo.api,nav:navigate,detail:id=>navigate('vehicle',id),open:(v,dates)=>{state.start=dates.start;state.end=dates.end;navigate(role==='client'&&!v.on_request?'booking':'vehicle',v.id)},login:()=>navigate(role==='admin'?'passVerify':'client')})}
+
   $$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
   if(route==='home'){initMap('franceMapHome');animateCounter()}
   if(route==='fleet')renderFleet();
@@ -627,7 +636,7 @@ function app(){
   if(route==='analytics')startAnalytics();
   window.scrollTo(0,0);
 }
-function logout(){matchController?.reset();journeyController?.reset();writeJSON(session,'dr-v5-role','');state.user='';state.routeKey='';state.draft=null;state.confirmation=null;state.selectedColor=null;closeModal();closeCommand();$('#chatPanel').classList.remove('show');$('#chatPanel').innerHTML='';$('#loginGate').classList.remove('hide');history.replaceState(null,'','#login');renderLogin();app()}
+function logout(){nextController?.stop();nextDemo?.clear();matchController?.reset();journeyController?.reset();writeJSON(session,'dr-v5-role','');state.user='';state.routeKey='';state.draft=null;state.confirmation=null;state.selectedColor=null;closeModal();closeCommand();$('#chatPanel').classList.remove('show');$('#chatPanel').innerHTML='';$('#loginGate').classList.remove('hide');history.replaceState(null,'','#login');renderLogin();app()}
 
 /* ---------- GLOBAL EVENT WIRING ---------- */
 function toggleFav(id){if(!validCar(id))return;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);const persisted=write('dr-v5-fleet-v2-favorites',[...state.favorites]);toast(persisted?(state.favorites.has(id)?'Ajouté aux favoris':'Retiré des favoris'):'Favoris modifiés pour cette session seulement')}
@@ -668,7 +677,7 @@ if(e.target.id==='bPrev'){bookingPrevious();return}
 if(e.target.id==='hsGo'){const start=$('#hsStart').value,end=$('#hsEnd').value;if(!rentalDays(start,end)||start<dateKey()){toast('Choisissez une période valide.');return}Object.assign(state,{city:$('#hsCity').value,start,end,cat:'Tous',fuel:'Tous',fleetFilter:'',favoritesOnly:false});navigate('fleet');return}
 if(e.target.id==='heroAi'){openChat();return}
 
-if(e.target.id==='mobileNav'){openModal(`<h3 style="margin-bottom:16px">Menu</h3>${[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),...(journeyController?[['journeyExperience','Experience']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin']].filter(r=>routeAllowed(state.user,r[0])).map(r=>`<button class="clickable ghost" data-route="${r[0]}" style="display:block;width:100%;margin-bottom:8px;padding:12px">${r[1]}</button>`).join('')}<button class="clickable ghost" id="mobileLogout" style="display:block;width:100%;margin-top:6px;padding:12px;color:var(--red)">Déconnexion</button>`);return}
+if(e.target.id==='mobileNav'){openModal(`<h3 style="margin-bottom:16px">Menu</h3>${[['home','Accueil'],['fleet','Flotte'],...(matchController?[['match','Match']]:[]),...(journeyController?[['journeyExperience','Experience']]:[]),...(nextController?[['innovation','Services']]:[]),['booking','Réserver'],['compare','Comparer'],['client','Mon espace'],['admin','Admin']].filter(r=>routeAllowed(state.user,r[0])).map(r=>`<button class="clickable ghost" data-route="${r[0]}" style="display:block;width:100%;margin-bottom:8px;padding:12px">${r[1]}</button>`).join('')}<button class="clickable ghost" id="mobileLogout" style="display:block;width:100%;margin-top:6px;padding:12px;color:var(--red)">Déconnexion</button>`);return}
 if(e.target.id==='mobileLogout'||e.target.id==='logoutBtn'){logout();return}
 if(e.target.id==='cmdBtn'){openCommand();return}
 if(e.target===$('#command')){closeCommand();return}

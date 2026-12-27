@@ -7,7 +7,7 @@
   'use strict';
   const DAY = 86400000;
   const OPTION_PRICES = Object.freeze({ optInsurance: 12, optDriver: 6, optSeat: 5, optGps: 4 });
-  const ADMIN_ROUTES = Object.freeze(['admin', 'overview', 'planning', 'live', 'analytics', 'finance', 'fleetAdmin']);
+  const ADMIN_ROUTES = Object.freeze(['admin', 'overview', 'planning', 'live', 'analytics', 'finance', 'fleetAdmin', 'dynamicPricing', 'intelligence', 'deliveryAdmin', 'passVerify']);
   function dateKey(d = new Date()) {
     return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   }
