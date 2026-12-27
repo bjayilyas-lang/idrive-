@@ -129,6 +129,7 @@ ${typeof DriveExperience!=='undefined'?DriveExperience.hero(DriveExperience.refe
 </div>
 </section>`}
 
+${globalThis.DriveV6?'<section class="v6-new-strip"><div><strong>iDrive V6 · Sept expériences. Une signature.</strong><p>Une nouvelle façon de découvrir, réserver et vivre la collection.</p></div><button class="v6-button" data-route="v6">Explorer V6 ↗</button></section>':''}
 <div class="sectionHead"><div><span class="chip">Sélection</span><h2>Les véhicules du moment</h2><p>Une sélection du nouveau catalogue de référence.</p></div><button class="ghost clickable" data-route="fleet">Toute la flotte →</button></div>
 <div class="fleetGrid">${featured.map(c=>vcard(c)).join('')}</div>
 
@@ -622,6 +623,7 @@ function app(){
     state.routeKey=key;
   }
   state.route=route;
+  globalThis.DriveV6Adaptive?.vehicle(['vehicle','booking'].includes(route)?nextRows().find(v=>v.id===id):null);
   const views={home,fleet,match:()=>nav()+'<main class="shell x-view">'+matchController.page(DriveExperience.reference(cars),{photo:DriveMedia.photo,mode:'demo'})+'</main>',journeyExperience:()=>nav()+'<main class="shell x-view">'+journeyController.page(DriveExperience.reference(cars),{photo:DriveMedia.photo,mode:'demo',today:dateKey,admin:state.user==='admin',open:(v,dates)=>{state.start=dates.start;state.end=dates.end;navigate(state.user==='client'&&!v.on_request?'booking':'vehicle',v.id)}})+'</main>',vehicle:()=>vehicle(id),compare,booking,client,admin:adminOverview,planning,live,analytics,finance,fleetAdmin};
   $('#loginGate').classList.add('hide');
   if(typeof DriveExperience!=='undefined')DriveExperience.setStudioRows(DriveExperience.reference(cars));

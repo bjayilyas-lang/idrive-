@@ -130,3 +130,7 @@ La refonte éditoriale publique est documentée dans [docs/PREMIUM_SIGNATURE.md]
 
 ### iDrive Next Generation
 Aperçu isolé des six modules à `/preview-next-generation#innovation` : Concierge, Digital Pass, Dynamic Pricing, Stories, Delivery et Intelligence. Sélecteur de rôle client/admin ; aucune transaction réelle. La migration et la fonction IA facultative sont documentées dans [docs/NEXT_GENERATION.md](docs/NEXT_GENERATION.md).
+
+## iDrive V6 — Signature Services
+
+[Présentation des modules, limites et déploiement](docs/V6.md). Aperçu isolé : `/preview-v6#v6`.
